@@ -17,8 +17,8 @@ https://dadalupendra.github.io/Nepali-bal-sansar-/
 ## Hosting / Deployment
 - Public GitHub Repository
 - `main` मा `index.html` र GitHub Actions Pages workflow
-- Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**
-- त्यसपछि **Actions** मा `Deploy Nepali Bal Sansar` सफल भएको जाँच्नुहोस्।
+- सजिलो तरिका: Repository **Settings → Pages → Build and deployment → Source: Deploy from a branch** छानेर **Branch: main**, **Folder: /(root)** राखी **Save** गर्नुहोस्। GitHub Actions बाट पनि deploy गर्न workflow राखिएको छ।
+- Branch deployment छानेपछि Pages सेटिङमा प्रकाशित URL जाँच्नुहोस्। GitHub Actions Source छानेको भए **Actions** मा deployment सफल भएको जाँच्नुहोस्।
 - Deployment 24/7 uptime guarantee होइन; GitHub Pages सेवा र नेटवर्कको उपलब्धतामा निर्भर हुन्छ।
 
 ## Privacy
