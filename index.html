@@ -42,7 +42,7 @@ function backGames(){stop();game=null;render()}
 function start(id){stop();locked=false;page='games';game=id;round=0;correct=0;selected=null;newRound();render();drawGame()}
 function newRound(){
  if(game==='letters'){const v=vowels[Math.floor(Math.random()*vowels.length)];current={q:'यो शब्दको पहिलो अक्षर कुन हो?',emoji:v[2]+' '+v[1],correct:v[0],opts:mix([v[0],...mix(vowels.filter(x=>x[0]!==v[0])).slice(0,3).map(x=>x[0])])}}
- if(game==='math'){const a=3+Math.floor(Math.random()*16),b=1+Math.floor(Math.random()*12),add=Math.random()>.45,ans=add?a+b:Math.abs(a-b);const opts=new Set([ans]);while(opts.size<4)opts.add(Math.max(0,ans+1+Math.floor(Math.random()*16)-8));current={q:'सही उत्तर छानौँ',emoji:number(a)+(add?' + ':' − ')+number(b)+' = ?',correct:ans,opts:mix([...opts])}}
+ if(game==='math'){const x=3+Math.floor(Math.random()*16),y=1+Math.floor(Math.random()*12),add=Math.random()>.45,a=add?x:Math.max(x,y),b=add?y:Math.min(x,y),ans=add?a+b:a-b;const opts=new Set([ans]);while(opts.size<4)opts.add(Math.max(0,ans+1+Math.floor(Math.random()*16)-8));current={q:'सही उत्तर छानौँ',emoji:number(a)+(add?' + ':' − ')+number(b)+' = ?',correct:ans,opts:mix([...opts])}}
  if(game==='quiz'){current=quiz[mix(quiz.map((_,i)=>i))[round%quiz.length]];current={q:current[0],emoji:'🇳🇵',correct:current[2],opts:current[1].map((_,i)=>i),names:current[1]}}
  if(game==='memory'){const symbols=['🐘','🦋','🌺','🐟','🍌','🌞'];memory={cards:mix([...symbols,...symbols]).map((v,i)=>({v,id:i})),shown:[],matched:[],moves:0}}
 }
