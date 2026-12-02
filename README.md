@@ -14,12 +14,14 @@
 GitHub Pages deployment enable र सफल भएपछि:
 https://dadalupendra.github.io/Nepali-bal-sansar-/
 
-## Hosting / Deployment
-- Public GitHub Repository
-- `main` मा `index.html` र GitHub Actions Pages workflow
-- सजिलो तरिका: Repository **Settings → Pages → Build and deployment → Source: Deploy from a branch** छानेर **Branch: main**, **Folder: /(root)** राखी **Save** गर्नुहोस्। GitHub Actions बाट पनि deploy गर्न workflow राखिएको छ।
-- Branch deployment छानेपछि Pages सेटिङमा प्रकाशित URL जाँच्नुहोस्। GitHub Actions Source छानेको भए **Actions** मा deployment सफल भएको जाँच्नुहोस्।
-- Deployment 24/7 uptime guarantee होइन; GitHub Pages सेवा र नेटवर्कको उपलब्धतामा निर्भर हुन्छ।
+## GitHub Pages मा Public गर्ने
+1. Repository मा **Settings → Pages** खोल्नुहोस्।
+2. **Build and deployment → Source: Deploy from a branch** छान्नुहोस्।
+3. **Branch: main**, **Folder: /(root)** छानेर **Save** गर्नुहोस्।
+4. GitHub Pages ले website प्रकाशित गरेपछि खुल्ने लिंक:
+   https://dadalupendra.github.io/Nepali-bal-sansar-/
+
+यो निःशुल्क Public Browser App हो। Website खोल्न Login चाहिँदैन। GitHub Pages ले २४/७ पूर्ण उपलब्धता ग्यारेन्टी गर्दैन।
 
 ## Privacy
 नयाँ खाता, बच्चाको नाम/तस्बिर, सार्वजनिक च्याट वा भुक्तानी आवश्यक छैन। खेलको तारा र प्रगति आफ्नै Browser को localStorage मा रहन्छ। बच्चाले प्रयोग गर्ने Device मा उचित समय सीमा र वयस्क सुपरिवेक्षण उपयोगी हुन्छ। अभिभावक जाँच वास्तविक authentication होइन।
