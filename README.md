@@ -2,12 +2,13 @@
 
 बालबालिकाका लागि नेपाली भाषामा नि:शुल्क पढाइ र खेल चल्ने **Public Web App**।
 
-## App खोल्ने Public Link
-नेपाली बाल संसारलाई GitHub Pages सक्रिय भएको `portfolio` Repository को छुट्टै Folder बाट प्रकाशित गरिएको छ:
+## आधिकारिक Website (छुट्टै Repository)
+Source Repository: https://github.com/dadalupendra/Nepali-bal-sansar-
 
-**[🎮 नेपाली बाल संसार — पढौँ र खेलौँ](https://dadalupendra.github.io/portfolio/nepali-bal-sansar/)**
+GitHub Pages सक्रिय भएपछि Site URL:
+https://dadalupendra.github.io/Nepali-bal-sansar-/
 
-यो स्रोत Repository पनि Public छ। खेल्न GitHub Account, भुक्तानी वा Subscription चाहिँदैन।
+**हालको स्थिति:** `main` Branch मा Website Code राखिएको छ। Repository Settings → Pages बाट GitHub Pages सक्रिय गर्नुपर्ने हुन सक्छ।
 
 ## App मा उपलब्ध
 - क–ज्ञ, नेपाली स्वर वर्ण, शब्द, १–३० अंक
