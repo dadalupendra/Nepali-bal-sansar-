@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -39,6 +40,21 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Wait until GitHub sees the uploaded Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 18); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="github-pages")] | length' 2>/dev/null || echo 0)
+            if [ "$count" -gt 0 ]; then
+              echo "Pages artifact is visible"
+              sleep 5
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Uploaded Pages artifact was not listed by GitHub API" >&2
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
