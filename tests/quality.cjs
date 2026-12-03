@@ -9,6 +9,20 @@ const experience = read('experience.js');
 const i18n = read('i18n.js');
 const ops = read('app-ops.js');
 const english = read('english.html');
+const installScript = read('install-ui.js');
+const installStyle = read('install-ui.css');
+new vm.Script(installScript,{filename:'install-ui.js'});
+assert(installStyle.includes('#bal-install-dock'),'Side install dock styles missing');
+assert(installStyle.includes('@media(max-width:640px)'),'Mobile install dock styling missing');
+assert(installScript.includes('beforeinstallprompt') && installScript.includes('appinstalled'),'Browser install prompts not handled');
+assert(installScript.includes('Add to Home Screen') && installScript.includes('Install this site as an app'),'iOS and PC instructions missing');
+for (const page of ['index.html','english.html','3d-world.html','life.html','parent.html']) {
+  const pageHtml = read(page);
+  assert(pageHtml.includes('src="./install-ui.js"') && pageHtml.includes('href="./install-ui.css"'),'Side install button absent from '+page);
+  assert(pageHtml.includes('rel="manifest"'),'App manifest missing from '+page);
+}
+assert(read('sw.js').includes("'./install-ui.js'") && read('sw.js').includes("'./install-ui.css'"),'Install UI missing from PWA cache');
+
 const parentHtml=read('parent.html');
 const parentCore=read('parent-core.js');
 const parentUI=read('parent.js');
