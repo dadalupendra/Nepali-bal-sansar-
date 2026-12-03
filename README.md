@@ -1,42 +1,57 @@
-# 🇳🇵 नेपाली बाल संसार — Study + Games
+# 🇳🇵 नेपाली बाल संसार — Study + 3D Games
 
-बालबालिकाका लागि नेपाली भाषामा नि:शुल्क पढाइ र खेल चल्ने **Public Web App**।
+**नेपाली बालबालिकाका लागि निःशुल्क सिकाइ र खेल**। HTML, CSS, JavaScript र Three.js प्रयोग भएको मोबाइल-अनुकूल Web App।
 
-## आधिकारिक Website (छुट्टै Repository)
-Source Repository: https://github.com/dadalupendra/Nepali-bal-sansar-
+## नयाँ 3D Learning Experience
 
-GitHub Pages सक्रिय भएपछि Site URL:
+- 🧸 उचालिएका 3D-style Buttons, रंगीन Learning Cards र ठूलो Letter View
+- 🔊 अक्षर, शब्द वा कथा थिच्दा उपकरणको नेपाली Text-to-Speech बाट उच्चारण गर्ने प्रयास
+- ✍️ बिन्दु जोडेर (Dotted Tracing) औँला, Stylus वा Mouse बाट लेख्ने
+- 📝 खाली अभ्यास Canvas मा अक्षर आफैँ लेख्ने
+- ✅ चित्रित नमुनासँग रेखाको नजिकपन र फैलावट तुलना गरेर **अनुमानित** लेखाइ प्रतिक्रिया
+- ⭐ अभ्यास राम्रोसँग पूरा भएपछि तारा र प्रशंसा
+- 🌸 🐄 🐟 🌳 🏠 3D procedural चित्र र घुम्ने वस्तुको पुरस्कार
+- 🚀 सँगै सिकेको अक्षर/शब्द पहिचान गर्ने ३ चरणको Mission
+- 🏆 प्रत्येक बच्चाको प्रगति त्यसै Browser को localStorage मा रहने
+
+## अन्य विशेषता
+
+- स्वर वर्ण, व्यञ्जन वर्ण, शब्द र १–३० अङ्क
+- पहिलेकै ६ Games: अक्षर, गणित, Memory, Quiz, Coin Catcher, 3D Himalaya
+- ४ नेपाली बालकथा
+- अभिभावक क्षेत्र (सरल गणितीय Gate; **सुरक्षित Authentication होइन**)
+- कुनै विज्ञापन, भुक्तानी, विज्ञापन ट्र्याकिङ वा बच्चाको व्यक्तिगत Account छैन
+
+## GitHub Repository
+https://github.com/dadalupendra/Nepali-bal-sansar-
+
+## GitHub Pages कसरी Public गर्ने (छुट्टै Repository)
+
+तपाईंको आफ्नै Repository बाट चल्ने अपेक्षित URL:
 https://dadalupendra.github.io/Nepali-bal-sansar-/
 
-**हालको स्थिति:** `main` Branch मा Website Code राखिएको छ। Repository Settings → Pages बाट GitHub Pages सक्रिय गर्नुपर्ने हुन सक्छ।
-
-## App मा उपलब्ध
-- क–ज्ञ, नेपाली स्वर वर्ण, शब्द, १–३० अंक
-- अक्षर चिन्ने, गणित, चित्र Memory, नेपाली Quiz
-- सिक्का समात्ने 2D Canvas Game
-- हिमाल यात्रा 3D Game (Three.js CDN + WebGL र Internet आवश्यक)
-- चार नेपाली बालकथा, तारा र स्थानीय प्रगति
-- अभिभावक क्षेत्र र सानो बच्चाका लागि सामान्य जाँच
-
-## Website
-GitHub Pages deployment enable र सफल भएपछि:
-https://dadalupendra.github.io/Nepali-bal-sansar-/
-
-## GitHub Pages मा Public गर्ने
-1. Repository मा **Settings → Pages** खोल्नुहोस्।
+यदि माथिको URL 404 देखिन्छ भने:
+1. [Repository Pages Settings](https://github.com/dadalupendra/Nepali-bal-sansar-/settings/pages) खोल्नुहोस्।
 2. **Build and deployment → Source: Deploy from a branch** छान्नुहोस्।
-3. **Branch: main**, **Folder: /(root)** छानेर **Save** गर्नुहोस्।
-4. GitHub Pages ले website प्रकाशित गरेपछि खुल्ने लिंक:
-   https://dadalupendra.github.io/Nepali-bal-sansar-/
+3. **Branch: main / Folder: /(root)** छान्नुहोस्, त्यसपछि **Save**।
+4. Pages मा सफलतापूर्वक प्रकाशन भएको स्थिति देखिएपछि माथिको URL खोल्नुहोस्।
 
-यो निःशुल्क Public Browser App हो। Website खोल्न Login चाहिँदैन। GitHub Pages ले २४/७ पूर्ण उपलब्धता ग्यारेन्टी गर्दैन।
+यो App **Portfolio Repository मा राखिएको छैन**। यसकै आफ्नै Repo बाट Host हुने गरी Code र Files तयार छन्।
+
+## Testing
+- `index.html`, `experience.css`, `experience.js` प्रयोग गरिएका छन्।
+- GitHub Actions: `Validate Nepali Bal Sansar` — JavaScript Syntax र Static Integration Checks
+- WebGL आवश्यक हुने 3D चित्रका लागि Internet र Three.js CDN चाहिन्छ। Internet वा 3D Support नभए Animated 2D Emoji Fallback आउँछ।
+- Text-to-Speech मा नेपाली आवाज उपकरणमा नभए उच्चारण स्पष्ट नहुन सक्छ।
+
+## Important accuracy note
+Writing Check **हस्तलिपि चिन्न सक्ने AI/OCR होइन**। Tracing र स्वतन्त्र लेखाइको नमुना तुलनाबाट अनुमानित परिणाम निकाल्छ। गलत लेखाइलाई निश्चित सही मानेर प्रमाणित गर्ने सुविधा छैन।
 
 ## Privacy
-नयाँ खाता, बच्चाको नाम/तस्बिर, सार्वजनिक च्याट वा भुक्तानी आवश्यक छैन। खेलको तारा र प्रगति आफ्नै Browser को localStorage मा रहन्छ। बच्चाले प्रयोग गर्ने Device मा उचित समय सीमा र वयस्क सुपरिवेक्षण उपयोगी हुन्छ। अभिभावक जाँच वास्तविक authentication होइन।
+Data स्थानीय Browser मा मात्रै रहने बनाइएको छ। Browser Data हटाएपछि Progress हराउन सक्छ। बालबालिकाको प्रयोगमा अभिभावकको निरीक्षण आवश्यक छ।
 
-## Development
-- HTML, CSS, JavaScript को self-contained version — build command आवश्यक छैन
-- Three.js बाहिरी CDN बाट लोड हुन्छ; कुनै उपकरणमा WebGL/Internet नभए 3D Game नचल्न सक्छ
-- कुनै subscription र विज्ञापन छैन
-
-License: यो Repository को सामग्री प्रयोग गर्नुअघि उपयुक्त इजाजत/LICENSE नीति निर्धारण गर्नुहोस्।
+## Future upgrade
+- Recording-based verified Nepali voice packs
+- Complete character-specific 3D object library (पहिले चरणमा केही Procedural Models र बाँकी Generic Toy)
+- Advanced handwriting recognition trained on Nepali glyphs
+- More original stories, level progression and age-adaptive games
