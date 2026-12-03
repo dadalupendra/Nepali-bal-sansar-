@@ -1,3 +1,13 @@
+## 🎬 Eight animated 3D Kids Daily Life stories
+
+- **[Open Daily Life 3D Story Theater](https://dadalupendra.github.io/Nepali-bal-sansar-/life.html#life-cinema)** — prominent video-style, interactive stories with an original, procedurally modeled **3D child character** and 3D objects/animations. The child handles sweets and a phone, a tooth slowly develops a visible dark spot as an illustration of long-term cavity risk, hands wash with bubbles, a bedtime scene and a crossing scene animate; these are educational simulations, **not prerecorded video files or clinical demonstrations**.
+- Eight complete five-scene films: **frequent sweets and tooth decay**, **long phone sessions and breaks**, **washing hands**, **varied foods**, **good sleep routines**, **safe road crossing**, **reading**, and **kindness**.
+- Every scene has **Nepali and English subtitles**, Play/Pause, next/previous scene, narrated replay and adjustable slow Nepali speech rate (very slow 0.62×, slow 0.75×, normal 0.92×). Browser speech synthesis attempts Nepali `ne-NP`. **A supported Nepali voice is not guaranteed on every phone/PC/browser**; subtitles remain visible, and visual story progression works without speech or WebGL.
+- After the first user tap to Play, five scenes advance automatically. The child can select another film at any time; reducing motion preference disables idle decorative movement.
+- The dental story carefully illustrates **risk developing over repeated exposures over time**; it never claims one sweet immediately causes a cavity. Screen stories describe temporary eye strain and sleep challenges rather than incorrectly claiming that a phone immediately damages eyes.
+- All story scripts, CSS and procedural 3D geometry are original; the 3D viewer uses Three.js through the existing import map when online, with 3D-style illustration fallback without WebGL. Animated scenes are not downloadable MP4 files.
+- Validation: `node tests/life-demo.cjs` and ES-module syntax checks in CI.
+
 ## 🧭 Grade-specific games library and page-two deep link
 
 - [Open 4th grade games, page 2](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html?grade=4&page=2) to browse a **custom, original illustrated** library with the same general navigation pattern as popular educational resource sites (not an Education.com copy).
