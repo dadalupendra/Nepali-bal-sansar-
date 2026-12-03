@@ -14,6 +14,8 @@
 
   const ui = {
     'नेपाली बाल संसार':'Nepali Bal Sansar',
+    'मुख्य सामग्रीमा जानुहोस्':'Skip to main content',
+    'मुख्य नेभिगेसन':'Main navigation',
     'पढौँ • खेलौँ • रमाऔँ':'Learn • Play • Have Fun',
     'नेपाली बाल संसार • बालबालिकाका लागि निःशुल्क सिकाइ र खेल':'Nepali Bal Sansar • Free learning and games for children',
     'घर':'Home', 'सिकाइ':'Learn', 'खेल':'Games', 'कथा':'Stories',
@@ -260,6 +262,7 @@
     try {
       document.documentElement.lang = language;
       document.title = language === 'en' ? 'Nepali Bal Sansar — Learn & Play' : 'नेपाली बाल संसार 🇳🇵';
+      walk(document.querySelector('.skip-link'));
       walk(document.querySelector('header'));
       walk(document.getElementById('root'));
       walk(document.querySelector('footer'));
