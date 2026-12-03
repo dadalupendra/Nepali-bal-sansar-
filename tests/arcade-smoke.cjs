@@ -9,6 +9,7 @@ class Elem{
  setAttribute(k,v){this.attributes[k]=v}
  addEventListener(event,cb){(this.events[event]??=[]).push(cb)}
  remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(x=>x!==this);this.isConnected=false}
+ select(){}
  get lastChild(){return this.children.at(-1)}
  querySelector(selector){const all=this.descendants();if(selector.startsWith('[data-tile="')){const value=selector.slice(12,-2);return all.find(x=>x.dataset.tile===value)||null}return null}
  querySelectorAll(){return this.descendants()}
