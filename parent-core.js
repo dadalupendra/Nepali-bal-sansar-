@@ -24,6 +24,15 @@ async function hash(pin,salt){const encoder=new TextEncoder();const key=await cr
 async function setPin(x,pin){if(!/^\d{6,12}$/.test(pin))throw Error('Use 6–12 digits');const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));x.salt=salt;x.verifier=await hash(pin,salt);save(x)}
 async function checkPin(x,pin){if(!x.salt||!x.verifier)return false;const actual=await hash(pin,x.salt);return actual===x.verifier}
 function homework(profile,date=dateKey()){
+ // Use the expanded original practice bank when loaded; keep offline legacy fallback.
+ if(root.BalPractice && typeof root.BalPractice.dayHomework==='function'){
+   const count=Number(profile.age)<=6?4:Number(profile.age)<=9?6:8;
+   const tasks=root.BalPractice.dayHomework(profile,date,count).map(q=>({
+     ...q,title:q.subject+' · '+(q.emoji||'📝'),
+     description:q.promptEn+' / '+q.promptNe
+   }));
+   if(tasks.length)return {date,grade:profile.grade,book:profile.book||'',chapter:profile.chapter||'',tasks};
+ }
  const subjects=(profile.subjects||'Nepali,English,Math,Science').split(',').map(s=>s.trim()).filter(Boolean).slice(0,12);
  if(!subjects.length)subjects.push('Nepali','English','Math');
  const d=Number(date.replace(/-/g,''))||1;
