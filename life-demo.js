@@ -78,7 +78,7 @@ function showFrame(){
  $('cinema-next').disabled=state.step===f.steps.length-1;
  $('cinema-play').textContent=state.playing?'⏸ रोक्नुहोस्':
    state.step===f.steps.length-1?'↺ फेरि हेर्नुहोस्':'▶ चलाउनुहोस्';
- $('cinema-speak').textContent=state.voiceEnabled?'🔊 आवाज बन्द':'🔈 आवाज खोल';
+ $('cinema-speak').textContent='🔊 फेरि सुन्नुहोस्';
  $('cinema-3d-state').textContent=state.model?'🧊 3D ANIMATION':'🖼️ दृश्य तयार हुँदैछ';
  renderDots();
  if(state.model)state.model.set(f.id,state.step);
@@ -157,12 +157,12 @@ $('cinema-next').addEventListener('click',()=>{if(state.playing)nextFrame();else
 }});
 $('cinema-prev').addEventListener('click',previousFrame);
 $('cinema-speak').addEventListener('click',()=>{
- state.voiceEnabled=!state.voiceEnabled;
- if(state.playing){startStep()}else{
+ if(state.playing)startStep();
+ else {
    resetTimers();
-   if(state.voiceEnabled)beginSpeech(current().steps[state.step][0],()=>{});
+   const ne=current().steps[state.step][0];
+   beginSpeech(ne,()=>{});
  }
- showFrame();
 });
 $('cinema-rate').addEventListener('change',e=>{
  state.rate=Math.max(.60,Math.min(1,Number(e.target.value)||.75));
