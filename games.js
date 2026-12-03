@@ -11,7 +11,7 @@
     sort=['level','az','won'].includes(initialQuery.get('sort'))?initialQuery.get('sort'):'level',
     searchText=(initialQuery.get('q')||'').slice(0,70),
     page=Number.isInteger(Number(initialQuery.get('page')))&&Number(initialQuery.get('page'))>0?Math.min(Number(initialQuery.get('page')),99):1;
-  let current=null,cleanGame=null;
+  let current=null,cleanGame=null,practiceOnly=false;
   try{lang=localStorage.getItem('bal-sansar-language')==='en'?'en':'ne'}catch{}
   const tr=(ne,en)=>lang==='en'?en:ne;
   const labels={
@@ -49,14 +49,14 @@
   }
   const childKey=()=>profile?.id||'local';
   const scores=()=>readScores()[childKey()]||{};
-  function won(stage){const d=scores()[stage.id];return Boolean(d&&(d.won||Number(d.best||0)>=6))}
+  function won(stage){if(!stage)return false;const d=scores()[stage.id];return Boolean(d&&d.won===true)}
   function unlocked(stage){return stage.level===1||won(B.STAGES.find(x=>x.subject===stage.subject&&x.level===stage.level-1))}
   function record(stage,result){
     try{
       const x=readScores(),child=childKey(),data=x[child]||{},old=data[stage.id]||{};
       data[stage.id]={
         best:Math.max(old.best||0,result.score),
-        won:Boolean(old.won||result.win||Number(old.best||0)>=6),
+        won:Boolean(old.won||result.win),
         plays:(old.plays||old.played||0)+1,
         lastPlayed:F.dateKey(),mode:result.type
       };
@@ -86,16 +86,16 @@
     $('game-total').textContent='🎮 60 '+tr('लेभल · १७ खेल शैली','levels · 17 game mechanics');
     $('filter-heading').textContent=tr('विषय','Subjects');
     $('grade-title').textContent=tr('कक्षा अनुसार','Grade level');
-    $('filter-note').textContent=tr('हरेक विषयको Level 1 सुरुमा खुला छ। खेल जितेपछि मात्र अर्को लेभल खुल्छ।',
-      'Level 1 of each subject is open. Win a level to unlock the next one.');
+    $('filter-note').textContent=tr('सबै खेल खेल्न र अभ्यास गर्न सकिन्छ। जितेर मात्र अर्को Level को उपलब्धि खुल्छ।',
+      'All games can be played in practice mode. Win earlier levels to unlock next-level progress.');
     $('catalog-title').textContent=tr('शैक्षिक खेलहरू','Educational Games');
     $('sort-label').textContent=tr('क्रम अनुसार:','Sort by:');
     $('search-label').textContent=tr('खेल खोज्नुहोस्','Find a game');
     $('clear-filters').textContent=tr('सबै हटाउनुहोस्','Clear all');
     $('resource-title').textContent=tr('सामग्री प्रकार','Resource type');
     $('resource-name').textContent=tr('खेलहरू','Interactive games');
-    $('path-tip').textContent=tr('🏆 Level 1 जितेपछि Level 2 खुल्छ। त्यसपछि अर्को चरणमा जानुहोस्।',
-      '🏆 Win Level 1 to unlock Level 2, then continue your learning journey.');
+    $('path-tip').textContent=tr('🎮 कुनै पनि कार्ड खोलेर खेल्नुहोस्। Level 1 जितेपछि Level 2 को प्रगति खुल्छ।',
+      '🎮 Tap any card to play a real interactive game. Win Level 1 to unlock Level 2 progress.');
     $('catalog-hint').textContent=tr('विषय र कक्षाअनुसार खोज्नुहोस्। कक्षाको वर्गीकरण अनुमानित हो, आधिकारिक पाठ्यक्रम होइन।',
       'Browse by subject and suggested school grade. Grade recommendations are approximate, not official curriculum matches.');
     $('back-games').textContent=tr('← सबै खेल','← All games');
@@ -184,8 +184,9 @@
       const mode=A.typeFor(stage),colors=artColors[mode],open=unlocked(stage),win=won(stage);
       const b=document.createElement('button');b.type='button';
       b.className='arc-game-card';
-      b.disabled=!open;
-      b.setAttribute('aria-label',tr(stage.nameNe,stage.nameEn)+' '+(open?'':'Locked'));
+      // Every stage is a playable demo; completed progress still unlocks in sequence.
+      b.disabled=false;
+      b.setAttribute('aria-label',tr(stage.nameNe,stage.nameEn)+' '+(open?'':'Practice demo'));
       const image=document.createElement('div');
       image.className='arc-art arc-'+colors;
       const preview=document.createElement('img');
@@ -196,7 +197,7 @@
       preview.decoding='async';
       image.append(preview);
       if(win){const stamp=document.createElement('div');stamp.className='arc-art-badge';stamp.textContent='🏆 '+tr('WIN','WON');image.append(stamp)}
-      if(!open){const shade=document.createElement('div');shade.className='arc-lock-screen';shade.textContent='🔒';image.append(shade)}
+      if(!open){const shade=document.createElement('div');shade.className='arc-lock-screen';shade.textContent='🎮';shade.setAttribute('aria-hidden','true');image.append(shade)}
       const info=document.createElement('div');info.className='arc-card-info';
       const level=document.createElement('div');level.className='arc-card-meta';
       level.textContent=labels[stage.subject][2]+' '+tr(labels[stage.subject][0],labels[stage.subject][1])+
@@ -205,46 +206,52 @@
       const method=document.createElement('p');method.textContent=tr(gameNames[mode][0],gameNames[mode][1])+
         ' · '+(stage.minAge===4?'4–6':stage.minAge===7?'7–9':'10–12')+'+';
       const footer=document.createElement('div');footer.className='arc-card-bottom';
-      footer.textContent=win?'✅ '+tr('जितियो','Won'):open?'🎮 '+tr('खेल्नुहोस्','Play now'):'🔒 '+tr('अघिल्लो जित्नुपर्छ','Win previous');
+      footer.textContent=win?'🏆 '+tr('फेरि खेल्नुहोस्','Replay'):open?'▶ '+tr('खेल सुरु गर्नुहोस्','Play game'):'▶ '+tr('अभ्यास खेल्नुहोस्','Play demo');
       info.append(level,title,method,footer);b.append(image,info);
       b.addEventListener('click',()=>start(stage));host.append(b);
     });
     renderPagination(data);
   }
   function start(stage){
-    if(!unlocked(stage))return;
-    stop();current=stage;
+    if(!stage)return;
+    stop();current=stage;practiceOnly=!unlocked(stage);
     $('stage-chooser').hidden=true;$('end').hidden=true;$('play').hidden=false;
     $('stage-name').textContent=stage.icon+' '+tr(stage.nameNe,stage.nameEn);
     const mode=A.typeFor(stage);
     $('playing-number').textContent='Level '+stage.level+' / 10';
     $('playing-type').textContent=tr(gameNames[mode][0],gameNames[mode][1]);
-    $('stage-instruction').textContent=tr('खेल जितेर अर्को चरण खोल्नुहोस्।','Win the mini-game to unlock the next level.');
+    $('stage-instruction').textContent=practiceOnly
+      ?tr('🎮 अभ्यास खेल — अघिल्लो लेभल जितेपछि यस लेभलको उपलब्धि सुरक्षित हुन्छ।',
+        '🎮 Practice game — win earlier levels to save this stage as completed.')
+      :tr('🎮 खेल सुरु! बटन, अक्षर वा दिशा प्रयोग गरी लक्ष्य पूरा गर्नुहोस्।',
+        '🎮 Real interactive play — use buttons, typing or movement controls to win.');
     cleanGame=A.createGame(stage,$('arcade-board'),result=>end(stage,result),lang);
     window.scrollTo({top:0,behavior:'instant'});
   }
   function end(stage,result){
     if(current!==stage)return;
     stop();
-    record(stage,result);
+    if(!practiceOnly)record(stage,result);
     $('play').hidden=true;$('end').hidden=false;
     $('end-badge').textContent=result.win?'🏆':'💪';
     $('end-title').textContent=result.win?tr('वाह! जित्नुभयो! 🎉','You won! 🎉'):
       tr('राम्रो प्रयास! फेरि खेलौँ।','Good try! Play again.');
     $('end-score').textContent=tr('तपाईंको अंक: ','Your score: ')+result.score+'/'+result.max+
-      (result.win?tr(' · अर्को चरण अब खुला छ।',' · The next stage is now unlocked.'):
+      (practiceOnly?tr(' · अभ्यास सकियो। प्रगति खोल्न अघिल्लो लेभल जित्नुहोस्।',
+        ' · Practice complete. Win previous stages to unlock saved progression.'):
+       result.win?tr(' · अर्को चरण अब खुला छ।',' · The next stage is now unlocked.'):
        tr(' · फेरि खेल्दा जित्न सक्नुहुन्छ।',' · Replay to win this level.'));
     $('play-again').textContent=tr('↻ फेरि खेलौँ','↻ Retry');
     $('choose-again').textContent=tr('सबै खेल हेर्नुहोस्','View all games');
     const next=B.STAGES.find(s=>s.subject===stage.subject&&s.level===stage.level+1);
     const b=$('next-stage');
-    b.hidden=!result.win||!next;
-    if(result.win&&next){b.textContent=tr('अर्को लेभल '+next.level+' →','Next Level '+next.level+' →');b.onclick=()=>start(next)}
+    b.hidden=!result.win||!next||practiceOnly;
+    if(result.win&&next&&!practiceOnly){b.textContent=tr('अर्को लेभल '+next.level+' →','Next Level '+next.level+' →');b.onclick=()=>start(next)}
     updateHeader();
     window.scrollTo({top:0,behavior:'instant'});
   }
   function back(){
-    stop();current=null;$('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;
+    stop();current=null;practiceOnly=false;$('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;
     updateHeader();selectFilters();renderCards();
     window.scrollTo({top:0,behavior:'instant'});
   }
