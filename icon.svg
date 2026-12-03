@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#ffdc7a"/><stop offset="1" stop-color="#c6c1ff"/></linearGradient></defs>
+<rect width="512" height="512" rx="110" fill="url(#g)"/>
+<circle cx="380" cy="140" r="55" fill="#fff7d5"/>
+<path d="M-15 375L133 155 236 311 308 211 538 420V540H-15Z" fill="#83b9ad"/>
+<path d="M68 251l65-96 65 99-65-29zM260 270l48-59 64 78-64-29z" fill="#fff"/>
+<rect x="105" y="295" width="302" height="158" rx="42" fill="#fffdf8" stroke="#b18fe3" stroke-width="13"/>
+<text x="256" y="408" font-family="sans-serif" font-size="110" font-weight="800" fill="#27568e" text-anchor="middle">क</text>
+<circle cx="406" cy="330" r="42" fill="#ffcd4e"/><text x="406" y="348" font-size="50" text-anchor="middle">★</text>
+</svg>
