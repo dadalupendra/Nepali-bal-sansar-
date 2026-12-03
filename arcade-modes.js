@@ -1,0 +1,413 @@
+/* Original interactive educational mini-games.
+   Twelve different play mechanics used across sixty subject/level scenarios.
+   No external game assets, logins, payments or tracking. */
+(function(root){
+'use strict';
+const W=root.BalPractice.WORDS, L=root.BalPractice.LIFE;
+const TYPES=['word','memory','typing','sentence','catch','numberline','fraction','shop','runner','maze','coding','sorting'];
+const MAP={
+ english:['word','memory','typing','sentence','catch','word','memory','typing','sentence','catch'],
+ nepali:['word','memory','typing','sentence','catch','word','memory','typing','sentence','catch'],
+ math:['numberline','fraction','shop','runner','coding','numberline','fraction','shop','runner','coding'],
+ science:['sorting','memory','maze','catch','coding','sorting','memory','maze','catch','coding'],
+ life:['sorting','maze','memory','coding','runner','sorting','maze','memory','coding','runner'],
+ logic:['coding','maze','numberline','sentence','runner','coding','maze','numberline','sentence','runner']
+};
+const topics={
+ word:['🔤','🔡','🧩','📝'],memory:['🧠','🃏','🍎','🦋'],typing:['⌨️','🚀','📖','📝'],
+ sentence:['📜','💬','📚','✍️'],catch:['🎯','🪂','🌈','🍓'],numberline:['🐸','🪨','🔢','🌊'],
+ fraction:['🥞','🍕','🍊','🎂'],shop:['🛒','🍌','🪙','🍎'],runner:['🦖','🏁','🏞️','⭐'],
+ maze:['🐭','🧩','🏰','🔑'],coding:['🤖','🛰️','🍏','🗺️'],sorting:['🧺','🌿','🦁','🎒']
+};
+function typeFor(stage){return (MAP[stage.subject]||MAP.logic)[(stage.level-1)%10]}
+function seed32(s){let n=2166136261;for(const c of s){n^=c.charCodeAt(0);n=Math.imul(n,16777619)}return n>>>0}
+function rnd(seed){let x=seed>>>0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
+function mixed(array,random){const a=[...array];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function elem(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=String(txt);return x}
+function button(txt,fn,cls='g-button'){const b=elem('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b}
+function show(parent,...nodes){parent.append(...nodes);return parent}
+function clear(node){node.replaceChildren()}
+function badge(parent,text){const p=elem('p','g-instruction',text);parent.append(p);return p}
+function feedback(parent,lang){const p=elem('p','g-status','');p.setAttribute('role','status');p.setAttribute('aria-live','polite');parent.append(p);return p}
+function language(ne,en,lang){return lang==='en'?en:ne}
+function createGame(stage,host,done,lang='ne'){
+ clear(host);const rand=rnd(seed32(stage.id+'|'+Date.now().toString().slice(0,6)));
+ const mode=typeFor(stage),higher=stage.level>=6;
+ let finished=false;const cleanups=[];
+ const finish=(win,score,max)=>{
+  if(finished)return;finished=true;
+  while(cleanups.length){try{cleanups.pop()()}catch{}}
+  done({win:Boolean(win),score:Number(score),max:Number(max),type:mode});
+ };
+ const later=(fn,ms)=>{const id=setTimeout(fn,ms);cleanups.push(()=>clearTimeout(id));return id};
+ const every=(fn,ms)=>{const id=setInterval(fn,ms);cleanups.push(()=>clearInterval(id));return id};
+ const tr=(ne,en)=>language(ne,en,lang);
+ const ctx={stage,host,rand,mixed:a=>mixed(a,rand),higher,finish,later,every,tr,cleanups,mode};
+ const play={
+ word:gameWord,memory:gameMemory,typing:gameTyping,sentence:gameSentence,
+ catch:gameCatch,numberline:gameNumberline,fraction:gameFraction,shop:gameShop,
+ runner:gameRunner,maze:gameMaze,coding:gameCoding,sorting:gameSorting
+ }[mode];
+ play(ctx);
+ return ()=>{finished=true;while(cleanups.length){try{cleanups.pop()()}catch{}};};
+}
+function gameWord(c){
+ const {host,tr,rand,stage,finish}=c;
+ const words=c.mixed(W.filter(x=>x[0].length>=3&&x[0].length<=(stage.level<=4?5:8)&&/^[a-z]+$/i.test(x[0]))).slice(0,4);
+ let round=0,score=0,typed=[];
+ badge(host,tr('चित्र र अर्थ हेरेर अक्षरहरू मिलाएर अंग्रेजी शब्द बनाउनुहोस्।','Tap the letters in order to spell the pictured English word.'));
+ const status=feedback(host);const board=elem('div','g-play-board g-word');host.append(board);
+ function next(){
+  if(round>=words.length){finish(score>=3,score,words.length);return}
+  clear(board);typed=[];const [word,ne,icon]=words[round];
+  const art=elem('div','g-big-icon',icon);
+  const hint=elem('h3','g-caption',tr('शब्द बनाऔँ: '+ne, 'Build the word: '+ne));
+  const line=elem('div','g-word-line','_ '.repeat(word.length));line.setAttribute('aria-live','polite');
+  const tiles=elem('div','g-letter-tiles');
+  c.mixed([...word.toUpperCase()].map((letter,i)=>({letter,id:i}))).forEach(item=>{
+   tiles.append(button(item.letter,()=>{typed.push(item.letter);const b=tiles.querySelector('[data-tile="'+item.id+'"]');if(b)b.disabled=true;line.textContent=typed.join(' ');},'g-letter'));
+   tiles.lastChild.dataset.tile=item.id;
+  });
+  const controls=elem('div','g-tools');
+  controls.append(button(tr('↩ एक अक्षर फिर्ता','↩ Undo'),()=>{
+   if(!typed.length)return;typed.pop();line.textContent=typed.join(' ');for(const b of tiles.children)b.disabled=false;
+   // After undo, rebuild selection visually. This keeps repeated letters selectable.
+   const pending=[...typed];for(const letter of pending){const b=[...tiles.children].find(x=>!x.disabled&&x.textContent===letter);if(b)b.disabled=true}
+  }),button(tr('✓ जाँच','✓ Check'),()=>{
+   if(typed.join('')===word.toUpperCase()){score++;status.textContent=tr('🌟 सही शब्द!','🌟 Correct word!');round++;next()}
+   else {status.textContent=tr('फेरि प्रयास गरौँ। अक्षरहरू फेरि मिलाउनुहोस्।','Try again. Reorder the letters.');typed=[];line.textContent='_ '.repeat(word.length);[...tiles.children].forEach(b=>b.disabled=false)}
+  }));
+  board.append(art,hint,line,tiles,controls);status.textContent=(round+1)+' / '+words.length;
+ }
+ next();
+}
+function gameMemory(c){
+ const {host,tr,finish,later,stage}=c;
+ const size=stage.level<=4?4:6;
+ const set=c.mixed(W.filter(x=>x[0].length<9)).slice(0,size);
+ let cards=c.mixed(set.flatMap((word,i)=>[{id:i,label:word[0]},{id:i,label:word[1]}]));
+ let first=null,busy=false,found=0,mistakes=0;
+ badge(host,tr('अंग्रेजी शब्द र त्यसको नेपाली अर्थ भएको कार्ड खोल्दै जोडी मिलाउनुहोस्।','Flip two cards to match each English word with its Nepali meaning.'));
+ const stats=feedback(host);const board=elem('div','g-memory-grid');host.append(board);
+ function update(){stats.textContent='⭐ '+found+'/'+size+' · '+tr('गल्ती: ','Mistakes: ')+mistakes}
+ cards.forEach((card,i)=>{
+  const b=button('❔',()=>flip(i),'g-memory-card');b.setAttribute('aria-label','Memory card '+(i+1));board.append(b);
+ });
+ function flip(i){
+  if(busy)return;const b=board.children[i],card=cards[i];
+  if(b.disabled||b.dataset.open==='yes')return;
+  b.textContent=card.label;b.dataset.open='yes';b.classList.add('g-flipped');
+  if(first===null){first=i;return}
+  const j=first;first=null;
+  if(cards[j].id===card.id){
+   found++;board.children[i].disabled=true;board.children[j].disabled=true;
+   board.children[i].classList.add('g-matched');board.children[j].classList.add('g-matched');update();
+   if(found===size)finish(mistakes<=size+3,Math.max(0,size+3-mistakes),size+3);
+  }else{mistakes++;busy=true;update();
+   later(()=>{for(const k of [i,j]){const node=board.children[k];if(node){node.textContent='❔';node.dataset.open='';node.classList.remove('g-flipped')}}busy=false;},600);
+  }
+ }
+ update();
+}
+function gameTyping(c){
+ const {host,tr,finish,stage}=c;
+ const words=c.mixed(W.filter(x=>/^[a-z]+$/i.test(x[0])&&x[0].length<=(stage.level<4?5:9))).slice(0,5);
+ let pos=0,score=0,miss=0;
+ badge(host,tr('चित्र र नेपाली अर्थ हेरेर अंग्रेजी शब्द टाइप गर्नुहोस्।','Type the English word from its picture and Nepali meaning.'));
+ const status=feedback(host),board=elem('div','g-play-board g-typing');host.append(board);
+ function next(){
+  if(pos>=words.length){finish(score>=4,score,words.length);return}
+  clear(board);const [word,ne,icon]=words[pos];
+  const iconNode=elem('div','g-big-icon',icon);
+  const question=elem('h3','g-caption',tr('अंग्रेजीमा लेख्नुहोस्: '+ne,'Type in English: '+ne));
+  const form=elem('form','g-type-form');
+  const label=elem('label','',tr('अंग्रेजी शब्द','English word'));
+  const input=elem('input','g-text-input');input.type='text';input.maxLength=15;input.autocomplete='off';input.spellcheck=false;
+  label.append(input);const send=elem('button','g-button',tr('जाँच्नुहोस् →','Check →'));send.type='submit';
+  form.append(label,send);form.addEventListener('submit',e=>{e.preventDefault();
+   if(input.value.trim().toLowerCase()===word.toLowerCase()){
+    score++;pos++;status.textContent=tr('🌟 ठीक छ!','🌟 Great!');next();
+   }else{miss++;status.textContent=tr('गलत अक्षर। फेरि प्रयास: ','Check spelling and try: ')+word[0].toUpperCase()+'...';
+    input.select();if(miss>=8)finish(false,score,words.length)}
+  });
+  board.append(iconNode,question,form);status.textContent=(pos+1)+' / '+words.length+' · ⭐ '+score;
+ }
+ next();
+}
+const LINES=[
+ ['I wash my hands','म हात धुन्छु'],['We read books daily','हामी दैनिक किताब पढ्छौँ'],
+ ['The sun gives light','सूर्यले उज्यालो दिन्छ'],['I drink clean water','म सफा पानी पिउँछु'],
+ ['Birds fly in the sky','चराहरू आकाशमा उड्छन्'],['We help our friends','हामी साथीलाई मद्दत गर्छौँ'],
+ ['Trees give us oxygen','रुखले हामीलाई अक्सिजन दिन्छ'],['The moon shines at night','राति चन्द्रमा चम्किन्छ'],
+ ['We learn through practice','हामी अभ्यासबाट सिक्छौँ'],['Please keep the room clean','कृपया कोठा सफा राख्नुहोस्'],
+ ['I love my family','म मेरो परिवारलाई माया गर्छु'],['Healthy food helps us grow','पोषिलो खानाले हामीलाई बढ्न मद्दत गर्छ']
+];
+function gameSentence(c){
+ const {host,tr,stage,finish}=c;
+ const sentences=c.mixed(LINES).slice(0,4);
+ let round=0,score=0;
+ badge(host,tr('शब्दहरू सही क्रममा राखेर अंग्रेजी वाक्य बनाउनुहोस्।','Build a meaningful English sentence by placing word tiles in order.'));
+ const status=feedback(host),board=elem('div','g-play-board');host.append(board);
+ function draw(){
+  if(round===sentences.length){finish(score>=3,score,4);return}
+  clear(board);const [line,translation]=sentences[round],tokens=line.split(' ');
+  const selected=[],pool=c.mixed(tokens.map((word,i)=>({word,i})));
+  const target=elem('div','g-sentence-line','_ '.repeat(tokens.length));
+  const source=elem('div','g-letter-tiles');
+  const update=()=>{target.textContent=selected.map(x=>x.word).join(' ')||tr('यहाँ वाक्य बन्छ','Your sentence appears here')};
+  pool.forEach(item=>{
+   const b=button(item.word,()=>{selected.push(item);b.disabled=true;update()},'g-word-tile');
+   b.dataset.token=item.i;source.append(b);
+  });
+  const controls=elem('div','g-tools');
+  controls.append(button('↩ '+tr('फिर्ता','Undo'),()=>{
+   selected.pop();for(const b of source.children)b.disabled=false;
+   for(const t of selected){const b=source.querySelector('[data-token="'+t.i+'"]');if(b)b.disabled=true}update();
+  }),button(tr('✓ जाँच','✓ Check'),()=>{
+   if(selected.map(x=>x.word).join(' ')===line){score++;round++;draw()}
+   else {status.textContent=tr('शब्दको क्रम मिलेन। फेरि प्रयास गर्नुहोस्।','Not in the right order. Try again.');selected.length=0;for(const b of source.children)b.disabled=false;update()}
+  }));
+  board.append(elem('div','g-big-icon','💬'),elem('h3','g-caption',translation),target,source,controls);
+  status.textContent=(round+1)+' / '+sentences.length;
+ }
+ draw();
+}
+function gameCatch(c){
+ const {host,tr,stage,finish,every,later}=c;
+ const pool=W.filter(x=>x[0].length<9);
+ let score=0,miss=0,falling=0;
+ const target=pool[Math.floor(c.rand()*pool.length)];
+ badge(host,tr('तल झर्दै गरेका कार्डहरूमध्ये "'+target[1]+'" को अंग्रेजी शब्द वा चित्र समात्नुहोस्।',
+  'Catch the falling card that matches "'+target[1]+'". Tap the correct one!'));
+ const status=feedback(host);const board=elem('div','g-catch-board');
+ const horizon=elem('div','g-catch-horizon','🌥️　☁️　🪂　☁️');
+ const ground=elem('div','g-catch-ground','🌿 🌱 🌼 🐿️ 🌿 🌳');show(board,horizon,ground);host.append(board);
+ function spawn(){
+  if(score>=5||miss>=7||falling>7)return;
+  const good=c.rand()>.55;
+  const item=good?target:pool[Math.floor(c.rand()*pool.length)];
+  const isTarget=item[0]===target[0];
+  const drop=button(item[2]+'\n'+item[0],()=>{
+   if(drop.disabled)return;drop.disabled=true;drop.remove();falling--;
+   if(isTarget){score++;status.textContent=tr('🌟 राम्रो! ','🌟 Nice! ')+score+'/5';if(score>=5)finish(true,score,5)}
+   else {miss++;status.textContent=tr('यो मिलेन।','Not the target.');if(miss>=7)finish(false,score,5)}
+  },'g-falling');
+  drop.style.left=(5+Math.floor(c.rand()*78))+'%';
+  drop.style.animationDuration=(3+Math.floor(c.rand()*2))+'s';
+  board.append(drop);falling++;
+  later(()=>{if(drop.isConnected){drop.remove();falling--;if(isTarget){miss++;if(miss>=7)finish(false,score,5)}}},5200);
+ }
+ status.textContent=tr('सही कार्ड ५ वटा समात्नुहोस्।','Catch 5 correct cards.');
+ every(spawn,700);spawn();
+}
+function gameNumberline(c){
+ const {host,tr,stage,finish}=c;
+ let round=0,score=0,frog=0;
+ badge(host,tr('भ्यागुतोलाई सही अङ्कको ढुङ्गामा उफार्नुहोस्।','Help the frog jump to the correct number on the stepping stones.'));
+ const status=feedback(host),board=elem('div','g-play-board');host.append(board);
+ function draw(){
+  if(round>=5){finish(score>=4,score,5);return}
+  clear(board);
+  const max=stage.level<4?12:stage.level<8?20:40;
+  const start=1+Math.floor(c.rand()*(max/2)),step=1+Math.floor(c.rand()*(max/3));
+  const goal=start+step;
+  const title=elem('h3','g-caption',tr('🐸 '+start+' बाट '+step+' उफ्रिँदा कहाँ पुग्छ?','🐸 Start at '+start+' and jump '+step+' ahead.'));
+  const path=elem('div','g-number-stones');
+  const candidates=c.mixed([goal,goal+1,Math.max(0,goal-1),goal+2]);
+  candidates.forEach(n=>path.append(button('🪨\n'+n,()=>{
+   if(n===goal){score++;status.textContent=tr('🐸 सही ढुङ्गा!','🐸 Great jump!');round++;draw()}
+   else{status.textContent=tr('यो ढुङ्गा होइन। फेरि रोज्नुहोस्।','Try another stone.')}
+  },'g-stone')));
+  board.append(elem('div','g-big-icon','🐸'),title,path);
+  status.textContent='⭐ '+score+' / 5';
+ }
+ draw();
+}
+function gameFraction(c){
+ const {host,tr,stage,finish}=c;
+ let round=0,score=0;
+ badge(host,tr('चित्रमा देखिएको भागसँग मिल्ने Fraction Pizza रोज्नुहोस्।','Find the pizza showing the correct fraction.'));
+ const status=feedback(host),board=elem('div','g-play-board');host.append(board);
+ function draw(){
+  if(round===5){finish(score>=4,score,5);return}
+  clear(board);
+  const denominator=[2,3,4,5,6,8][Math.floor(c.rand()*(stage.level<5?4:6))];
+  const numerator=1+Math.floor(c.rand()*(denominator-1));
+  const answer=numerator+'/'+denominator;
+  const title=elem('h3','g-caption',tr('रङ लागेको टुक्रा '+answer+' भएको Pizza छान्नुहोस्','Choose the pizza with '+answer+' colored slices'));
+  const opts=elem('div','g-fraction-options');
+  const nums=c.mixed([...new Set([numerator,Math.max(0,numerator-1),Math.min(denominator,numerator+1),0,denominator])]).slice(0,4);
+  if(!nums.includes(numerator))nums[0]=numerator;
+  nums.forEach(k=>{
+   const opt=button('',()=>{if(k===numerator){score++;round++;draw()}else status.textContent=tr('फेरि खोजौँ।','Not quite. Try again.')},'g-fraction-card');
+   const art=elem('div','g-pizza','🍕');
+   art.style.background='conic-gradient(#f59b42 0 '+(k/denominator*100)+'%,#f6e8c7 '+(k/denominator*100)+'% 100%)';
+   const label=elem('span','',k+'/'+denominator);
+   opt.append(art,label);opts.append(opt);
+  });
+  board.append(title,opts);status.textContent='⭐ '+score+' / 5';
+ }
+ draw();
+}
+function gameShop(c){
+ const {host,tr,stage,finish}=c;
+ const currency='रु',coins=stage.level<4?[1,2,5]:stage.level<8?[1,2,5,10]:[2,5,10,20];
+ const products=[['🍎','स्याउ','Apple'],['📕','किताब','Book'],['✏️','पेन्सिल','Pencil'],['🍌','केरा','Banana'],['⚽','बल','Ball']];
+ let round=0,score=0,total=0;
+ badge(host,tr('सही सिक्काहरू छानेर सामानको मूल्य तिर्नुहोस्।','Count coins and pay the exact price for each item.'));
+ const status=feedback(host),board=elem('div','g-play-board');host.append(board);
+ function draw(){
+  if(round===4){finish(score>=3,score,4);return}
+  clear(board);total=0;
+  const product=products[round%products.length],price=stage.level<4?5+round*2:stage.level<8?10+round*5:20+round*10;
+  const title=elem('h3','g-caption',product[0]+' '+tr(product[1],product[2])+' — '+currency+' '+price);
+  const amount=elem('p','g-cart-total',tr('तपाईंले तिरेको: ','You paid: ')+currency+' 0');
+  const wallet=elem('div','g-coin-wallet');
+  coins.forEach(coin=>wallet.append(button('🪙 '+coin,()=>{total+=coin;amount.textContent=tr('तपाईंले तिरेको: ','You paid: ')+currency+' '+total},'g-coin')));
+  const controls=elem('div','g-tools');
+  controls.append(button(tr('↺ फेरि','↺ Reset'),()=>{total=0;amount.textContent=tr('तपाईंले तिरेको: ','You paid: ')+currency+' 0'}),
+  button(tr('🛒 किन्ने','🛒 Buy'),()=>{
+   if(total===price){score++;round++;draw()}
+   else{status.textContent=total>price?tr('अलि धेरै पैसा भयो।','You paid too much.'):tr('अझै पैसा पुगेन।','Not enough coins yet.')}
+  }));
+  board.append(elem('div','g-big-icon','🏪'),title,amount,wallet,controls);
+  status.textContent=tr('ठ्याक्कै रकम पुर्‍याउनुहोस्।','Make the exact amount.');
+ }
+ draw();
+}
+function gameRunner(c){
+ const {host,tr,stage,finish,every}=c;
+ let lane=1,waves=0,score=0,elapsed=0,round=null;
+ badge(host,tr('बायाँ/दायाँ बटनले डाइनोसोरलाई सही उत्तरको बाटोमा लैजानुहोस्।','Move the dinosaur to the lane containing the correct answer before it reaches you.'));
+ const status=feedback(host);
+ const board=elem('div','g-runner-world');const sky=elem('div','g-runner-sky','☁️　🌞　🌳　☁️');const road=elem('div','g-runner-road');
+ const lanes=Array.from({length:3},()=>elem('div','g-runner-lane'));
+ lanes.forEach(x=>road.append(x));
+ const avatar=elem('div','g-runner-avatar','🦖');
+ const question=elem('h3','g-runner-question');board.append(sky,question,road,avatar);host.append(board);
+ const controls=elem('div','g-runner-controls');
+ const left=button('⬅️',()=>move(-1)),right=button('➡️',()=>move(1));
+ controls.append(left,right);host.append(controls);
+ const key=e=>{if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}if(e.key==='ArrowRight'){e.preventDefault();move(1)}};
+ window.addEventListener('keydown',key);c.cleanups.push(()=>window.removeEventListener('keydown',key));
+ function move(n){lane=Math.max(0,Math.min(2,lane+n));avatar.style.left=(lane*33.333+16.667)+'%'}
+ lanes.forEach((tile,i)=>tile.addEventListener('click',()=>move(i-lane)));
+ function newWave(){
+  const a=2+Math.floor(c.rand()*20),b=1+Math.floor(c.rand()*10),answer=a+b;
+  const choices=c.mixed([answer,answer+2,answer-1]);
+  question.textContent='🧮 '+a+' + '+b+' = ?';
+  round={answer,choices};elapsed=0;
+  lanes.forEach((tile,i)=>{tile.textContent='🪙 '+choices[i];tile.style.setProperty('--runner-progress','0%')});
+ }
+ function hit(){
+  if(!round)return;
+  if(round.choices[lane]===round.answer){score++;status.textContent='⭐ '+score+'/5'}
+  else status.textContent=tr('गलत बाटो! सही उत्तर: ','Wrong lane! Answer: ')+round.answer;
+  waves++;
+  if(waves===5){finish(score>=4,score,5);return}
+  newWave();
+ }
+ newWave();
+ every(()=>{
+  elapsed+=100;const progress=Math.min(100,elapsed/45);
+  lanes.forEach(tile=>tile.style.setProperty('--runner-progress',progress+'%'));
+  if(elapsed>=4500)hit();
+ },100);
+}
+const MAZES=[
+ ['S...#','.#...','..#..','...#.','..*.G'],
+ ['S.#..','..#..','.....','.#.#.','.*..G'],
+ ['S....','##.#.','.....','.#.##','..*.G'],
+ ['S.#..','..#..','..*..','.##..','....G']
+];
+function gameMaze(c){
+ const {host,tr,stage,finish}=c;
+ let boardMap=MAZES[(stage.level-1)%MAZES.length].map(s=>s.split(''));
+ let x=0,y=0,moves=0;
+ const wall=(cx,cy)=>cy<0||cy>=5||cx<0||cx>=5||boardMap[cy][cx]==='#';
+ const coins=[[0,2],[2,2],[4,2]].filter(([a,b])=>!wall(a,b)),collected=new Set();
+ badge(host,tr('तीरबाट पात्रलाई सार्नुहोस्। तारा बटुल्दै 🏁 सम्म पुग्नुहोस्।','Move with arrows or tap controls. Collect stars and reach the finish.'));
+ const status=feedback(host),grid=elem('div','g-maze-grid');host.append(grid);
+ // Static item location deliberately avoids walls. The finish is reachable in each map.
+ function draw(){
+  clear(grid);for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+   const v=boardMap[row][col],key=col+','+row;
+   const txt=col===x&&row===y?'🐭':v==='#'?'🧱':v==='G'?'🏁':coins.some(([a,b])=>a===col&&b===row)&&!collected.has(key)?'⭐':'';
+   const cell=elem('div','g-maze-cell '+(v==='#'?'g-wall':''),txt);grid.append(cell);
+  }
+  status.textContent=tr('चाल: ','Moves: ')+moves+' · ⭐ '+collected.size+'/'+coins.length;
+ }
+ function move(dx,dy){
+  const nx=x+dx,ny=y+dy;if(wall(nx,ny))return;
+  x=nx;y=ny;moves++;const key=x+','+y;
+  if(coins.some(([a,b])=>a===x&&b===y))collected.add(key);
+  draw();
+  if(boardMap[y][x]==='G'){
+   if(collected.size===coins.length)finish(true,Math.max(1,45-moves),45);
+   else{status.textContent=tr('पहिले सबै तारा बटुल्नुहोस्।','Collect all stars first.')}
+  }else if(moves>=70)finish(false,collected.size,coins.length);
+ }
+ const controls=elem('div','g-dpad');
+ const north=button('⬆️',()=>move(0,-1)),west=button('⬅️',()=>move(-1,0)),south=button('⬇️',()=>move(0,1)),east=button('➡️',()=>move(1,0));
+ controls.append(north,west,south,east);host.append(controls);
+ const key=e=>{const moves={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(moves[e.key]){e.preventDefault();move(...moves[e.key])}};
+ window.addEventListener('keydown',key);c.cleanups.push(()=>window.removeEventListener('keydown',key));draw();
+}
+function gameCoding(c){
+ const {host,tr,stage,finish,later}=c;
+ const map=MAZES[(stage.level+1)%MAZES.length].map(s=>s.split(''));
+ const instructions=[['⬆️',0,-1],['⬇️',0,1],['⬅️',-1,0],['➡️',1,0]];
+ let x=0,y=0,attempts=0,queue=[],running=false;
+ badge(host,tr('रोबोटलाई 🏁 सम्म लैजाने दिशाहरू लेखेर ▶ Run थिच्नुहोस्।','Program the robot with arrow commands, then press ▶ Run to reach the goal.'));
+ const status=feedback(host),grid=elem('div','g-maze-grid'),commands=elem('div','g-code-list');
+ const controls=elem('div','g-tools');host.append(grid,commands,controls);
+ function draw(){clear(grid);for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+  const v=map[row][col];grid.append(elem('div','g-maze-cell '+(v==='#'?'g-wall':''),x===col&&y===row?'🤖':v==='#'?'🧱':v==='G'?'🏁':''));
+ }}
+ function add(code){if(running||queue.length>=22)return;queue.push(code);commands.textContent=queue.map(c=>c[0]).join(' ')}
+ for(const ins of instructions)controls.append(button(ins[0],()=>add(ins)));
+ controls.append(button(tr('⌫ हटाऊ','⌫ Undo'),()=>{queue.pop();commands.textContent=queue.map(c=>c[0]).join(' ')}));
+ controls.append(button('▶ Run',()=>{
+  if(running||!queue.length)return;
+  running=true;const list=[...queue];let i=0;
+  function step(){
+   if(i===list.length){running=false;attempts++;if(map[y][x]==='G')finish(true,Math.max(1,20-attempts),20);
+    else{status.textContent=tr('अझै पुगेन। मार्ग सुधार्नुहोस्।','Not there yet. Change your program.');x=0;y=0;draw()}
+    return}
+   const ins=list[i++],nx=x+ins[1],ny=y+ins[2];
+   if(nx>=0&&ny>=0&&nx<5&&ny<5&&map[ny][nx]!=='#'){x=nx;y=ny}
+   draw();later(step,140);
+  }step();
+ }));
+ draw();status.textContent=tr('आफ्नो पहिलो Program बनाऔँ।','Build your first program.');
+}
+function gameSorting(c){
+ const {host,tr,stage,finish}=c;
+ const pool=stage.subject==='life'?[
+  ['🧼 Wash hands','Safe habit','सुरक्षित बानी'],['🚸 Cross at crossing','Safe habit','सुरक्षित बानी'],
+  ['🪥 Brush teeth','Safe habit','सुरक्षित बानी'],['📚 Read books','Safe habit','सुरक्षित बानी'],
+  ['🙅 Share passwords','Unsafe habit','असुरक्षित बानी'],['⚡ Touch cables','Unsafe habit','असुरक्षित बानी'],
+  ['🏃 Run on road','Unsafe habit','असुरक्षित बानी'],['🔥 Play with fire','Unsafe habit','असुरक्षित बानी']
+ ]:[
+  ['🌳 Tree','Living','जीवित'],['🐶 Dog','Living','जीवित'],['🐟 Fish','Living','जीवित'],
+  ['🌼 Flower','Living','जीवित'],['📘 Book','Nonliving','निर्जीव'],['🪑 Chair','Nonliving','निर्जीव'],
+  ['🚲 Bicycle','Nonliving','निर्जीव'],['💻 Computer','Nonliving','निर्जीव']
+ ];
+ let items=c.mixed(pool),index=0,score=0;
+ const categories=stage.subject==='life'?['Safe habit','Unsafe habit']:['Living','Nonliving'];
+ badge(host,tr('कार्ड हेर्नुहोस् र सही टोकरी छान्नुहोस्।','Read the card and place it in the right basket.'));
+ const status=feedback(host),board=elem('div','g-play-board'),card=elem('div','g-sort-card');
+ const bins=elem('div','g-baskets');host.append(board);board.append(card,bins);
+ function draw(){
+  if(index===items.length){finish(score>=6,score,items.length);return}
+  const item=items[index];card.textContent=item[0];clear(bins);
+  for(const cat of categories)bins.append(button('🧺 '+(cat==='Safe habit'?tr('सुरक्षित बानी',cat):cat==='Unsafe habit'?tr('असुरक्षित बानी',cat):cat==='Living'?tr('जीवित',cat):tr('निर्जीव',cat)),()=>{
+   if(cat===item[1]){score++;status.textContent=tr('✅ सही टोकरी!','✅ Correct basket!')}
+   else status.textContent=tr('सही वर्ग: ','Correct category: ')+item[2];
+   index++;draw();
+  },'g-basket'));
+ }
+ draw();
+}
+root.BalArcade={TYPES,MAP,topics,typeFor,createGame,MAZES,LINES};
+})(window);
