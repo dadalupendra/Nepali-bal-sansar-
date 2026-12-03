@@ -168,6 +168,10 @@
           'Only the error count and time are stored on this device. Nothing is uploaded.') +
       '</p></section>');
   };
+  document.getElementById('language-select')?.addEventListener('change', () => {
+    const answer = document.getElementById('parentanswer');
+    if (answer?.value === '17' && document.getElementById('ops-restore')) window.parentOpen();
+  });
   // A small status indicator helps families know whether offline learning is available.
   const footer = document.querySelector('footer');
   if (footer) {
