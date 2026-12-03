@@ -23,7 +23,7 @@ for (const page of ['index.html','english.html','3d-world.html','life.html','par
 }
 assert(read('sw.js').includes("'./install-ui.js'") && read('sw.js').includes("'./install-ui.css'"),'Install UI missing from PWA cache');
 
-assert(html.includes("location.replace('./parent.html')"),'Main app must require parent setup first');
+assert(html.includes('src="./onboarding.js"')&&read('onboarding.js').includes("window.location.replace('./parent.html')"),'Main app must require parent setup first');
 assert(read('parent.js').includes("window.location.assign('./index.html')"),'Saving child must open learning app');
 assert(read('parent-guard.js').includes("window.location.replace('./parent.html')"),'Direct lesson visits must require parent setup');
 const parentHtml=read('parent.html');
