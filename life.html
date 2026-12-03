@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a3fb5">
+<meta name="description" content="बालबालिका ४–१२ वर्षका लागि नेपाली/English 3D जीवन सीप: खाना, कहिले खाने, मोबाइल, किताब, निद्रा, सरसफाइ, सडक सुरक्षा र दैनिक बानी।">
+<title>बाल जीवन संसार | Kids Daily Life Learning</title>
+<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./life.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.179.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">मुख्य सामग्रीमा जानुहोस् / Skip to content</a>
+<header class="top">
+<div class="top-row">
+<a class="brand" href="./index.html">🇳🇵 नेपाली बाल संसार</a>
+<div class="top-links">
+<a href="./english.html">🔤 ABCD</a><a href="./3d-world.html">🧸 3D ABC</a>
+<label for="life-lang">🌐 <select id="life-lang"><option value="ne">नेपाली</option><option value="en">English</option></select></label>
+</div></div></header>
+<main id="main">
+<section class="hero">
+<div class="hero-copy">
+<p class="eyebrow" id="eyebrow">४–१२ वर्ष · चित्र + 3D + खेल</p>
+<h1 id="main-title">🌈 बाल जीवन संसार</h1>
+<p id="intro">के खाने, कहिले खाने, मोबाइल कसरी चलाउने, किताब किन पढ्ने, कति सुत्ने र सुरक्षित कसरी बस्ने? चित्र, 3D वस्तु, आवाज र खेलबाट बुझौँ।</p>
+<div class="hero-stats"><span id="stats" aria-live="polite">⭐ ० सही उत्तर</span><span id="count">📚 ० सिकाइ कार्ड</span></div>
+</div><div class="hero-art" aria-hidden="true">🥗📚🧼🌳</div>
+</section>
+<section class="age-area" aria-labelledby="ages-heading">
+<h2 id="ages-heading">उमेर छान्नुहोस्</h2>
+<div id="age-buttons" class="button-line">
+<button type="button" data-age="4" aria-pressed="true">🧸 ४–६</button>
+<button type="button" data-age="7" aria-pressed="false">📗 ७–९</button>
+<button type="button" data-age="10" aria-pressed="false">🚀 १०–१२</button>
+</div></section>
+<section class="filter-area" aria-labelledby="sections-heading">
+<h2 id="sections-heading">के सिक्ने?</h2>
+<label class="search-label" for="find-card"><span id="search-label">विषय खोज्नुहोस्</span>
+<input id="find-card" type="search" placeholder="खाना, किताब, मोबाइल, sleep, water..." autocomplete="off" maxlength="70"></label>
+<div id="topics" class="topics" aria-label="Learning categories"></div>
+</section>
+<section class="learning" aria-labelledby="cards-heading">
+<div class="section-head"><div><h2 id="cards-heading">चित्रसहित सिकौँ</h2><p id="topic-intro"></p></div><span id="visible-count"></span></div>
+<div class="learning-layout">
+<div><div class="card-grid" id="cards"></div></div>
+<aside class="sticky-panel" aria-label="3D preview">
+<div class="viewer">
+<div class="viewer-top"><div class="view-word"><span id="view-emoji" aria-hidden="true">🥗</span><h3 id="view-name">सिकाइ वस्तु</h3></div><button type="button" id="listen" class="listen">🔊 सुन्नुहोस्</button></div>
+<div class="model-space" id="model-space" aria-label="3D learning model">
+<span class="fallback-picture" id="fallback-picture" aria-hidden="true">🥗</span>
+</div>
+<p class="status" id="model-status" role="status" aria-live="polite">3D लोड हुँदैछ...</p>
+<div class="viewer-actions"><button type="button" id="rotate-left" aria-label="Rotate 3D left">↶</button><button type="button" id="rotate-right" aria-label="Rotate 3D right">↷</button></div>
+<p id="view-details" class="view-details">विषय छान्नुहोस्।</p><p id="view-action" class="view-action"></p>
+</div>
+</aside>
+</div>
+</section>
+<section class="daily card" aria-labelledby="daily-heading">
+<h2 id="daily-heading">✅ आजका साना बानी</h2>
+<p id="daily-intro">ठूलासँग मिलेर मन परेका काम पूरा भएको चिन्ह लगाऔँ। समय र गतिविधि परिवारअनुसार मिलाउन सकिन्छ।</p>
+<div id="daily-list" class="daily-list"></div><p id="daily-status" aria-live="polite"></p>
+</section>
+<section class="game card" aria-labelledby="game-heading">
+<h2 id="game-heading">🎮 जीवन सीप खेल</h2>
+<p id="game-intro">चित्रको अर्थ पढ्नुहोस् र सही बानी छान्नुहोस्। सही उत्तरमा तारा कमाउनुहोस्।</p>
+<h3 id="question"></h3><div id="answers" class="answers"></div><p id="game-feedback" role="status" aria-live="polite"></p><button type="button" class="primary" id="next">अर्को प्रश्न →</button>
+</section>
+<section class="schedule card" aria-labelledby="schedule-heading">
+<h2 id="schedule-heading">🕒 दैनिक समयको एउटा उदाहरण</h2>
+<p id="schedule-note">यो केवल नमुना हो, अनिवार्य नियम होइन। विद्यालय, परिवार, भोक र निद्राअनुसार मिलाउनुहोस्।</p>
+<div id="schedule-list" class="schedule-list"></div>
+</section>
+<section class="sources card" aria-labelledby="sources-heading">
+<h2 id="sources-heading">👨‍👩‍👧 अभिभावकका लागि महत्त्वपूर्ण कुरा</h2>
+<p id="health-note">बच्चाको खानाको मात्रा वा घडी सबैका लागि एउटै हुँदैन। एलर्जी, स्वास्थ्य अवस्था वा विशेष आवश्यकतामा चिकित्सकसँग सल्लाह लिनुहोस्। किताबले निश्चित भविष्य बताउँदैन; पढ्ने बानीले सिकाइलाई सहयोग गर्न सक्छ।</p>
+<p id="sleep-note">निद्रा: ४–५ वर्षमा झप्कीसहित १०–१३ घण्टा; ६–१२ वर्षमा ९–१२ घण्टा (CDC)।</p>
+<p id="screen-note">स्क्रिन: सबै बालबालिकालाई लागू हुने एउटै समय सीमा छैन। परिवारसँग समय, सामग्रीको गुणस्तर, निद्रा, गतिविधि र २०–२०–२० आँखाको आरामबारे विचार गर्नुहोस्।</p>
+<p id="technical-note">3D नमूना Blender/Python बाट बनेका सरल low-poly विषयगत वस्तु हुन्। हरेक अवधारणाको पूर्ण यथार्थ दृश्य होइन। Internet/WebGL नभए चित्र देखिन्छ।</p>
+<div class="source-links">
+<a href="https://www.cdc.gov/sleep/about/" target="_blank" rel="noopener noreferrer">CDC · Sleep</a>
+<a href="https://www.cdc.gov/healthy-weight-growth/tips-parents-caregivers/" target="_blank" rel="noopener noreferrer">CDC · Healthy routines</a>
+<a href="https://www.healthychildren.org/English/family-life/Media/Pages/How-to-Make-a-Family-Media-Use-Plan.aspx" target="_blank" rel="noopener noreferrer">AAP · Family Media Plan</a>
+<a href="https://www.aao.org/eye-health/tips-prevention/screen-use-kids" target="_blank" rel="noopener noreferrer">AAO · Screen & eyes</a>
+</div></section>
+</main><footer>🇳🇵 नेपाली बाल संसार · Free learning for children · No account or tracking</footer>
+<script src="./life-data.js"></script><script src="./life.js" type="module"></script>
+</body></html>
