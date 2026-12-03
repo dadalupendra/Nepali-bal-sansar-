@@ -119,10 +119,10 @@ function renderLetters(){
 function choices(correct,all,qty){
   return shuffle([correct,...shuffle(all.filter(x=>x!==correct)).slice(0,qty-1)]);
 }
-function newQuestion(){
+function newQuestion(randomize=false){
   answered=false;
   const pool=ITEMS;
-  const selected=pool[Math.floor(Math.random()*pool.length)];
+  const selected=randomize?pool[Math.floor(Math.random()*pool.length)]:pool[active];
   if(mode==='count'){
     count3d=1+Math.floor(Math.random()*(age===4?4:age===7?6:9));
     question={i:ITEMS.indexOf(selected),answer:String(count3d),
@@ -203,7 +203,7 @@ async function initializeViewer(){
     const frame=()=>{
       animation=requestAnimationFrame(frame);
       if(document.hidden||!engine)return;
-      if(root && !controls._mouseButtons)root.rotation.y+=.005;
+      if(root)root.rotation.y+=.003;
       controls.update();
       engine.render(scene,camera);
     };
@@ -278,8 +278,8 @@ el('world-language').addEventListener('change',event=>{
 el('say-word').addEventListener('click',()=>say(ITEMS[active][1]));
 el('rotate-left').addEventListener('click',()=>{if(root)root.rotation.y-=Math.PI/5});
 el('rotate-right').addEventListener('click',()=>{if(root)root.rotation.y+=Math.PI/5});
-el('next-question').addEventListener('click',newQuestion);
+el('next-question').addEventListener('click',()=>newQuestion(true));
 renderLanguage();
-setAge(4);
 setModel(start);
+setAge(4);
 initializeViewer();
