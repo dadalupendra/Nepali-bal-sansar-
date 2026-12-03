@@ -1,179 +1,190 @@
 'use strict';
 (() => {
-  const B=window.BalPractice,F=window.BalFamily,$=id=>document.getElementById(id);
+  const B=window.BalPractice,A=window.BalArcade,F=window.BalFamily,$=id=>document.getElementById(id);
   const KEY='bal-sansar-game-results-v1';
-  const family=F.read(),child=F.current(family);
-  const age=Math.max(4,Math.min(12,Number(child?.age)||6));
-  let lang='ne',filter='all',stage=null,questions=[],index=0,correct=0,answered=false,mode='choice',timeLeft=0,clock=null;
+  let profile=F.current(F.read()),lang='ne',subject='all',grade='all',sort='level';
+  let current=null,cleanGame=null;
   try{lang=localStorage.getItem('bal-sansar-language')==='en'?'en':'ne'}catch{}
   const tr=(ne,en)=>lang==='en'?en:ne;
-  const readProgress=()=>{try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{}}catch{return{}}};
-  const profileKey=child?.id||'local';
-  const completed=()=>readProgress()[profileKey]||{};
-  const WIN_SCORE=6;
-  function isWon(item){return Number(completed()[item.id]?.best||0)>=WIN_SCORE}
-  function unlocked(item){return item.level===1||isWon(B.STAGES.find(s=>s.subject===item.subject&&s.level===item.level-1))}
-  function stopClock(){if(clock!==null){clearInterval(clock);clock=null}}
-  function modeFor(item){return item.level%3===0?'timed':item.level%3===2?'typing':'choice'}
-  function updateModeLabel(){
-    $('game-mode').textContent=mode==='timed'?tr('⏱️ समयसँगै खेल','⏱️ Speed challenge'):mode==='typing'?tr('⌨️ उत्तर लेख्ने खेल','⌨️ Type the answer'):tr('🎯 सही उत्तर छान्ने खेल','🎯 Pick the answer');
-    $('game-timer').hidden=mode!=='timed';
-  }
-  const saveGame=()=>{
-    try{
-      const data=readProgress(),progress=data[profileKey]||{};
-      const old=progress[stage.id]||{};
-      progress[stage.id]={best:Math.max(correct,old.best||0),played:(old.played||0)+1,date:F.dateKey()};
-      data[profileKey]=progress;localStorage.setItem(KEY,JSON.stringify(data));
-    }catch{}
+  const labels={
+    english:['अंग्रेजी','English','🔤'],nepali:['नेपाली','Nepali','🇳🇵'],
+    math:['गणित','Math','🔢'],science:['विज्ञान','Science','🔬'],
+    life:['जीवन सीप','Daily Life','🌿'],logic:['तर्क र कोडिङ','Logic & Coding','🤖']
   };
-  function t(id,ne,en){$(id).textContent=tr(ne,en)}
-  function renderHeader(){
-    document.documentElement.lang=lang;$('game-lang').value=lang;
-    t('game-title','🎮 ६० सिकाइ खेल','🎮 60 Learning Games');
-    t('game-desc','६ विषयका ६० शैक्षिक चरण। ८ मध्ये कम्तीमा ६ सही उत्तर दिएपछि अर्को चरण खुल्छ।','60 educational stages across six subjects. Get 6 of 8 correct to unlock the next level.');
-    t('game-subhead','६ विषय × १० चरण','6 subjects × 10 stages');
-    t('choose-title','खेल छान्नुहोस्','Choose a game');
-    t('choose-note','हरेक विषयको पहिलो चरण खुला छ। जितेपछि अर्को चरण खुल्छ। छान्ने, लेख्ने र समयसँग खेल्ने तरिका छन्।','First stage in each subject is open. Win to unlock the next. Tap, type or race the clock.');
-    t('game-source','यी विद्यालयका वास्तविक किताबका प्रश्नहरू होइनन्। ६० चरण र अभ्यास प्रश्नका विभिन्न रूपहरू हुन्; ६० फरक Game Engines होइनन्।','These are not verified school textbook questions. The 60 challenges are stages with varied practice, not 60 unrelated game engines.');
-    $('child-name').textContent='👦 '+(child?.name||tr('बालबालिका','Learner'))+' · '+age;
-    $('stage-count').textContent='🏅 '+B.STAGES.filter(isWon).length+' / 60 '+tr('चरण जितियो','stages won');
-    const available=B.SUBJECTS.reduce((count,subject)=>count+B.bank(subject,12).length,0);
-    $('bank-count').textContent='📚 '+available.toLocaleString()+' '+tr('बनाउन सकिने अभ्यास प्रश्न','generated practice questions');
-    $('back-games').textContent=tr('← सबै खेल','← All games');
-    $('win-rule').textContent=tr('६/८ सही उत्तर = जित','6/8 correct answers = win');
-    $('game-next').textContent=tr('अर्को प्रश्न →','Next question →');
+  const gameNames={
+    word:['शब्द बनाऔँ','Word Builder'],memory:['जोडी मिलाऊ','Memory Match'],
+    typing:['टाइपिङ दौड','Typing Sprint'],sentence:['वाक्य मिलाऊ','Sentence Builder'],
+    catch:['सही वस्तु समात','Catch the Word'],numberline:['भ्यागुता उफार','Frog Jump'],
+    fraction:['पिज्जा Fraction','Pizza Fractions'],shop:['सिक्का पसल','Coin Shop'],
+    runner:['डाइनो दौड','Dino Math Runner'],maze:['तारा Maze','Star Maze'],
+    coding:['रोबोट कोडिङ','Robot Coding'],sorting:['दुई टोकरी','Sorting Baskets']
+  };
+  const artColors={
+    word:'warm',memory:'pink',typing:'sky',sentence:'lavender',catch:'green',
+    numberline:'sky',fraction:'orange',shop:'gold',runner:'green',
+    maze:'lavender',coding:'teal',sorting:'pink'
+  };
+  const icons={
+    word:['🔤','🍎','🔠','🍌'],memory:['🃏','🐻','🎴','🦋'],
+    typing:['⌨️','🦄','📝','🚀'],sentence:['📜','💬','🏯','✍️'],
+    catch:['🐿️','🎯','🍇','🌟'],numberline:['🐸','🪨','🌊','🍄'],
+    fraction:['🥞','🍕','🍰','🍊'],shop:['🍬','🛒','🍎','🪙'],
+    runner:['🦖','🏃','🦕','🪙'],maze:['🐭','🏰','🔑','⭐'],
+    coding:['🤖','🛸','🗺️','🍏'],sorting:['🧺','🦁','🌳','🎒']
+  };
+  function readScores(){
+    try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return{}}
   }
-  function renderFilters(){
-    const area=$('game-tabs');area.replaceChildren();
-    const categories=[
-      {id:'all',ne:'सबै ६०',en:'All 60',icon:'🌈'},
-      {id:'english',ne:'अंग्रेजी',en:'English',icon:'🔤'},
-      {id:'nepali',ne:'नेपाली',en:'Nepali',icon:'🇳🇵'},
-      {id:'math',ne:'गणित',en:'Math',icon:'🔢'},
-      {id:'science',ne:'विज्ञान',en:'Science',icon:'🌱'},
-      {id:'life',ne:'जीवन सीप',en:'Daily Life',icon:'💛'},
-      {id:'logic',ne:'तर्क',en:'Logic',icon:'🧩'}
+  const childKey=()=>profile?.id||'local';
+  const scores=()=>readScores()[childKey()]||{};
+  function won(stage){const d=scores()[stage.id];return Boolean(d&&(d.won||Number(d.best||0)>=6))}
+  function unlocked(stage){return stage.level===1||won(B.STAGES.find(x=>x.subject===stage.subject&&x.level===stage.level-1))}
+  function record(stage,result){
+    try{
+      const x=readScores(),child=childKey(),data=x[child]||{},old=data[stage.id]||{};
+      data[stage.id]={
+        best:Math.max(old.best||0,result.score),
+        won:Boolean(old.won||result.win||Number(old.best||0)>=6),
+        plays:(old.plays||old.played||0)+1,
+        lastPlayed:F.dateKey(),mode:result.type
+      };
+      x[child]=data;localStorage.setItem(KEY,JSON.stringify(x));
+    }catch{}
+  }
+  function stop(){if(cleanGame){cleanGame();cleanGame=null}}
+  function updateHeader(){
+    document.documentElement.lang=lang;
+    $('game-lang').value=lang;
+    $('game-title').textContent=tr('🎮 ६० रमाइला शैक्षिक खेल','🎮 60 Educational Arcade Games');
+    $('game-desc').textContent=tr(
+      'कोडिङ, शब्द मिलाउने, टाइपिङ, डाइनो रेस, Fraction, सिक्का पसल, Maze लगायत १२ किसिमका वास्तविक खेल। हरेक विषयमा जितेर अगाडि बढ्नुहोस्।',
+      'Play 12 different educational game mechanics including coding, word building, typing, Dino Runner, fractions, coin shop and maze. Win to unlock each new level.');
+    $('child-name').textContent='👧 '+(profile?.name||tr('बालबालिका','Learner'));
+    $('stage-count').textContent='🏆 '+B.STAGES.filter(won).length+' / 60 '+tr('जितियो','won');
+    $('game-total').textContent='🎮 60 '+tr('लेभल · १२ खेल शैली','levels · 12 game mechanics');
+    $('filter-heading').textContent=tr('विषय','Subjects');
+    $('grade-title').textContent=tr('उमेर अनुसार','Grade level / age');
+    $('filter-note').textContent=tr('हरेक विषयको Level 1 सुरुमा खुला छ। खेल जितेपछि मात्र अर्को लेभल खुल्छ।',
+      'Level 1 of each subject is open. Win a level to unlock the next one.');
+    $('catalog-title').textContent=tr('खेलहरू छान्नुहोस्','Educational Games');
+    $('back-games').textContent=tr('← सबै खेल','← All games');
+    $('arcade-help').textContent=tr('बटन थिच्ने, अक्षर लेख्ने वा तीरले चलाउने। जितेको प्रगति यही उपकरणमा सुरक्षित हुन्छ।',
+      'Tap, type or use arrow controls. Your wins are stored locally on this device.');
+    $('game-source').textContent=tr(
+      '१२ मौलिक खेल शैलीका ६० अलग विषय/लेभलका चुनौती हुन्। अन्य Website का Game वा चित्र प्रतिलिपि गरिएको छैन।',
+      '60 themed stages use 12 original mini-game mechanics. No games or graphics copied from other websites.');
+    $('game-sort').querySelector('[value="level"]').textContent=tr('लेभल अनुसार','By level');
+    $('game-sort').querySelector('[value="won"]').textContent=tr('बाँकी पहिले','Unfinished first');
+  }
+  function selectFilters(){
+    const tabs=$('game-tabs');tabs.replaceChildren();
+    const all=[{id:'all',ne:'सबै विषय',en:'All subjects',icon:'🌈'},
+      ...Object.entries(labels).map(([id,[ne,en,icon]])=>({id,ne,en,icon}))];
+    for(const item of all){
+      const b=document.createElement('button');b.type='button';
+      b.textContent=item.icon+' '+tr(item.ne,item.en);
+      b.className='arc-filter-button'+(subject===item.id?' active':'');
+      b.setAttribute('aria-pressed',String(subject===item.id));
+      b.addEventListener('click',()=>{subject=item.id;selectFilters();renderCards()});
+      tabs.append(b);
+    }
+    const ages=[
+      {id:'all',ne:'सबै उमेर',en:'All ages'},
+      {id:'4',ne:'४–६ वर्ष',en:'4–6 years'},
+      {id:'7',ne:'७–९ वर्ष',en:'7–9 years'},
+      {id:'10',ne:'१०–१२ वर्ष',en:'10–12 years'}
     ];
-    categories.forEach(cat=>{
-      const btn=document.createElement('button');btn.type='button';btn.textContent=cat.icon+' '+tr(cat.ne,cat.en);
-      btn.classList.toggle('active',cat.id===filter);btn.setAttribute('aria-pressed',String(cat.id===filter));
-      btn.addEventListener('click',()=>{filter=cat.id;renderFilters();renderStageCards()});
-      area.append(btn);
+    const ageButtons=$('grade-filters');ageButtons.replaceChildren();
+    for(const item of ages){
+      const b=document.createElement('button');b.type='button';
+      b.className='arc-age-button'+(grade===item.id?' active':'');
+      b.textContent=tr(item.ne,item.en);b.setAttribute('aria-pressed',String(grade===item.id));
+      b.addEventListener('click',()=>{grade=item.id;selectFilters();renderCards()});ageButtons.append(b);
+    }
+  }
+  function renderCards(){
+    const host=$('game-cards');host.replaceChildren();
+    let stages=B.STAGES.filter(s=>(subject==='all'||s.subject===subject)&&(grade==='all'||String(s.minAge)===grade));
+    if(sort==='won')stages=stages.sort((a,b)=>Number(won(a))-Number(won(b))||a.level-b.level);
+    $('result-count').textContent=stages.length+' '+tr('खेल भेटिए','games found');
+    stages.forEach((stage,i)=>{
+      const mode=A.typeFor(stage),colors=artColors[mode],open=unlocked(stage),win=won(stage);
+      const b=document.createElement('button');b.type='button';
+      b.className='arc-game-card';
+      b.disabled=!open;
+      b.setAttribute('aria-label',tr(stage.nameNe,stage.nameEn)+' '+(open?'':'Locked'));
+      const image=document.createElement('div');
+      image.className='arc-art arc-'+colors;
+      const artSet=icons[mode];const artIndex=(stage.level-1)%artSet.length;
+      const clouds=document.createElement('div');clouds.className='arc-clouds';clouds.textContent='☁️　☁️';
+      const scene=document.createElement('span');scene.className='arc-scene-icon';scene.textContent=artSet[artIndex];
+      const mini=document.createElement('span');mini.className='arc-scene-mini';
+      mini.textContent=mode==='coding'?'↑ → → ↓':mode==='runner'?'3 + 5 = ?':mode==='fraction'?'½ ¼ ¾':
+        mode==='word'?'A B C':mode==='typing'?'F J D K':mode==='maze'?'⭐ 🗝️ 🏁':
+        mode==='numberline'?'2 → 4 → 6':mode==='shop'?'रु 5 · 10':mode==='sorting'?'🌳 / 🚲':'★ ☆ ★';
+      image.append(clouds,scene,mini);
+      if(win){const stamp=document.createElement('div');stamp.className='arc-art-badge';stamp.textContent='🏆 '+tr('WIN','WON');image.append(stamp)}
+      if(!open){const shade=document.createElement('div');shade.className='arc-lock-screen';shade.textContent='🔒';image.append(shade)}
+      const info=document.createElement('div');info.className='arc-card-info';
+      const level=document.createElement('div');level.className='arc-card-meta';
+      level.textContent=labels[stage.subject][2]+' '+tr(labels[stage.subject][0],labels[stage.subject][1])+
+        ' · Level '+stage.level;
+      const title=document.createElement('h3');title.textContent=tr(stage.nameNe,stage.nameEn);
+      const method=document.createElement('p');method.textContent=tr(gameNames[mode][0],gameNames[mode][1])+
+        ' · '+(stage.minAge===4?'4–6':stage.minAge===7?'7–9':'10–12')+'+';
+      const footer=document.createElement('div');footer.className='arc-card-bottom';
+      footer.textContent=win?'✅ '+tr('जितियो','Won'):open?'🎮 '+tr('खेल्नुहोस्','Play now'):'🔒 '+tr('अघिल्लो जित्नुपर्छ','Win previous');
+      info.append(level,title,method,footer);b.append(image,info);
+      b.addEventListener('click',()=>start(stage));host.append(b);
     });
   }
-  function renderStageCards(){
-    const host=$('game-cards');host.replaceChildren();
-    for(const item of B.STAGES.filter(s=>filter==='all'||s.subject===filter)){
-      const btn=document.createElement('button');btn.type='button';btn.className='p-game';
-      const icon=document.createElement('span');icon.className='p-game-icon';icon.textContent=item.icon;
-      const title=document.createElement('strong');title.textContent=item.level+'. '+tr(item.nameNe,item.nameEn);
-      const detail=document.createElement('span');
-      detail.textContent=tr('८ प्रश्न · सिफारिस उमेर ','8 questions · Recommended age ')+(item.minAge===4?'4–6':item.minAge===7?'7–9':'10–12');
-      const saved=completed()[item.id];
-      btn.append(icon,title,detail);
-      const open=unlocked(item);btn.disabled=!open;
-      if(!open){const lock=document.createElement('span');lock.className='p-stamp';lock.textContent=tr('🔒 अघिल्लो चरण जित्नुहोस्','🔒 Win previous stage');btn.append(lock)}
-      if(saved){const star=document.createElement('span');star.className='p-stamp';star.textContent='⭐ '+saved.best+'/8 '+(isWon(item)?tr('🏆 जितियो','🏆 Won'):tr('फेरि प्रयास','Try again'));btn.append(star)}
-      if(item.minAge>age){const hint=document.createElement('span');hint.textContent=tr('ठूला बालबालिकाका लागि','For older learners');btn.append(hint)}
-      btn.addEventListener('click',()=>start(item));host.append(btn);
-    }
-  }
-  function start(item){
-    if(!unlocked(item))return;
-    stopClock();stage=item;mode=modeFor(item);questions=B.stageQuestions(item,age,F.dateKey());
-    if(!questions.length){$('game-feedback').textContent=tr('यो अभ्यास उपलब्ध छैन।','No questions available.');return}
-    index=0;correct=0;answered=false;
+  function start(stage){
+    if(!unlocked(stage))return;
+    stop();current=stage;
     $('stage-chooser').hidden=true;$('end').hidden=true;$('play').hidden=false;
-    $('stage-name').textContent=item.icon+' '+tr(item.nameNe,item.nameEn);
-    updateModeLabel();
-    if(mode==='timed'){
-      timeLeft=100;$('game-timer').textContent='⏱️ '+timeLeft+'s';
-      clock=setInterval(()=>{if($('play').hidden)return;timeLeft--;$('game-timer').textContent='⏱️ '+timeLeft+'s';if(timeLeft<=0){stopClock();finish()}},1000);
-    }
-    renderQuestion();
+    $('stage-name').textContent=stage.icon+' '+tr(stage.nameNe,stage.nameEn);
+    const mode=A.typeFor(stage);
+    $('playing-number').textContent='Level '+stage.level+' / 10';
+    $('playing-type').textContent=tr(gameNames[mode][0],gameNames[mode][1]);
+    $('stage-instruction').textContent=tr('खेल जितेर अर्को चरण खोल्नुहोस्।','Win the mini-game to unlock the next level.');
+    cleanGame=A.createGame(stage,$('arcade-board'),result=>end(stage,result),lang);
     window.scrollTo({top:0,behavior:'instant'});
   }
-  function renderQuestion(){
-    const item=questions[index];answered=false;
-    $('game-counter').textContent=(index+1)+' / '+questions.length;
-    $('game-progress').style.width=Math.round(index/questions.length*100)+'%';
-    $('game-question').textContent=item.emoji+' '+tr(item.promptNe,item.promptEn);
-    $('game-feedback').textContent='';$('game-explanation').hidden=true;$('game-explanation').textContent='';
-    const host=$('game-choices');host.replaceChildren();
-    if(mode==='typing' && (['math','logic'].includes(item.subject)||/^[A-Za-z ]{1,20}$/.test(item.answer))){
-      const form=document.createElement('form');form.className='p-type-form';
-      const label=document.createElement('label');label.textContent=tr('उत्तर यहाँ लेख्नुहोस्','Type your answer');
-      const input=document.createElement('input');input.required=true;input.autocomplete='off';
-      input.setAttribute('aria-label',tr('तपाईंको उत्तर','Your answer'));
-      input.type=['math','logic'].includes(item.subject)?'number':'text';
-      input.inputMode=['math','logic'].includes(item.subject)?'numeric':'text';
-      const submit=document.createElement('button');submit.type='submit';submit.className='p-primary';
-      submit.textContent=tr('उत्तर जाँच्नुहोस्','Check answer');
-      label.append(input);form.append(label,submit);
-      form.addEventListener('submit',event=>{
-        event.preventDefault();if(answered)return;
-        const attempt=input.value.trim();if(!attempt)return;
-        const ok=attempt.toLocaleLowerCase()===item.answer.toLocaleLowerCase();
-        recordAnswer(ok);input.disabled=true;submit.disabled=true;
-      });
-      host.append(form);
-    }else{
-      for(const option of item.options){
-        const b=document.createElement('button');b.type='button';b.textContent=option;
-        b.addEventListener('click',()=>choose(b,option));host.append(b);
-      }
-    }
-    $('game-next').disabled=true;
-  }
-  function recordAnswer(ok){
-    if(answered)return;
-    answered=true;const item=questions[index];
-    if(ok)correct++;
-    $('game-feedback').textContent=ok?tr('🌟 सही! +१ अंक','🌟 Correct! +1 point'):tr('सही उत्तर: ','Correct answer: ')+item.answer;
-    $('game-explanation').hidden=false;$('game-explanation').textContent=tr(item.explanationNe,item.explanationEn);
-    $('game-next').disabled=false;
-    $('game-next').textContent=index===questions.length-1?tr('नतिजा हेर्नुहोस्','See result'):tr('अर्को प्रश्न →','Next question →');
-  }
-  function choose(button,option){
-    if(answered)return;
-    const item=questions[index],ok=option===item.answer;
-    for(const b of $('game-choices').querySelectorAll('button')){
-      b.disabled=true;
-      if(b.textContent===item.answer)b.classList.add('right');
-      else if(b===button)b.classList.add('wrong');
-    }
-    recordAnswer(ok);
-  }
-  function finish(){
-    stopClock();saveGame();$('play').hidden=true;$('end').hidden=false;
-    const won=correct>=WIN_SCORE;
-    $('end-title').textContent=won?tr('🏆 जित्नुभयो! अर्को चरण खुल्यो!','🏆 You won! Next stage unlocked!'):tr('💪 फेरि खेलौँ, जित्न सकिन्छ!','💪 Try again to win!');
-    $('end-score').textContent=tr('सही उत्तर: ','Correct answers: ')+correct+'/'+questions.length+' · '+tr('जित्न ६ सही चाहिन्छ।','6 correct answers needed to win.');
-    $('play-again').textContent=tr('फेरि खेलौँ','Play again');$('choose-again').textContent=tr('सबै खेल','All games');
-    const nextStage=B.STAGES.find(s=>s.subject===stage.subject&&s.level===stage.level+1);
-    const nextButton=$('next-stage');nextButton.hidden=!(won&&nextStage);
-    if(won&&nextStage){nextButton.textContent=tr('अर्को चरण '+nextStage.level+' →','Next level '+nextStage.level+' →');nextButton.onclick=()=>start(nextStage)}
-    renderHeader();
-  }
-  function next(){
-    if(!answered)return;index++;
-    if(index<questions.length){renderQuestion();return}
-    finish();
+  function end(stage,result){
+    if(current!==stage)return;
+    stop();
+    record(stage,result);
+    $('play').hidden=true;$('end').hidden=false;
+    $('end-badge').textContent=result.win?'🏆':'💪';
+    $('end-title').textContent=result.win?tr('वाह! जित्नुभयो! 🎉','You won! 🎉'):
+      tr('राम्रो प्रयास! फेरि खेलौँ।','Good try! Play again.');
+    $('end-score').textContent=tr('तपाईंको अंक: ','Your score: ')+result.score+'/'+result.max+
+      (result.win?tr(' · अर्को चरण अब खुला छ।',' · The next stage is now unlocked.'):
+       tr(' · फेरि खेल्दा जित्न सक्नुहुन्छ।',' · Replay to win this level.'));
+    $('play-again').textContent=tr('↻ फेरि खेलौँ','↻ Retry');
+    $('choose-again').textContent=tr('सबै खेल हेर्नुहोस्','View all games');
+    const next=B.STAGES.find(s=>s.subject===stage.subject&&s.level===stage.level+1);
+    const b=$('next-stage');
+    b.hidden=!result.win||!next;
+    if(result.win&&next){b.textContent=tr('अर्को लेभल '+next.level+' →','Next Level '+next.level+' →');b.onclick=()=>start(next)}
+    updateHeader();
+    window.scrollTo({top:0,behavior:'instant'});
   }
   function back(){
-    stopClock();
-    $('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;renderHeader();renderStageCards();
+    stop();current=null;$('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;
+    updateHeader();selectFilters();renderCards();
+    window.scrollTo({top:0,behavior:'instant'});
   }
   $('game-lang').addEventListener('change',e=>{
     lang=e.target.value==='en'?'en':'ne';
     try{localStorage.setItem('bal-sansar-language',lang)}catch{}
-    renderHeader();renderFilters();renderStageCards();
-    if(!$('play').hidden){updateModeLabel();if(!answered)renderQuestion();}
+    updateHeader();selectFilters();renderCards();
+    if(!$('play').hidden&&current)start(current);
   });
-  $('game-next').addEventListener('click',next);
+  $('game-sort').addEventListener('change',e=>{sort=e.target.value;renderCards()});
   $('back-games').addEventListener('click',back);
   $('choose-again').addEventListener('click',back);
-  $('play-again').addEventListener('click',()=>start(stage));
-  renderHeader();renderFilters();renderStageCards();
+  $('play-again').addEventListener('click',()=>{if(current)start(current)});
+  window.addEventListener('pagehide',stop);
+  updateHeader();selectFilters();renderCards();
 })();
