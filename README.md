@@ -13,6 +13,19 @@
 
 **महत्त्वपूर्ण:** यो GitHub Pages मा चल्ने static app हो। Backend, वास्तविक Login, Supabase Database, cloud sync र बाहिरी Analytics अहिले सक्रिय छैनन्। बालबालिकाको गोपनीयताका लागि तिनीहरू स्वतः थपिएका छैनन्। भविष्यको Parent-only database schema [supabase/schema.sql](supabase/schema.sql) मा वैकल्पिक नमुनाका रूपमा छ।
 
+## 🌈 4–12 वर्ष: दैनिक जीवन सीप, 3D चित्र र खेल
+
+- [Kids Daily Life World](https://dadalupendra.github.io/Nepali-bal-sansar-/life.html) — 16 विषय, 80+ बालमैत्री चित्रसहितका bilingual सामग्री (Nepali / English)।
+- खाना **के खाने, कसरी खाने र कहिले खाने**; बिहान/दिउँसो/बेलुकाको लचिलो उदाहरण, पानी, हातधुने, पोषिलो खाना र एलर्जीबारे अभिभावकीय सहयोग।
+- **मोबाइल/स्क्रिन**: सामग्रीको गुणस्तर, परिवारसँग सीमा, आँखालाई आराम, निद्रा र खेलसँग सन्तुलन।
+- **पुस्तक/भविष्य**: पढ्ने अभ्यासले सिकाइमा सहयोग गर्न सक्छ, तर कुनै निश्चित भविष्य वा जागिरको ग्यारेन्टी गर्दैन।
+- सुत्ने बानी, खेल, सरसफाइ, सडक/घर सुरक्षा, भावना, मित्रता, विद्यालय, अनलाइन गोपनीयता, दैनिक सीप र वातावरण।
+- उमेर समूह **4–6 / 7–9 / 10–12**, Search, विषय छनोट, Quiz, दैनिक बानीको Checklist र परिवारअनुकूल Schedule।
+- **Blender Python ले 35 वटा मूल low-poly विषयगत 3D Models** `models/life/` मा GitHub Actions Deploy को समयमा बनाउँछ। सबै कार्डमा सम्बन्धित चित्र (emoji) छ र सम्बन्धित वर्गको 3D वस्तु घुमाएर हेर्न सकिन्छ।
+- 3D fallback: Browser/WebGL/Internet unavailable हुँदा चित्र/विवरण र अन्य शैक्षिक सामग्री उपलब्ध रहन्छ। 3D चित्र वैज्ञानिक/चिकित्सकीय simulation होइन।
+- Health/Screen/Sleep: CDC, American Academy of Pediatrics, American Academy of Ophthalmology का Public Guidance लिंक `life.html` मा समावेश।
+- व्यक्तिगत जानकारी वा login सङ्कलन गर्दैन; Quiz र Checklist progress स्थानीय ब्राउजरमा रहन्छ।
+
 ## 🧸 Blender 3D objects + games (4–12 years)
 
 - [3D Learning World](https://dadalupendra.github.io/Nepali-bal-sansar-/3d-world.html) — 26 A–Z object models with English words, Nepali meanings, English pronunciation and drag-to-rotate.
