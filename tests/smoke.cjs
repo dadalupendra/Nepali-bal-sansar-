@@ -24,7 +24,12 @@ function fakeElement(id){
   if(id==='exp-writing')return canvas;
   if(!elements[id])elements[id]={
     innerHTML:'',textContent:'',classList:{add(){},remove(){}},
-    querySelector(){return null},
+    querySelector(sel){
+      if(id==='root' && (sel==='.stats'||sel==='.exp-actions')){
+        return {querySelector(){return null},insertAdjacentHTML(position,txt){elements.root.innerHTML+=txt}};
+      }
+      return null;
+    },
     insertAdjacentHTML(position,text){this.innerHTML+=text},
     scrollIntoView(){},
     addEventListener(){},removeEventListener(){}
