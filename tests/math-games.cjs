@@ -171,20 +171,20 @@ check('math-9','walk to the cheese using arrow keys on rule-following numbers',(
  const cells=buttons(g.host).filter(b=>b.attributes['aria-label']&&b.attributes['aria-label'].startsWith('Row '));
  const at=(r,c)=>cells.find(b=>b.attributes['aria-label']==='Row '+(r+1)+' column '+(c+1));
  const val=(r,c)=>{const t=at(r,c).textContent;return t==='🐭'||t==='🧀'?null:Number(t)};
- const start=[0,0];let mouse=start;
+ const N=Math.round(Math.sqrt(cells.length)),G=N-1;const start=[0,0];let mouse=start;
  // Find mouse position from the DOM (🐭 marker), then BFS to the goal over walkable cells.
- for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(at(r,c).textContent==='🐭')mouse=[r,c];
- const walk=([r,c])=>{const v=val(r,c);return (r===3&&c===3)||[r,c]===mouse||(v!==null&&ok(v))};
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(at(r,c).textContent==='🐭')mouse=[r,c];
+ const walk=([r,c])=>{const v=val(r,c);return (r===G&&c===G)||[r,c]===mouse||(v!==null&&ok(v))};
  const prev=new Map([[mouse.join(),null]]),queue=[mouse];
  while(queue.length){const cur=queue.shift();
   for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const nx=[cur[0]+dr,cur[1]+dc];
-   if(nx[0]<0||nx[1]<0||nx[0]>3||nx[1]>3||prev.has(nx.join())||!walk(nx))continue;
+   if(nx[0]<0||nx[1]<0||nx[0]>G||nx[1]>G||prev.has(nx.join())||!walk(nx))continue;
    prev.set(nx.join(),cur);queue.push(nx);
   }
  }
- assert(prev.has('3,3'),'generated maze must be solvable');
- const path=[];for(let p='3,3';p;){const cur=p.split(',').map(Number);path.unshift(cur);const pr=prev.get(p);p=pr?pr.join(','):null}
+ assert(prev.has(G+','+G),'generated maze must be solvable');
+ const path=[];for(let p=G+','+G;p;){const cur=p.split(',').map(Number);path.unshift(cur);const pr=prev.get(p);p=pr?pr.join(','):null}
  const keyFor=(from,to)=>to[0]>from[0]?'ArrowDown':to[0]<from[0]?'ArrowUp':to[1]>from[1]?'ArrowRight':'ArrowLeft';
  for(let i=1;i<path.length;i++){const k=keyFor(path[i-1],path[i]);keyHandlers.forEach(fn=>fn({key:k,preventDefault(){}}))}
  assert.equal(g.result.win,true);
@@ -208,6 +208,29 @@ check('math-10','column/row from sums, then dig with hot/cold hints',()=>{
  assert.equal(r.win,true);
 });
 
+/* Difficulty must grow across the ten internal levels (numbers in prompts and cards get larger). */
+function mountLevel(stageId,L){
+ const stage=B.STAGES.find(s=>s.id===stageId);
+ const host=new Elem('section');
+ const cleanup=A.createGame(sandbox.window.BalGameKit.levelStage(stage,L),host,()=>{},'en');
+ return {host,cleanup};
+}
+function promptMax(host){
+ let m=0;
+ nodes(host).forEach(n=>{
+  const isPrompt=n.tagName==='H3'||/g-caption|m-maze-cell/.test(n.className||'');
+  if(!isPrompt)return;
+  (String(n.textContent).match(/\d+/g)||[]).forEach(x=>{m=Math.max(m,Number(x))});
+ });
+ return m;
+}
+check('difficulty','prompt numbers grow from level 1 to level 10 in every math game',()=>{
+ for(const stage of B.STAGES.filter(s=>s.subject==='math')){
+  const avg=L=>{let t=0;for(let i=0;i<12;i++){const g=mountLevel(stage.id,L);t+=promptMax(g.host);g.cleanup()}return t/12};
+  const low=avg(1),high=avg(10);
+  assert(high>low,A.typeFor(stage)+' numbers must grow: level 1 avg '+low+', level 10 avg '+high);
+ }
+});
 assert.equal(B.STAGES.filter(s=>s.subject==='math').length,10,'math must have 10 levels');
 assert.equal(A.typeFor(B.STAGES.find(s=>s.id==='math-1')),'math-count');
 console.log('PASS: 10 Mathematics games played through their controls:\n  '+report.join('\n  '));

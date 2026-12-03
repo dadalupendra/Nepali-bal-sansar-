@@ -64,5 +64,15 @@ const levelKey=(id,L)=>L===1?id:id+'.L'+L;
 const levelStage=(stage,L)=>({...stage,id:levelKey(stage.id,L),gameIndex:stage.gameIndex||stage.level,level:L,levelNo:L});
 const levelOpen=(isWon,id,L)=>L===1||Boolean(isWon(levelKey(id,L-1)));
 
-root.BalGameKit={el,btn,rint,board,status,instruct,sfx,speak,keypad,modules,modes,meta,moduleFor,levelKey,levelStage,levelOpen};
+/* Ten difficulty steps. ramp(level, lo, hi) moves in equal integer steps from lo (level 1) to hi (level 10),
+   so every level gets a different value when hi-lo ≥ 9. Levels are NOT official curriculum grades. */
+const ramp=(level,lo,hi)=>{const L=Math.min(10,Math.max(1,Math.round(Number(level))||1));return Math.round(lo+(hi-lo)*(L-1)/9)};
+/* Level-to-grade ladder used for labels and content bands. Assumption for design only, not verified against any official curriculum. */
+const LEVEL_GRADES=[
+ {ne:'पूर्व-KG',en:'Pre-K'},{ne:'पूर्व-KG',en:'Pre-K'},{ne:'KG',en:'Kindergarten'},
+ {ne:'कक्षा १',en:'Grade 1'},{ne:'कक्षा २',en:'Grade 2'},{ne:'कक्षा ३',en:'Grade 3'},
+ {ne:'कक्षा ४',en:'Grade 4'},{ne:'कक्षा ५',en:'Grade 5'},{ne:'कक्षा ६–७',en:'Grades 6–7'},{ne:'कक्षा ८',en:'Grade 8'}
+];
+
+root.BalGameKit={el,btn,rint,board,status,instruct,sfx,speak,keypad,modules,modes,meta,moduleFor,levelKey,levelStage,levelOpen,ramp,LEVEL_GRADES};
 })(window);

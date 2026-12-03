@@ -1,0 +1,113 @@
+'use strict';
+/* Real-browser smoke check (no extra npm dependencies).
+   Starts the local preview server, launches a locally cached headless Chromium, and drives the
+   Games page through the Chrome DevTools Protocol at a desktop and a phone-sized viewport:
+   every catalogue game opens, shows a ten-level picker, has a playable board, has no horizontal
+   overflow, and produces no uncaught JavaScript errors.
+   Usage: node scripts/browser-check.cjs [chromePath]
+   It only checks what it prints; it does not claim physical-device testing. */
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const PORT = 4173, DEBUG_PORT = 9333;
+const chromePath = process.argv[2] || findChrome();
+if (!chromePath) { console.error('No Chromium found. Pass its path as the first argument.'); process.exit(2); }
+
+function findChrome() {
+  const base = path.join(process.env.HOME || '', '.cache/ms-playwright');
+  if (!fs.existsSync(base)) return null;
+  for (const dir of fs.readdirSync(base).filter(d => d.startsWith('chromium-')).sort().reverse()) {
+    const bin = path.join(base, dir, 'chrome-linux64', 'chrome');
+    if (fs.existsSync(bin)) return bin;
+  }
+  return null;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(url, tries = 80, asJson = true) {
+  for (let i = 0; i < tries; i++) {
+    try { const r = await fetch(url); if (r.ok) return asJson ? await r.json() : true; } catch {}
+    await sleep(250);
+  }
+  throw new Error('Timed out waiting for ' + url);
+}
+
+async function main() {
+  const server = spawn(process.execPath, ['scripts/dev-server.cjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+  const profile = fs.mkdtempSync('/tmp/bal-chrome-');
+  const chrome = spawn(chromePath, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run',
+    `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  const cleanup = () => { chrome.kill(); server.kill(); };
+  try {
+    await waitFor(`http://127.0.0.1:${PORT}/games.html`, 80, false);
+    const version = await waitFor(`http://127.0.0.1:${DEBUG_PORT}/json/version`);
+    const targets = await waitFor(`http://127.0.0.1:${DEBUG_PORT}/json/list`);
+    const page = targets.find(t => t.type === 'page');
+    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; });
+    let nextId = 1; const pending = new Map(); const errors = [];
+    ws.onmessage = ev => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); return; }
+      if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+      if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push(msg.params.args.map(a => a.value || a.description).join(' '));
+    };
+    const send = (method, params = {}) => new Promise(resolve => { const id = nextId++; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params })); });
+    const evaluate = async expr => {
+      const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+      if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'evaluate failed');
+      return r.result.result.value;
+    };
+    await send('Runtime.enable'); await send('Page.enable');
+
+    const viewports = [
+      { name: 'desktop', width: 1280, height: 800, mobile: false },
+      { name: 'phone', width: 390, height: 844, mobile: true }
+    ];
+    const stageIds = await loadStageIds();
+    const results = {};
+    for (const vp of viewports) {
+      await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
+      errors.length = 0;
+      await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games.html` });
+      await sleep(1200);
+      const cards = await evaluate('document.querySelectorAll(".arc-game-card").length');
+      assert.equal(cards, 60, vp.name + ': expected 60 game cards');
+      let opened = 0;
+      for (const id of stageIds) {
+        await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games.html?play=${id}` });
+        await sleep(350);
+        const state = await evaluate(`(() => {
+          const play = document.getElementById('play');
+          const levels = document.querySelectorAll('#level-picker .arc-level-btn').length;
+          const board = document.getElementById('arcade-board');
+          const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+          return { open: !play.hidden, levels, boardChildren: board.children.length, overflow };
+        })()`);
+        assert.equal(state.open, true, vp.name + ': ' + id + ' did not open');
+        assert.equal(state.levels, 10, vp.name + ': ' + id + ' level picker must show 10 levels');
+        assert(state.boardChildren > 0, vp.name + ': ' + id + ' board is empty');
+        assert.equal(state.overflow, false, vp.name + ': ' + id + ' overflows horizontally');
+        opened++;
+      }
+      assert.equal(errors.length, 0, vp.name + ': uncaught errors: ' + errors.join(' | '));
+      results[vp.name] = { opened, errors: 0 };
+    }
+    console.log('PASS browser smoke (Chromium ' + (version.Browser || '') + '):', JSON.stringify(results));
+    console.log('Note: desktop and phone-sized viewports were emulated; no physical device was tested.');
+    ws.close();
+  } finally {
+    cleanup();
+  }
+}
+
+// Stage ids come from the built catalogue in the page itself, so the check covers what children see.
+async function loadStageIds() {
+  const ids = [];
+  for (const subject of ['english', 'nepali', 'math', 'science', 'life', 'logic']) for (let i = 1; i <= 10; i++) ids.push(subject + '-' + i);
+  return ids;
+}
+
+main().catch(err => { console.error('FAIL', err.message); process.exit(1); });

@@ -4,6 +4,7 @@
    No external assets, network calls or tracking. */
 (function(root){
 'use strict';
+const K=root.BalGameKit,ramp=K.ramp;
 const MODES=['math-count','math-bridge','math-crossout','math-race','math-deal','math-pizza','math-coins','math-geometry','math-path','math-treasure'];
 
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
@@ -48,7 +49,7 @@ function keypad(c,onSubmit){
 
 /* 1. Number Adventure — tap every picture that matches the number asked. */
 function gameCount(c){
- const {host,tr,stage,finish}=c, max=stage.level<4?5:stage.level<8?8:10;
+ const {host,tr,stage,finish}=c, max=ramp(stage.level,4,12);
  const sets=[['🍎','🍌'],['⭐','🌙'],['🐟','🐠'],['🌸','🍄']];
  instruct(c,'लेखिएको सङ्ख्या बराबर सही चित्र थिच्नुहोस्। गलत चित्र नथिच्नुहोस्।','Tap exactly the number of pictures shown. Avoid the wrong pictures.');
  const st=status(c),area=board(c);let round=0,score=0;
@@ -78,7 +79,7 @@ function gameCount(c){
 
 /* 2. Addition Island — solve additions on the keypad; each correct answer builds a bridge plank. */
 function gameBridge(c){
- const {host,tr,stage,finish}=c, max=stage.level<4?6:stage.level<8?12:25;
+ const {host,tr,stage,finish}=c, max=ramp(stage.level,4,30);
  instruct(c,'जोड्नुहोस् र सही उत्तर लेख्नुहोस्। ५ वटा पुल-पाटा बनाउनुहोस्। ३ पटक गलत भए खेल सकिन्छ।','Add the numbers and type the answer. Build 5 bridge planks. Three wrong answers end the game.');
  const st=status(c),area=board(c);let planks=0,wrongs=0;
  function draw(){
@@ -101,7 +102,7 @@ function gameBridge(c){
 
 /* 3. Subtraction Mountain — cross out the taken-away items, then say how many are left. */
 function gameCrossout(c){
- const {host,tr,stage,finish}=c, max=stage.level<4?8:stage.level<8?12:18;
+ const {host,tr,stage,finish}=c, max=ramp(stage.level,4,20);
  instruct(c,'दिइएको सङ्ख्या बराबर चित्र काट्नुहोस्। काटिएको चित्र फेरि थिचेर फिर्ता लिन सकिन्छ। त्यसपछि बाँकी कति छन् लेख्नुहोस्।','Cross out the number shown. Tap a crossed item to undo. Then type how many are left.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
@@ -136,8 +137,8 @@ function gameCrossout(c){
 
 /* 4. Multiplication Race — type the product before the timer ends; each right answer drives the car. */
 function gameRace(c){
- const {host,tr,stage,finish,every}=c, max=stage.level<4?5:stage.level<8?7:10, goal=10;
- let secs=stage.level<4?75:stage.level<8?60:45,correct=0,done=false;
+ const {host,tr,stage,finish,every}=c, max=ramp(stage.level,3,12), goal=10;
+ let secs=ramp(stage.level,75,35),correct=0,done=false;
  instruct(c,'गुणनफल लेख्नुहोस्। सही उत्तरले गाडी अगाडि बढ्छ। समय सकिनु अघि १० सही उत्तर दिनुहोस्।','Type each product. Right answers move your car. Reach 10 correct answers before time runs out.');
  const st=status(c),area=board(c);
  const timer=el('p','g-status','');
@@ -161,7 +162,7 @@ function gameRace(c){
 
 /* 5. Division Challenge — deal stars into baskets one by one, in turn, then say how many per basket. */
 function gameDeal(c){
- const {host,tr,stage,finish}=c, maxQ=stage.level<4?4:stage.level<8?6:9;
+ const {host,tr,stage,finish}=c, maxQ=ramp(stage.level,3,12);
  instruct(c,'ताराहरू टोकरीमा बराबर बाँड्नुहोस्। एक–एक गरी पालैपालो टोकरीमा हाल्नुहोस्। सबै बाँडेपछि हरेक टोकरीमा कति छन्?','Deal the stars one at a time, taking turns between baskets so each gets the same. Then say how many are in each basket.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
@@ -203,13 +204,13 @@ function gameDeal(c){
 
 /* 6. Fraction Pizza — shade exactly the fraction shown by tapping pizza slices. */
 function gamePizza(c){
- const {host,tr,stage,finish}=c, dens=[2,3,4,6,8], maxIdx=stage.level<5?2:4;
+ const {host,tr,stage,finish}=c, dens=[2,3,4,5,6,8,10,12], maxD=ramp(stage.level,4,12);
  instruct(c,'दिएको भिन्न बराबर पिज्जाका टुक्रा थिच्नुहोस्। जस्तै ३/४ भए ४ मा ३ रङ लगाउनुहोस्।','Tap slices to shade the fraction shown. For 3/4, shade 3 of 4 slices.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===5){finish(score>=4,score,5);return}
   area.replaceChildren();
-  const d=dens[rint(c,0,maxIdx)],n=rint(c,1,d-1),on=new Array(d).fill(false);
+  const choices=dens.filter(x=>x<=maxD),d=choices[rint(c,0,choices.length-1)],n=rint(c,1,d-1),on=new Array(d).fill(false);
   let count=0,over=false;
   const title=el('h3','g-caption',tr('🍕 '+n+'/'+d+' रङ लगाउनुहोस्','🍕 Shade '+n+'/'+d+' of the pizza'));
   const pizza=el('div','m-pizza');
@@ -240,14 +241,14 @@ function gamePizza(c){
 function gameCoins(c){
  const {host,tr,stage,finish}=c, cur=tr('रु','Rs');
  const names=[['🍎','स्याउ','Apple'],['📕','किताब','Book'],['✏️','पेन्सिल','Pencil'],['🍌','केरा','Banana'],['⚽','बल','Ball'],['🧃','जुस','Juice']];
- const lo=stage.level<4?2:5, hi=stage.level<4?9:stage.level<8?15:25;
+ const lo=ramp(stage.level,2,10), hi=ramp(stage.level,9,60), itemsInBudget=ramp(stage.level,2,4);
  instruct(c,'बजेटमा ठ्याक्कै पुग्ने गरी सामान छान्नुहोस्। बजेट नाघ्ने सामान थप्न सकिँदैन।','Pick items so the total is exactly the budget. You cannot add an item that goes over budget.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===4){finish(score>=3,score,4);return}
   area.replaceChildren();
   const pool=c.mixed(names).slice(0,4),prices=pool.map(()=>rint(c,lo,hi));
-  const pick=c.mixed([0,1,2,3]).slice(0,2+(stage.level>=8?1:0));
+  const pick=c.mixed([0,1,2,3]).slice(0,itemsInBudget);
   const budget=pick.reduce((s,i)=>s+prices[i],0);
   const cart=[];let total=0;
   const budgetEl=el('p','g-caption',tr('💰 बजेट: ','💰 Budget: ')+cur+' '+budget);
@@ -272,7 +273,7 @@ function gameCoins(c){
 /* 8. Geometry Puzzle — draw rectangles on a grid; the rectangle's area must match the target. */
 function gameGeometry(c){
  const {host,tr,stage,finish}=c, N=6;
- const areas=stage.level<4?[6,8,9]:stage.level<8?[9,12,16]:[12,16,18];
+ const allAreas=[6,8,9,12,16,18,24,25,30,36],areas=allAreas.filter(a=>a<=ramp(stage.level,9,36));
  instruct(c,'दिइएको क्षेत्रफल भएको आयत बनाउनुहोस्। पहिलो कुना थिच्नुहोस्, त्यसपछि विपरीत कुना थिच्नुहोस्।','Make a rectangle with the target area. Tap one corner, then the opposite corner.');
  const st=status(c),area=board(c);let round=0,score=0,start=null,target=0,cells=[];
  const rectFrom=(a,b)=>({r1:Math.min(a.r,b.r),r2:Math.max(a.r,b.r),c1:Math.min(a.col,b.col),c2:Math.max(a.col,b.col)});
@@ -309,8 +310,8 @@ function gameGeometry(c){
 
 /* 9. Math Maze — step only onto cells that follow the rule (even numbers or multiples of 3). */
 function gameMaze(c){
- const {host,tr,stage,finish}=c, N=4;
- const rule=stage.level>=8?'three':'even';
+ const {host,tr,stage,finish}=c, N=ramp(stage.level,4,6);
+ const rule=stage.level>=5?'three':'even';
  const ok=n=>rule==='even'?n%2===0:n%3===0;
  instruct(c,rule==='even'?'🐭 से 🧀 सम्म जानुहोस्। सम सङ्ख्याको खानामा मात्र जान मिल्छ। तीर किज पनि चल्छ।':'🐭 से 🧀 सम्म जानुहोस्। ३ ले भाग लाग्ने सङ्ख्यामा मात्र जान मिल्छ। तीर किज पनि चल्छ।',
    rule==='even'?'Walk from 🐭 to 🧀. Step only onto EVEN numbers. Arrow keys also work.':'Walk from 🐭 to 🧀. Step only onto multiples of 3. Arrow keys also work.');
@@ -322,13 +323,14 @@ function gameMaze(c){
  for(let i=0;i<N;i++){value[i]=[];for(let j=0;j<N;j++){
   const want=onPath.has(i+','+j);
   let v;
-  if(rule==='even')v=want?2*rint(c,1,9):2*rint(c,1,9)+1;
-  else v=want?3*rint(c,1,6):3*rint(c,1,6)+(rint(c,1,2));
+  const vmax=ramp(stage.level,9,50);
+  if(rule==='even')v=want?2*rint(c,1,Math.floor(vmax/2)):2*rint(c,1,Math.floor(vmax/2))+1;
+  else v=want?3*rint(c,1,Math.floor(vmax/3)):3*rint(c,1,Math.floor(vmax/3))+rint(c,1,2);
   value[i][j]=v;
  }}
  let pos={r:0,c:0},wrong=0,finished=false;
  const cellEls=[];
- const grid=el('div','m-maze');
+ const grid=el('div','m-maze');grid.style.gridTemplateColumns='repeat('+N+',minmax(40px,1fr))';
  const redraw=()=>{cellEls.forEach(x=>{
    const here=x.r===pos.r&&x.c===pos.c;
    x.b.textContent=here?'🐭':(x.r===N-1&&x.c===N-1?'🧀':String(value[x.r][x.c]));
@@ -361,7 +363,7 @@ function gameMaze(c){
 
 /* 10. Math Treasure Hunt — the treasure's column and row come from sums; dig and follow hot/cold hints. */
 function gameTreasure(c){
- const {host,tr,stage,finish}=c, N=5, rounds=3, digLimit=6;
+ const {host,tr,stage,finish}=c, N=ramp(stage.level,5,7), rounds=3, digLimit=ramp(stage.level,8,4);
  instruct(c,'खजानाको खानाको स्तम्भ र पङ्क्ति गणितले दिन्छ। खन्नुहोस् र 🔥 / 🌡️ / ❄️ संकेत हेर्दै खोज्नुहोस्।','Math gives the treasure column and row. Dig and follow the 🔥 / 🌡️ / ❄️ hints to find it.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
@@ -372,7 +374,7 @@ function gameTreasure(c){
   const e=rint(c,0,N-ty),d=ty+e;
   const clue=el('h3','g-caption',tr('🗺️ स्तम्भ = '+a+' + '+b+'   पङ्क्ति = '+d+' − '+e,'🗺️ Column = '+a+' + '+b+'   Row = '+d+' − '+e));
   let digs=0,done=false;
-  const grid=el('div','m-treasure-grid');
+  const grid=el('div','m-treasure-grid');grid.style.gridTemplateColumns='repeat('+N+',minmax(40px,1fr))';
   const hint=el('p','g-status','');hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');
   for(let y=1;y<=N;y++)for(let x=1;x<=N;x++){
    const cell=btn('❔',()=>{

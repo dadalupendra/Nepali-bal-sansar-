@@ -31,6 +31,19 @@ Test coverage (run by `npm test`): `tests/math-games.cjs`, `english-games.cjs`, 
 feedback and restart. `tests/arcade-smoke.cjs` mounts all 60 stages; `tests/games-ui.cjs` checks the
 single Games page, 60 cards and win-to-unlock progression.
 
+## Difficulty and grades (in progress)
+
+- `BalGameKit.ramp(level, lo, hi)` gives ten distinct steps from `lo` (level 1) to `hi` (level 10).
+- `BalGameKit.LEVEL_GRADES` labels levels 1–10 as Pre-K … Grade 8 for display. This ladder is a design
+  assumption, not verified against any official curriculum.
+- **Math (10 games) uses `ramp`** for sizes, time limits, number ranges and maze/treasure grids.
+  `tests/math-games.cjs` checks that prompt numbers grow from level 1 to level 10 for every math game.
+- The other 50 games still use the old three bands (levels 1–3, 4–7, 8–10). Convert them to `ramp`
+  one subject at a time, with the same growth test.
+- `scripts/browser-check.cjs` drives the Games page in headless Chromium (desktop and phone-sized viewports).
+  It needs system libraries (libnss3, libnspr4, libasound2) that were missing in the last session, so it has
+  not been run successfully yet.
+
 ## Known limits (not yet done)
 
 - **Level model:** each game is one catalogue stage, so its difficulty follows the stage level (1–10)

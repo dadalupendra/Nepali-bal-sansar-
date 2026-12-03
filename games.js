@@ -259,6 +259,9 @@
       b.className='arc-level-btn'+(done?' is-won':'')+(active?' is-current':'');
       b.disabled=!open;
       b.textContent=(done?'⭐ ':open?'':'🔒 ')+L;
+      const grade=window.BalGameKit.LEVEL_GRADES[L-1];
+      const sub=document.createElement('small');sub.className='arc-level-grade';sub.textContent=tr(grade.ne,grade.en);
+      b.append(sub);
       b.setAttribute('aria-label',tr('लेभल '+L,'Level '+L)+(done?tr(' — जितियो',' — completed'):open?'':tr(' — बन्द',' — locked')));
       b.setAttribute('aria-pressed',active?'true':'false');
       b.addEventListener('click',()=>start(current,L));

@@ -29,6 +29,8 @@
 .m-undo{margin-top:8px}
 .arc-level-picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .arc-level-btn{min-width:52px;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid #5146b5;background:#ffffff;color:#263249;font-size:16px;font-weight:800;cursor:pointer}
+.arc-level-grade{display:block;font-size:11px;font-weight:600;line-height:1.2}
+.arc-level-btn{min-height:52px}
 .arc-level-btn.is-won{background:#fff4c2}
 .arc-level-btn.is-current{background:#5146b5;color:#ffffff}
 .arc-level-btn:disabled{opacity:.5;cursor:not-allowed;border-color:#9a98a8}
