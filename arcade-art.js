@@ -71,6 +71,35 @@ const thumb={
   s+=R(40,96,179,146,'#a9d5f4',17)+R(261,96,179,146,'#f7bddc',17);
   return s+T(129,132,'LIVING',19)+T(350,132,'NONLIVING',18)+T(129,205,'🌳',66)+T(350,205,'🚲',66)+T(241,92,'🦋',40);
  }
+ ,
+ 'nepali-trace'(){
+   let s=bg('#e6d9ff','#ffeed7')+R(89,30,302,221,'#fff8f1',16)+T(240,71,'TRACE NEPALI',22,'#5c458d');
+   s+=T(240,186,'क',148,'#a487ed')+R(109,215,263,15,'#d4c4f4',6);
+   return s;
+ },
+ 'nepali-matra'(){
+   let s=bg('#ffd9e9','#ffdfba')+T(240,53,'NEPALI MATRA',22,'#774467')+
+   R(42,93,120,93,'#fff8eb',15)+R(180,93,120,93,'#fff8eb',15)+R(318,93,120,93,'#fff8eb',15);
+   return s+T(102,158,'क',69,'#733a83')+T(241,158,'ा',69,'#733a83')+T(379,158,'का',63,'#733a83')+T(240,226,'क + ा = का',27,'#753859');
+ },
+ 'nepali-sound'(){
+   let s=bg('#c7effc','#d8edff')+T(240,53,'HEAR THE LETTER',22,'#346a85');
+   s+=R(142,69,196,143,'#ffffffbb',29)+T(240,148,'ख',98,'#2e6591')+
+    T(107,191,'🔊',64)+T(240,238,'kha',31,'#2e6591');
+   return s;
+ },
+ 'nepali-bazaar'(){
+   let s=R(0,0,480,280,'#f4d3a0')+R(37,22,408,241,'#c88757',14)+T(240,56,'NEPALI BAZAAR',22,'#fff5cb');
+   const v=['🍎','🍌','🥭','📚','🐐','🏠'];
+   for(let i=0;i<6;i++){const x=87+(i%3)*110,y=86+Math.floor(i/3)*83;
+     s+=R(x-36,y-20,82,74,'#fff1cc',10)+T(x+5,y+30,v[i],47);
+   }return s;
+ },
+ 'nepali-story'(){
+   let s=bg('#b9f0d1','#fdf6b9')+R(60,35,358,207,'#f5ecd1',17)+T(240,63,'STORY ADVENTURE',22,'#446b54');
+   s+=T(152,149,'📖',83)+T(331,145,'🚸',72)+T(244,211,'सही बाटो छानौँ',26,'#3e6455');
+   return s;
+ }
 };
 const escapeXML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
 function art(mode,stage){
