@@ -89,7 +89,7 @@
       result.push(entryQuestion(WORDS[i],i,m,subject));
     }
     // Nepali script identification questions; use real words rather than fabricated translations.
-    if(subject==='nepali'){
+    if(subject==='nepali' && age>=7){
       const nepaliWords=WORDS.slice(0,count).filter(x=>Array.from(x[1]).length>=2);
       nepaliWords.forEach((w,i)=>{
         const correct=Array.from(w[1])[0];
