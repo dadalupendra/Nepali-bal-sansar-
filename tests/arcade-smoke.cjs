@@ -20,7 +20,7 @@ const document={createElement(tag){return new Elem(tag)}};
 const win={addEventListener(){},removeEventListener(){}};
 const sandbox={window:win,document,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},Date,Math,Number,String,Set,Array};
 vm.createContext(sandbox);
-for(const file of ['life-data.js','practice-bank.js','arcade-modes.js'])
+for(const file of ['life-data.js','practice-bank.js','nepali-arcade.js','arcade-modes.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const B=win.BalPractice,A=win.BalArcade;
 assert(B.STAGES.length===60);
@@ -43,5 +43,5 @@ for(const stage of B.STAGES){
  },'First interaction crashed '+stage.id);
  cleanup();
 }
-assert(types.size===12,'Expected twelve distinct playable mechanics');
-console.log('PASS: 60 educational scenarios mounted, 12 mechanics, controls clickable.');
+assert(types.size===17,'Expected 17 distinct playable mechanics including five original Nepali games');
+console.log('PASS: 60 educational scenarios mounted, 17 mechanisms including original Nepali games, controls clickable.');
