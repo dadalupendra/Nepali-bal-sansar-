@@ -42,11 +42,12 @@ function fakeElement(id){
   return elements[id];
 }
 const mem={};
+const navigations=[];
 const sb={
   console,Math,Date,JSON,Uint8ClampedArray,
   document:{getElementById:fakeElement,createElement:(tag)=>tag==='canvas'?canvas:fakeElement('other'),querySelector(){return null}},
   localStorage:{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)}},
-  navigator:{},location:{href:'https://example.com/'},
+  navigator:{},location:{href:'https://example.com/',assign(url){navigations.push(url)}} ,
   scrollTo(){},alert(){},confirm(){return true},
   performance:{now:()=>1234},
   SpeechSynthesisUtterance:class{constructor(t){this.text=t}},
@@ -73,7 +74,10 @@ assert(fakeElement('root').innerHTML.includes('exp-writing'),'free-writing board
 sb.expStage('mission');
 assert(fakeElement('root').innerHTML.includes('exp-choice'),'letter mission not rendered');
 sb.go('games');
-assert(fakeElement('root').innerHTML.includes('खेल संसार'),'existing games screen broken');
+assert(navigations.at(-1)==='./games.html','Game button must open one canonical game library');
+assert(fakeElement('nav').innerHTML.includes('href="./games.html"'),'Main Games tab must link to the single game library');
+assert(!html.includes('aria-label="60 new learning game challenges"'),'Duplicate top 60 Games link should be removed');
+assert(!html.includes('function drawGame(')&&!html.includes('const kinds='),'Obsolete duplicate home games engine should be removed');
 sb.go('stories');
 assert(fakeElement('root').innerHTML.includes('चित्रकथा'),'existing stories screen broken');
-console.log('PASS: home, lessons, tap-to-learn, trace, write, feedback, missions, games and stories.');
+console.log('PASS: home, lessons, tap-to-learn, trace, write, feedback, missions, unified 60-game library navigation and stories.');
