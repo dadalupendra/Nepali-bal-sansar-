@@ -98,6 +98,20 @@ async function main() {
         assert(info.path.endsWith('/' + page), vp.name + ': ' + page + ' redirected to ' + info.path);
         assert.equal(info.overflow, false, vp.name + ': ' + page + ' overflows horizontally');
       }
+      // Resources page: each tile produces content, and the worksheet has exactly 10 questions.
+      await send('Page.navigate', { url: `${BASE}resources.html` });
+      for (let i = 0; i < 80; i++) {
+        if (await evaluate('document.readyState === "complete"')) break;
+        await sleep(125);
+      }
+      for (const kind of ['lesson', 'worksheet', 'activity']) {
+        await evaluate(`document.querySelector('[data-kind="${kind}"]').click()`);
+        const produced = await evaluate('document.getElementById("res-result").children.length');
+        assert(produced > 0, vp.name + ': resources ' + kind + ' produced no content');
+      }
+      await evaluate(`(() => { document.getElementById('res-grade').value = '3'; document.getElementById('res-subject').value = 'math'; document.getElementById('res-subject').dispatchEvent(new Event('change')); document.querySelector('[data-kind="worksheet"]').click(); })()`);
+      const questions = await evaluate('document.querySelectorAll("#res-result .res-q").length');
+      assert.equal(questions, 10, vp.name + ': worksheet must have 10 questions, got ' + questions);
       let opened = 0;
       for (const id of stageIds) {
         await send('Page.navigate', { url: `${BASE}games.html?play=${id}` });
