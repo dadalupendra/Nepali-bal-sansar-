@@ -81,6 +81,16 @@ assert(todayQuestions.length===6,'Daily homework should use the child age');
 assert(todayQuestions.every(q=>q.options.includes(q.answer)),'Daily homework must be answerable');
 assert(JSON.stringify(todayQuestions)!==JSON.stringify(practice.dayHomework(profile,'2026-12-04')),'Homework must change daily');
 for(const f of ['games.js','homework.js'])new vm.Script(read(f),{filename:f});
+const gameSource=read('games.js');
+const gamePage=read('games.html');
+assert(gameSource.includes('const WIN_SCORE=6'),'Games must require six correct answers to win');
+assert(gameSource.includes('function unlocked(item)'),'Game stages must have sequential unlock logic');
+assert(gameSource.includes('function modeFor(item)'),'Game stages must offer different interactive modes');
+assert(gameSource.includes("mode==='typing'")&&gameSource.includes("mode==='timed'"),'Typing and timed gameplay missing');
+assert(gameSource.includes('nextButton.onclick=()=>start(nextStage)'),'Winning must open the next stage');
+for(const id of ['next-stage','game-timer','game-mode','win-rule'])assert(gamePage.includes('id="'+id+'"'),'Missing game control '+id);
+assert(read('practice.css').includes('.p-type-form'),'Typing game styling missing');
+
 for(const page of ['index.html','english.html','3d-world.html','life.html','parent.html']){
  const source=read(page);
  assert(source.includes('href="./games.html"')&&source.includes('href="./homework.html"'),'Games/homework links missing in '+page);
