@@ -27,6 +27,10 @@ jobs:
         run: |
           blender --background --factory-startup --python scripts/blender_generate.py -- --output models
           python3 scripts/check_models.py models
+      - name: Generate 35 Blender daily-life 3D models
+        run: |
+          blender --background --factory-startup --python scripts/blender_life.py -- --output models/life
+          python3 scripts/check_life_models.py models/life
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
