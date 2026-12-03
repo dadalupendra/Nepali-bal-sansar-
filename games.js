@@ -115,14 +115,13 @@
       b.setAttribute('aria-label',tr(stage.nameNe,stage.nameEn)+' '+(open?'':'Locked'));
       const image=document.createElement('div');
       image.className='arc-art arc-'+colors;
-      const artSet=icons[mode];const artIndex=(stage.level-1)%artSet.length;
-      const clouds=document.createElement('div');clouds.className='arc-clouds';clouds.textContent='☁️　☁️';
-      const scene=document.createElement('span');scene.className='arc-scene-icon';scene.textContent=artSet[artIndex];
-      const mini=document.createElement('span');mini.className='arc-scene-mini';
-      mini.textContent=mode==='coding'?'↑ → → ↓':mode==='runner'?'3 + 5 = ?':mode==='fraction'?'½ ¼ ¾':
-        mode==='word'?'A B C':mode==='typing'?'F J D K':mode==='maze'?'⭐ 🗝️ 🏁':
-        mode==='numberline'?'2 → 4 → 6':mode==='shop'?'रु 5 · 10':mode==='sorting'?'🌳 / 🚲':'★ ☆ ★';
-      image.append(clouds,scene,mini);
+      const preview=document.createElement('img');
+      preview.className='arc-preview-img';
+      preview.src=window.BalArcadeArt.uri(mode);
+      preview.alt=tr(gameNames[mode][0],gameNames[mode][1])+' — original illustrated game preview';
+      preview.loading=i<8?'eager':'lazy';
+      preview.decoding='async';
+      image.append(preview);
       if(win){const stamp=document.createElement('div');stamp.className='arc-art-badge';stamp.textContent='🏆 '+tr('WIN','WON');image.append(stamp)}
       if(!open){const shade=document.createElement('div');shade.className='arc-lock-screen';shade.textContent='🔒';image.append(shade)}
       const info=document.createElement('div');info.className='arc-card-info';
