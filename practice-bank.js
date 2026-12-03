@@ -201,12 +201,16 @@
   }
   function dayHomework(profile,date,count){
     const age=Number(profile.age)||6;
+    // Use both age and school grade so a younger grade never receives advanced drills.
+    const grade=Number(profile.grade);
+    const gradeLevel=profile.grade==='KG'||grade<=1?6:grade<=4?9:12;
+    const practiceAge=Math.min(age,gradeLevel);
     const inputs=String(profile.subjects||'Nepali, English, Math, Science').split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);
     const subjects=inputs.length?inputs:['Nepali','English','Math','Science'];
     const num=count|| (age<=6?4:age<=9?6:8), seed=hash(date+'|'+profile.grade+'|'+age);
     const out=[];
     for(let i=0;i<num;i++){
-      const name=subjects[(seed+i)%subjects.length],subject=classify(name),pool=bank(subject,age);
+      const name=subjects[(seed+i)%subjects.length],subject=classify(name),pool=bank(subject,practiceAge);
       if(!pool.length)continue;
       let at=(seed+Math.floor(seed/11)+i*97+Number(date.slice(-2))*101) % pool.length;
       const q=pool[at];out.push({...q,id:date+'-'+i,sourceId:q.id,subject:name});
