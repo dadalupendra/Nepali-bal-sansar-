@@ -48,7 +48,21 @@ function renderHomework(){
   check.type='checkbox';check.checked=completed.includes(task.id);
   strong.textContent=(i+1)+'. '+task.subject+' — '+task.title;detail.textContent=task.description;
   check.addEventListener('change',()=>{const set=new Set(child.completed?.[hw.date]||[]);if(check.checked)set.add(task.id);else set.delete(task.id);child.completed??={};child.completed[hw.date]=[...set];F.save(family);message('Homework progress saved on this device.')});
-  label.append(check,strong);box.append(label,detail);host.append(box);
+  label.append(check,strong);box.append(label,detail);
+  // Child's actual quiz result is separate from manual homework completion.
+  const submitted=child.homeworkAnswers?.[hw.date]?.[task.id];
+  if(submitted){
+    const result=document.createElement('p');result.className='muted';
+    result.textContent=submitted.correct?'✅ Child answered correctly':'🟠 Child tried this question; encourage another attempt.';
+    box.append(result);
+  }
+  if(task.answer!==undefined){
+    const reveal=document.createElement('details'),heading=document.createElement('summary'),answer=document.createElement('p');
+    heading.textContent='👀 Parent answer key';
+    answer.textContent='Answer: '+task.answer+(task.explanationEn?' · '+task.explanationEn:'');
+    reveal.append(heading,answer);box.append(reveal);
+  }
+  host.append(box);
  });
  const note=document.createElement('p');note.textContent='Practice tasks are original examples, not verified chapters from a school textbook.';host.append(note);
 }
