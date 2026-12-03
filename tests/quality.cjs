@@ -53,6 +53,46 @@ new vm.Script(lifeJS, {filename:'life.js'});
 const lessonSandbox = {window:{}};
 vm.createContext(lessonSandbox);
 vm.runInContext(lifeData,lessonSandbox,{filename:'life-data.js'});
+
+const practiceSource=read('practice-bank.js');
+new vm.Script(practiceSource,{filename:'practice-bank.js'});
+vm.runInContext(practiceSource,lessonSandbox,{filename:'practice-bank.js'});
+const practice=lessonSandbox.window.BalPractice;
+assert(practice.STAGES.length===60,'Expected exactly 60 playable game stages');
+assert(new Set(practice.STAGES.map(s=>s.id)).size===60,'Duplicate game stage IDs');
+const poolCounts=Object.fromEntries(practice.SUBJECTS.map(s=>[s,practice.bank(s,12).length]));
+assert(poolCounts.english>=1000,'English original question variations must exceed 1000');
+assert(poolCounts.nepali>=1000,'Nepali original question variations must exceed 1000');
+assert(poolCounts.math>=1000,'Math original question variations must exceed 1000');
+assert(poolCounts.logic>=1000,'Logic original question variations must exceed 1000');
+assert(poolCounts.science>=100&&poolCounts.life>=200,'Science and daily-life content missing');
+for(const stage of practice.STAGES){
+ const questions=practice.stageQuestions(stage,12,'2026-12-03');
+ assert(questions.length===8,'Each stage must have eight questions');
+ for(const q of questions){
+   assert(q.options.includes(q.answer),'Correct answer missing from '+q.id);
+   assert(new Set(q.options).size===q.options.length,'Duplicate quiz answer choices in '+q.id);
+   assert(q.promptEn&&q.promptNe,'Missing bilingual questions for '+q.id);
+ }
+}
+const profile={age:8,grade:'3',subjects:'English,Math,Nepali,Science'};
+const todayQuestions=practice.dayHomework(profile,'2026-12-03');
+assert(todayQuestions.length===6,'Daily homework should use the child age');
+assert(todayQuestions.every(q=>q.options.includes(q.answer)),'Daily homework must be answerable');
+assert(JSON.stringify(todayQuestions)!==JSON.stringify(practice.dayHomework(profile,'2026-12-04')),'Homework must change daily');
+for(const f of ['games.js','homework.js'])new vm.Script(read(f),{filename:f});
+for(const page of ['index.html','english.html','3d-world.html','life.html','parent.html']){
+ const source=read(page);
+ assert(source.includes('href="./games.html"')&&source.includes('href="./homework.html"'),'Games/homework links missing in '+page);
+}
+const gamesHtml=read('games.html'),homeworkHtml=read('homework.html');
+assert(gamesHtml.includes('src="./practice-bank.js"')&&gamesHtml.includes('src="./games.js"'),'Interactive games page incomplete');
+assert(homeworkHtml.includes('src="./practice-bank.js"')&&homeworkHtml.includes('src="./homework.js"'),'Interactive homework page incomplete');
+assert(gamesHtml.includes('parent-guard.js')&&homeworkHtml.includes('parent-guard.js'),'Screen time guard required for new pages');
+for(const asset of ['games.html','games.js','homework.html','homework.js','practice-bank.js','practice.css'])
+ assert(read('sw.js').includes("'./"+asset+"'"),'Missing app offline asset '+asset);
+console.log('Question pools:',poolCounts,'60 working stages, per-child homework.');
+
 const groups=lessonSandbox.window.LIFE_CONTENT;
 const models=lessonSandbox.window.LIFE_MODEL_TYPES;
 assert(groups.length >= 15,'Daily life must include at least 15 essential learning topics');
