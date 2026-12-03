@@ -52,6 +52,7 @@ jobs:
           node tests/life-games.cjs
           node tests/logic-games.cjs
           node tests/level-progression.cjs
+          node tests/level-distinct.cjs
       - name: Real Games navigation and level progression UI test
         run: node tests/games-ui.cjs
       - name: Static integration checks

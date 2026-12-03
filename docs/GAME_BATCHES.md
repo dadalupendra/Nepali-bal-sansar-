@@ -54,10 +54,10 @@ single Games page, 60 cards and win-to-unlock progression.
 
 ## Known limits (not yet done)
 
-- **Level model:** each game is one catalogue stage, so its difficulty follows the stage level (1–10)
-  inside its subject. The spec asked for ten levels *inside* each game (600 levels in total). That
-  needs a product decision; it is not implemented.
-- Mid-difficulty levels (2–9) are mounted by the smoke test but not played to a win by a test.
+- **Level model:** implemented. Each of the 60 games has a level picker with ten levels (600 in total);
+  level 1 keeps the original stage id and levels 2–10 use `<id>.L<n>`. Progress is kept per level.
+- Levels 1–10 are played to a win through controls by the subject tests (see Test coverage above);
+  the browser check opens each game but does not win every level.
 - Not verified on real phones, with real audio, or with a screen reader. Tests use a DOM shim.
 - Nepali and English wording has not been reviewed by a native speaker.
 - Some mechanics overlap in spirit: en-vocab-memory and logic-memory are memory matching; sci-living is a tap-the-set game close to math-count.

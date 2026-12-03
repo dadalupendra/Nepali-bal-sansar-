@@ -12,6 +12,9 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const PORT = 4173, DEBUG_PORT = 9333;
+// BASE_URL (e.g. the published GitHub Pages address) checks that site instead of a local server.
+const REMOTE = Boolean(process.env.BASE_URL);
+const BASE = REMOTE ? (process.env.BASE_URL.endsWith('/') ? process.env.BASE_URL : process.env.BASE_URL + '/') : `http://127.0.0.1:${PORT}/`;
 const chromePath = process.argv[2] || findChrome();
 if (!chromePath) { console.error('No Chromium found. Pass its path as the first argument.'); process.exit(2); }
 
@@ -35,13 +38,13 @@ async function waitFor(url, tries = 80, asJson = true) {
 }
 
 async function main() {
-  const server = spawn(process.execPath, ['scripts/dev-server.cjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+  const server = REMOTE ? null : spawn(process.execPath, ['scripts/dev-server.cjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
   const profile = fs.mkdtempSync('/tmp/bal-chrome-');
   const chrome = spawn(chromePath, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run',
     `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
-  const cleanup = () => { chrome.kill(); server.kill(); };
+  const cleanup = () => { chrome.kill(); if (server) server.kill(); };
   try {
-    await waitFor(`http://127.0.0.1:${PORT}/games.html`, 80, false);
+    await waitFor(`${BASE}games.html`, 80, false);
     const version = await waitFor(`http://127.0.0.1:${DEBUG_PORT}/json/version`);
     const targets = await waitFor(`http://127.0.0.1:${DEBUG_PORT}/json/list`);
     const page = targets.find(t => t.type === 'page');
@@ -71,7 +74,7 @@ async function main() {
     for (const vp of viewports) {
       await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
       errors.length = 0;
-      await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games.html` });
+      await send('Page.navigate', { url: `${BASE}games.html` });
       await sleep(1200);
       // The catalogue is paginated (12 per page); check the page size and the total count.
       const cards = await evaluate('document.querySelectorAll(".arc-game-card").length');
@@ -80,7 +83,7 @@ async function main() {
       assert(/\b60\b/.test(total), vp.name + ': catalogue total should be 60, page says: ' + total);
       let opened = 0;
       for (const id of stageIds) {
-        await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games.html?play=${id}` });
+        await send('Page.navigate', { url: `${BASE}games.html?play=${id}` });
         // Poll until the game panel opens (up to ~5 s) instead of a fixed wait, which was flaky.
         for (let i = 0; i < 40; i++) {
           if (await evaluate(`!!document.getElementById('play') && !document.getElementById('play').hidden && document.readyState === 'complete'`)) break;
