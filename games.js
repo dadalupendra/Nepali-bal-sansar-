@@ -24,13 +24,17 @@
     typing:['टाइपिङ दौड','Typing Sprint'],sentence:['वाक्य मिलाऊ','Sentence Builder'],
     catch:['सही वस्तु समात','Catch the Word'],numberline:['भ्यागुता उफार','Frog Jump'],
     fraction:['पिज्जा Fraction','Pizza Fractions'],shop:['सिक्का पसल','Coin Shop'],
+    'nepali-trace':['अक्षर लेखाइ खेल','Nepali Letter Tracing'],'nepali-matra':['मात्रा मिलाऊ','Nepali Matra Builder'],
+    'nepali-sound':['नेपाली वर्ण सुन','Nepali Sound Finder'],'nepali-bazaar':['नेपाली बजार','Nepali Picture Bazaar'],
+    'nepali-story':['नेपाली कथा यात्रा','Nepali Story Adventure'],
     runner:['डाइनो दौड','Dino Math Runner'],maze:['तारा Maze','Star Maze'],
     coding:['रोबोट कोडिङ','Robot Coding'],sorting:['दुई टोकरी','Sorting Baskets']
   };
   const artColors={
     word:'warm',memory:'pink',typing:'sky',sentence:'lavender',catch:'green',
     numberline:'sky',fraction:'orange',shop:'gold',runner:'green',
-    maze:'lavender',coding:'teal',sorting:'pink'
+    maze:'lavender',coding:'teal',sorting:'pink',
+    'nepali-trace':'warm','nepali-matra':'pink','nepali-sound':'sky','nepali-bazaar':'gold','nepali-story':'green'
   };
   const icons={
     word:['🔤','🍎','🔠','🍌'],memory:['🃏','🐻','🎴','🦋'],
@@ -75,11 +79,11 @@
     $('game-lang').value=lang;
     $('game-title').textContent=tr('🎮 ६० रमाइला शैक्षिक खेल','🎮 60 Educational Arcade Games');
     $('game-desc').textContent=tr(
-      'कोडिङ, शब्द मिलाउने, टाइपिङ, डाइनो रेस, Fraction, सिक्का पसल, Maze लगायत १२ किसिमका वास्तविक खेल। हरेक विषयमा जितेर अगाडि बढ्नुहोस्।',
-      'Play 12 different educational game mechanics including coding, word building, typing, Dino Runner, fractions, coin shop and maze. Win to unlock each new level.');
+      'नेपाली अक्षर लेख्ने, मात्रा मिलाउने, चित्र किन्नेजस्ता आफ्नै नेपाली खेल, साथै अंग्रेजी, गणित, विज्ञान, जीवन र Coding। १७ किसिमका खेल।',
+      'Play 17 different learning mechanics: Nepali tracing, matra building, picture shopping, stories, plus English, maths, science and coding games. Win to unlock levels.');
     $('child-name').textContent='👧 '+(profile?.name||tr('बालबालिका','Learner'));
     $('stage-count').textContent='🏆 '+B.STAGES.filter(won).length+' / 60 '+tr('जितियो','won');
-    $('game-total').textContent='🎮 60 '+tr('लेभल · १२ खेल शैली','levels · 12 game mechanics');
+    $('game-total').textContent='🎮 60 '+tr('लेभल · १७ खेल शैली','levels · 17 game mechanics');
     $('filter-heading').textContent=tr('विषय','Subjects');
     $('grade-title').textContent=tr('कक्षा अनुसार','Grade level');
     $('filter-note').textContent=tr('हरेक विषयको Level 1 सुरुमा खुला छ। खेल जितेपछि मात्र अर्को लेभल खुल्छ।',
@@ -98,8 +102,8 @@
     $('arcade-help').textContent=tr('बटन थिच्ने, अक्षर लेख्ने वा तीरले चलाउने। जितेको प्रगति यही उपकरणमा सुरक्षित हुन्छ।',
       'Tap, type or use arrow controls. Your wins are stored locally on this device.');
     $('game-source').textContent=tr(
-      '१२ मौलिक खेल शैलीका ६० अलग विषय/लेभलका चुनौती हुन्। अन्य Website का Game वा चित्र प्रतिलिपि गरिएको छैन।',
-      '60 themed stages use 12 original mini-game mechanics. No games or graphics copied from other websites.');
+      '१७ मौलिक खेल शैलीका ६० विषय/लेभल चुनौती हुन्। अन्य Website का Game वा चित्र प्रतिलिपि गरिएको छैन।',
+      '60 themed stages use 17 original mini-game mechanics, including five Nepali-specific games. No games or graphics copied from other websites.');
     $('game-sort').querySelector('[value="level"]').textContent=tr('लेभल अनुसार','By level');
     $('game-sort').querySelector('[value="az"]').textContent=tr('नाम अनुसार A–Z','A–Z');
     $('game-sort').value=sort;
