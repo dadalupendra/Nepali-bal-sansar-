@@ -41,6 +41,7 @@
     const available=B.SUBJECTS.reduce((count,subject)=>count+B.bank(subject,12).length,0);
     $('bank-count').textContent='📚 '+available.toLocaleString()+' '+tr('बनाउन सकिने अभ्यास प्रश्न','generated practice questions');
     $('back-games').textContent=tr('← सबै खेल','← All games');
+    $('win-rule').textContent=tr('६/८ सही उत्तर = जित','6/8 correct answers = win');
     $('game-next').textContent=tr('अर्को प्रश्न →','Next question →');
   }
   function renderFilters(){
@@ -100,7 +101,7 @@
     $('game-question').textContent=item.emoji+' '+tr(item.promptNe,item.promptEn);
     $('game-feedback').textContent='';$('game-explanation').hidden=true;$('game-explanation').textContent='';
     const host=$('game-choices');host.replaceChildren();
-    if(mode==='typing' && ['math','logic','english','nepali'].includes(item.subject)){
+    if(mode==='typing' && (['math','logic'].includes(item.subject)||/^[A-Za-z ]{1,20}$/.test(item.answer))){
       const form=document.createElement('form');form.className='p-type-form';
       const label=document.createElement('label');label.textContent=tr('उत्तर यहाँ लेख्नुहोस्','Type your answer');
       const input=document.createElement('input');input.required=true;input.autocomplete='off';
@@ -168,7 +169,7 @@
     lang=e.target.value==='en'?'en':'ne';
     try{localStorage.setItem('bal-sansar-language',lang)}catch{}
     renderHeader();renderFilters();renderStageCards();
-    if(!$('play').hidden){updateModeLabel();renderQuestion();}
+    if(!$('play').hidden){updateModeLabel();if(!answered)renderQuestion();}
   });
   $('game-next').addEventListener('click',next);
   $('back-games').addEventListener('click',back);
