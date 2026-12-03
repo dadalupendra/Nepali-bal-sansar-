@@ -75,7 +75,11 @@ async function main() {
       await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
       errors.length = 0;
       await send('Page.navigate', { url: `${BASE}games.html` });
-      await sleep(1200);
+      // Wait until the catalogue has rendered its cards (remote sites need longer than a local server).
+      for (let i = 0; i < 80; i++) {
+        if (await evaluate('document.querySelectorAll(".arc-game-card").length > 0')) break;
+        await sleep(125);
+      }
       // The catalogue is paginated (12 per page); check the page size and the total count.
       const cards = await evaluate('document.querySelectorAll(".arc-game-card").length');
       assert(cards > 0 && cards <= 12, vp.name + ': expected 1–12 cards on the first page, got ' + cards);
