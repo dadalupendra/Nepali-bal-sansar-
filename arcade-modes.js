@@ -53,18 +53,26 @@ function createGame(stage,host,done,lang='ne'){
 }
 function gameWord(c){
  const {host,tr,rand,stage,finish}=c;
- const words=c.mixed(W.filter(x=>x[0].length>=3&&x[0].length<=(stage.level<=4?5:8)&&/^[a-z]+$/i.test(x[0]))).slice(0,4);
+ const graphemes=str=>typeof Intl.Segmenter==='function'
+  ?[...new Intl.Segmenter('ne',{granularity:'grapheme'}).segment(str)].map(x=>x.segment):Array.from(str);
+ const words=c.mixed(W.filter(x=>stage.subject==='nepali'
+  ?x[1].split(' ').length===1&&graphemes(x[1]).length>=2&&graphemes(x[1]).length<=(stage.level<=4?5:8)
+  :x[0].length>=3&&x[0].length<=(stage.level<=4?5:8)&&/^[a-z]+$/i.test(x[0]))).slice(0,4);
  let round=0,score=0,typed=[];
- badge(host,tr('चित्र र अर्थ हेरेर अक्षरहरू मिलाएर अंग्रेजी शब्द बनाउनुहोस्।','Tap the letters in order to spell the pictured English word.'));
+ badge(host,stage.subject==='nepali'
+  ?tr('चित्र हेरेर नेपाली अक्षर मिलाई सही शब्द बनाउनुहोस्।','Use Nepali letter tiles to spell the word shown in English.')
+  :tr('चित्र र अर्थ हेरेर अंग्रेजी शब्द बनाउनुहोस्।','Tap letters to build the pictured English word.'));
  const status=feedback(host);const board=elem('div','g-play-board g-word');host.append(board);
  function next(){
   if(round>=words.length){finish(score>=3,score,words.length);return}
   clear(board);typed=[];const [word,ne,icon]=words[round];
   const art=elem('div','g-big-icon',icon);
-  const hint=elem('h3','g-caption',tr('शब्द बनाऔँ: '+ne, 'Build the word: '+ne));
-  const line=elem('div','g-word-line','_ '.repeat(word.length));line.setAttribute('aria-live','polite');
+  const target=stage.subject==='nepali'?ne:word.toUpperCase();
+  const letters=stage.subject==='nepali'?graphemes(target):[...target];
+  const hint=elem('h3','g-caption',stage.subject==='nepali'?tr('नेपाली शब्द: '+word,'Nepali word for: '+word):tr('शब्द बनाऔँ: '+ne,'Build the word: '+ne));
+  const line=elem('div','g-word-line','_ '.repeat(letters.length));line.setAttribute('aria-live','polite');
   const tiles=elem('div','g-letter-tiles');
-  c.mixed([...word.toUpperCase()].map((letter,i)=>({letter,id:i}))).forEach(item=>{
+  c.mixed(letters.map((letter,i)=>({letter,id:i}))).forEach(item=>{
    tiles.append(button(item.letter,()=>{typed.push(item.letter);const b=tiles.querySelector('[data-tile="'+item.id+'"]');if(b)b.disabled=true;line.textContent=typed.join(' ');},'g-letter'));
    tiles.lastChild.dataset.tile=item.id;
   });
@@ -74,8 +82,8 @@ function gameWord(c){
    // After undo, rebuild selection visually. This keeps repeated letters selectable.
    const pending=[...typed];for(const letter of pending){const b=[...tiles.children].find(x=>!x.disabled&&x.textContent===letter);if(b)b.disabled=true}
   }),button(tr('✓ जाँच','✓ Check'),()=>{
-   if(typed.join('')===word.toUpperCase()){score++;status.textContent=tr('🌟 सही शब्द!','🌟 Correct word!');round++;next()}
-   else {status.textContent=tr('फेरि प्रयास गरौँ। अक्षरहरू फेरि मिलाउनुहोस्।','Try again. Reorder the letters.');typed=[];line.textContent='_ '.repeat(word.length);[...tiles.children].forEach(b=>b.disabled=false)}
+   if(typed.join('')===target){score++;status.textContent=tr('🌟 सही शब्द!','🌟 Correct word!');round++;next()}
+   else {status.textContent=tr('फेरि प्रयास गरौँ। अक्षरहरू फेरि मिलाउनुहोस्।','Try again. Reorder the letters.');typed=[];line.textContent='_ '.repeat(letters.length);[...tiles.children].forEach(b=>b.disabled=false)}
   }));
   board.append(art,hint,line,tiles,controls);status.textContent=(round+1)+' / '+words.length;
  }
@@ -113,21 +121,24 @@ function gameTyping(c){
  const {host,tr,finish,stage}=c;
  const words=c.mixed(W.filter(x=>/^[a-z]+$/i.test(x[0])&&x[0].length<=(stage.level<4?5:9))).slice(0,5);
  let pos=0,score=0,miss=0;
- badge(host,tr('चित्र र नेपाली अर्थ हेरेर अंग्रेजी शब्द टाइप गर्नुहोस्।','Type the English word from its picture and Nepali meaning.'));
+ badge(host,stage.subject==='nepali'?
+  tr('अंग्रेजी चित्र हेरेर त्यसको नेपाली शब्द टाइप गर्नुहोस्।','Type the Nepali word for each English picture clue.'):
+  tr('नेपाली अर्थ हेरेर अंग्रेजी शब्द टाइप गर्नुहोस्।','Type English from Nepali meaning and pictures.'));
  const status=feedback(host),board=elem('div','g-play-board g-typing');host.append(board);
  function next(){
   if(pos>=words.length){finish(score>=4,score,words.length);return}
   clear(board);const [word,ne,icon]=words[pos];
   const iconNode=elem('div','g-big-icon',icon);
-  const question=elem('h3','g-caption',tr('अंग्रेजीमा लेख्नुहोस्: '+ne,'Type in English: '+ne));
+  const answer=stage.subject==='nepali'?ne:word;
+  const question=elem('h3','g-caption',stage.subject==='nepali'?tr('नेपालीमा लेख्नुहोस्: '+word,'Type in Nepali: '+word):tr('अंग्रेजीमा लेख्नुहोस्: '+ne,'Type in English: '+ne));
   const form=elem('form','g-type-form');
-  const label=elem('label','',tr('अंग्रेजी शब्द','English word'));
-  const input=elem('input','g-text-input');input.type='text';input.maxLength=15;input.autocomplete='off';input.spellcheck=false;
+  const label=elem('label','',stage.subject==='nepali'?tr('नेपाली शब्द','Nepali word'):tr('अंग्रेजी शब्द','English word'));
+  const input=elem('input','g-text-input');input.type='text';input.maxLength=25;input.autocomplete='off';input.spellcheck=false;
   label.append(input);const send=elem('button','g-button',tr('जाँच्नुहोस् →','Check →'));send.type='submit';
   form.append(label,send);form.addEventListener('submit',e=>{e.preventDefault();
-   if(input.value.trim().toLowerCase()===word.toLowerCase()){
+   if(input.value.trim().toLocaleLowerCase()===answer.toLocaleLowerCase()){
     score++;pos++;status.textContent=tr('🌟 ठीक छ!','🌟 Great!');next();
-   }else{miss++;status.textContent=tr('गलत अक्षर। फेरि प्रयास: ','Check spelling and try: ')+word[0].toUpperCase()+'...';
+   }else{miss++;status.textContent=tr('गलत अक्षर। संकेत: ','Check spelling. Hint: ')+Array.from(answer)[0]+'...';
     input.select();if(miss>=8)finish(false,score,words.length)}
   });
   board.append(iconNode,question,form);status.textContent=(pos+1)+' / '+words.length+' · ⭐ '+score;
@@ -154,11 +165,13 @@ function gameSentence(c){
  const {host,tr,stage,finish}=c;
  const sentences=c.mixed(LINES.slice(0,stage.level<=3?6:stage.level<=7?10:LINES.length)).slice(0,4);
  let round=0,score=0;
- badge(host,tr('शब्दहरू सही क्रममा राखेर अंग्रेजी वाक्य बनाउनुहोस्।','Build a meaningful English sentence by placing word tiles in order.'));
+ badge(host,stage.subject==='nepali'
+  ?tr('नेपाली शब्दहरूलाई सही क्रममा राखेर वाक्य बनाउनुहोस्।','Arrange Nepali word tiles into a meaningful sentence.')
+  :tr('शब्दहरू सही क्रममा राखेर अंग्रेजी वाक्य बनाउनुहोस्।','Build an English sentence by arranging word tiles.'));
  const status=feedback(host),board=elem('div','g-play-board');host.append(board);
  function draw(){
   if(round===sentences.length){finish(score>=3,score,4);return}
-  clear(board);const [line,translation]=sentences[round],tokens=line.split(' ');
+  clear(board);const [english,nepali]=sentences[round],line=stage.subject==='nepali'?nepali:english,translation=stage.subject==='nepali'?english:nepali,tokens=line.split(' ');
   const selected=[],pool=c.mixed(tokens.map((word,i)=>({word,i})));
   const target=elem('div','g-sentence-line','_ '.repeat(tokens.length));
   const source=elem('div','g-letter-tiles');
@@ -185,8 +198,11 @@ function gameCatch(c){
  const pool=topicWords(stage.subject).filter(x=>x[0].length<9);
  let score=0,miss=0,falling=0;
  const target=pool[Math.floor(c.rand()*pool.length)];
- badge(host,tr('तल झर्दै गरेका कार्डहरूमध्ये "'+target[1]+'" को अंग्रेजी शब्द वा चित्र समात्नुहोस्।',
-  'Catch the falling card that matches "'+target[1]+'". Tap the correct one!'));
+ const nepali=stage.subject==='nepali';
+ badge(host,nepali?tr('तल झर्दै गरेको "'+target[0]+'" को नेपाली शब्द समात्नुहोस्।',
+  'Catch the Nepali word for "'+target[0]+'".'):
+  tr('तल झर्ने "'+target[1]+'" को अंग्रेजी कार्ड समात्नुहोस्।',
+  'Catch the falling English card for "'+target[1]+'".'));
  const status=feedback(host);const board=elem('div','g-catch-board');
  const horizon=elem('div','g-catch-horizon','🌥️　☁️　🪂　☁️');
  const ground=elem('div','g-catch-ground','🌿 🌱 🌼 🐿️ 🌿 🌳');show(board,horizon,ground);host.append(board);
@@ -195,7 +211,7 @@ function gameCatch(c){
   const good=c.rand()>.55;
   const item=good?target:pool[Math.floor(c.rand()*pool.length)];
   const isTarget=item[0]===target[0];
-  const drop=button(item[2]+'\n'+item[0],()=>{
+  const drop=button(item[2]+'\n'+(nepali?item[1]:item[0]),()=>{
    if(drop.disabled)return;drop.disabled=true;drop.remove();falling--;
    if(isTarget){score++;status.textContent=tr('🌟 राम्रो! ','🌟 Nice! ')+score+'/5';if(score>=5)finish(true,score,5)}
    else {miss++;status.textContent=tr('यो मिलेन।','Not the target.');if(miss>=7)finish(false,score,5)}
