@@ -49,7 +49,7 @@ export async function createLifeDemo3D(mount) {
     return g;
   }
   let child,props,extras={},eventId='',step=0,frame=0,raf=0,alive=true;
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduced=Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
   function clearWorld(){
     world.traverse(node=>{
       if(node.isMesh){node.geometry?.dispose();node.material?.dispose()}
