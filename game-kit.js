@@ -58,5 +58,11 @@ const modes=()=>modules().flatMap(m=>m.MODES);
 const meta=mode=>{for(const m of modules()){if(m.META&&m.META[mode])return m.META[mode]}return null};
 const moduleFor=mode=>modules().find(m=>m.MODES.includes(mode))||null;
 
-root.BalGameKit={el,btn,rint,board,status,instruct,sfx,speak,keypad,modules,modes,meta,moduleFor};
+/* Ten internal levels per game. Level 1 keeps the original stage id, so saved progress stays valid;
+   levels 2–10 are stored under "<id>.L<n>". */
+const levelKey=(id,L)=>L===1?id:id+'.L'+L;
+const levelStage=(stage,L)=>({...stage,id:levelKey(stage.id,L),gameIndex:stage.gameIndex||stage.level,level:L,levelNo:L});
+const levelOpen=(isWon,id,L)=>L===1||Boolean(isWon(levelKey(id,L-1)));
+
+root.BalGameKit={el,btn,rint,board,status,instruct,sfx,speak,keypad,modules,modes,meta,moduleFor,levelKey,levelStage,levelOpen};
 })(window);

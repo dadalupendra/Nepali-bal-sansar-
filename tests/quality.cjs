@@ -151,7 +151,7 @@ for(const rows of arcade.MAZES){
 }
 assert(gameSource.includes('function unlocked(stage)'),'Only won stages may unlock next levels');
 assert(gameSource.includes('result.win'),'Game victory must control progress');
-assert(gameSource.includes("b.onclick=()=>start(next)"),'Next Level must open next playable challenge');
+assert(gameSource.includes("b.onclick=()=>start(stage,nextLevel)")&&gameSource.includes("b.onclick=()=>start(nextGame,1)"),'Next Level must open the next internal level, then the next game');
 for(const id of ['next-stage','arcade-board','grade-filters','game-cards','game-tabs','stage-chooser'])
  assert(gamePage.includes('id="'+id+'"'),'Missing arcade UI element '+id);
 assert(gamePage.includes('src="./arcade-modes.js"'),'Play mechanics not loaded');

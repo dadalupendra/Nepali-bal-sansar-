@@ -27,6 +27,12 @@
 .m-car{position:absolute;top:4px;left:0;font-size:30px;transition:left .4s ease}
 .m-status{font-weight:700}
 .m-undo{margin-top:8px}
+.arc-level-picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.arc-level-btn{min-width:52px;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid #5146b5;background:#ffffff;color:#263249;font-size:16px;font-weight:800;cursor:pointer}
+.arc-level-btn.is-won{background:#fff4c2}
+.arc-level-btn.is-current{background:#5146b5;color:#ffffff}
+.arc-level-btn:disabled{opacity:.5;cursor:not-allowed;border-color:#9a98a8}
+.arc-level-btn:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
 .life-zone-grid,.life-room-grid,.life-habit-grid,.life-tray,.life-steps,.life-coins,.life-sel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .life-lane,.life-road{position:relative;min-height:120px;border-radius:14px;background:#cfd8dc;overflow:hidden;margin:10px 0}
 .life-car{position:absolute;font-size:34px;transition:left .4s ease,top .4s ease}
