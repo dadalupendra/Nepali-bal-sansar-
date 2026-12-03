@@ -81,16 +81,53 @@ assert(todayQuestions.length===6,'Daily homework should use the child age');
 assert(todayQuestions.every(q=>q.options.includes(q.answer)),'Daily homework must be answerable');
 assert(JSON.stringify(todayQuestions)!==JSON.stringify(practice.dayHomework(profile,'2026-12-04')),'Homework must change daily');
 for(const f of ['games.js','homework.js'])new vm.Script(read(f),{filename:f});
+
 const gameSource=read('games.js');
 const gamePage=read('games.html');
-assert(gameSource.includes('const WIN_SCORE=6'),'Games must require six correct answers to win');
-assert(gameSource.includes('function unlocked(item)'),'Game stages must have sequential unlock logic');
-assert(gameSource.includes('function modeFor(item)'),'Game stages must offer different interactive modes');
-assert(gameSource.includes("mode==='typing'")&&gameSource.includes("mode==='timed'"),'Typing and timed gameplay missing');
-assert(gameSource.includes('nextButton.onclick=()=>start(nextStage)'),'Winning must open the next stage');
-for(const id of ['next-stage','game-timer','game-mode','win-rule'])assert(gamePage.includes('id="'+id+'"'),'Missing game control '+id);
-assert(read('practice.css').includes('.p-type-form'),'Typing game styling missing');
-
+const arcadeSource=read('arcade-modes.js');
+new vm.Script(arcadeSource,{filename:'arcade-modes.js'});
+vm.runInContext(arcadeSource,lessonSandbox,{filename:'arcade-modes.js'});
+const arcade=lessonSandbox.window.BalArcade;
+assert(arcade.TYPES.length===12 && new Set(arcade.TYPES).size===12,'Expected twelve distinct mini-game mechanics');
+assert(BalArcadePresent(arcade),'Arcade mini-games not configured');
+function BalArcadePresent(engine){
+ return typeof engine.createGame==='function'&&engine.TYPES.every(type=>arcadeSource.includes('function game'+type[0].toUpperCase()+type.slice(1)+'('));
+}
+for(const subject of practice.SUBJECTS){
+ assert(arcade.MAP[subject]?.length===10,'Each subject needs ten themed educational levels: '+subject);
+}
+assert(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size===12,
+  'All twelve game engines should appear across sixty stages');
+for(const stage of practice.STAGES){
+ assert(arcade.TYPES.includes(arcade.typeFor(stage)),'Missing mini-game type: '+stage.id);
+}
+for(const rows of arcade.MAZES){
+ assert(rows.length===5 && rows.every(line=>line.length===5),'Maze must be a 5x5 grid');
+ const visited=new Set(['0,0']),stack=[[0,0]];
+ for(let i=0;i<stack.length;i++){
+  const [x,y]=stack[i];
+  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
+   const nx=x+dx,ny=y+dy,key=nx+','+ny;
+   if(nx>=0&&nx<5&&ny>=0&&ny<5&&!visited.has(key)&&rows[ny][nx]!=='#'){
+    visited.add(key);stack.push([nx,ny]);
+   }
+  }
+ }
+ assert(visited.has('4,4'),'Unsolvable maze path');
+}
+assert(gameSource.includes('function unlocked(stage)'),'Only won stages may unlock next levels');
+assert(gameSource.includes('result.win'),'Game victory must control progress');
+assert(gameSource.includes("b.onclick=()=>start(next)"),'Next Level must open next playable challenge');
+for(const id of ['next-stage','arcade-board','grade-filters','game-cards','game-tabs','stage-chooser'])
+ assert(gamePage.includes('id="'+id+'"'),'Missing arcade UI element '+id);
+assert(gamePage.includes('src="./arcade-modes.js"'),'Play mechanics not loaded');
+assert(read('arcade.css').includes('.g-runner-world') &&
+       read('arcade.css').includes('.g-memory-grid') &&
+       read('arcade.css').includes('.g-maze-grid'),
+  'Distinct mini-game boards not styled');
+assert(read('sw.js').includes("'./arcade-modes.js'") &&
+       read('sw.js').includes("'./arcade.css'"),
+  'Arcade must be offline cacheable');
 for(const page of ['index.html','english.html','3d-world.html','life.html','parent.html']){
  const source=read(page);
  assert(source.includes('href="./games.html"')&&source.includes('href="./homework.html"'),'Games/homework links missing in '+page);
