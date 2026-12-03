@@ -14,7 +14,7 @@ function makeOverlay(){
  card.append(h,p,a);overlay.append(card);return overlay;
 }
 function check(){
- const x=F.read();if(!x.verifier||!x.children.length){if(overlay?.isConnected)overlay.remove();return}
+ const x=F.read();if(!x.verifier||!x.children.length||!F.current(x)){window.location.replace('./parent.html');return}
  const child=F.current(x),now=new Date(),today=F.dateKey(now);
  if(day!==today){day=today;last=Date.now()}
  const state=F.allowed(child,now,child?F.used(x,child,today):0);
