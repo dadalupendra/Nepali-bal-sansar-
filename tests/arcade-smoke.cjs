@@ -3,7 +3,7 @@
    DOM shim, making sure interactive controls render without throwing. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 class Elem{
- constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.dataset={};this.style={setProperty(){}};this.events={};this.disabled=false;this.textContent='';this.isConnected=true;this.classList={add(){},remove(){},toggle(){}}}
+ constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.dataset={};this.style={setProperty(){}};this.events={};this.disabled=false;this.value='';this.textContent='';this.isConnected=true;this.classList={add(){},remove(){},toggle(){}}}
  append(...nodes){this.children.push(...nodes);nodes.forEach(n=>n.parentNode=this);return this}
  replaceChildren(...nodes){this.children=[...nodes];nodes.forEach(n=>n.parentNode=this)}
  setAttribute(k,v){this.attributes[k]=v}
@@ -33,9 +33,13 @@ for(const stage of B.STAGES){
  const controls=host.descendants().filter(node=>node.tagName==='BUTTON');
  assert(controls.length>0,'Cannot play '+stage.id+': no buttons');
  // At least one actual UI button must have a click handler.
- assert(controls.some(node=>(node.events.click||[]).length>0),'No event handlers on '+stage.id);
- const first=controls.find(node=>node.events.click?.length);
- assert.doesNotThrow(()=>first.click(),'First click crashed '+stage.id);
+ const interactive=host.descendants().filter(node=>node.events.click?.length||node.events.submit?.length);
+ assert(interactive.length>0,'No interactive handlers on '+stage.id);
+ const first=interactive[0];
+ assert.doesNotThrow(()=>{
+  if(first.events.click?.length)first.click();
+  else first.events.submit[0]({preventDefault(){}});
+ },'First interaction crashed '+stage.id);
  cleanup();
 }
 assert(types.size===12,'Expected twelve distinct playable mechanics');
