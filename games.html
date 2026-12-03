@@ -11,13 +11,13 @@
 <section id="stage-chooser"><h2 id="choose-title">खेल छान्नुहोस्</h2><p class="muted" id="choose-note">बालबालिकाको उमेरअनुसार उपयुक्त चरण छनोट हुन्छ।</p><div id="game-tabs" class="p-tabs"></div><div id="game-cards" class="p-grid"></div></section>
 <section id="play" class="p-panel" hidden aria-label="Interactive game">
 <div class="p-between"><button type="button" id="back-games" class="p-secondary">← सबै खेल</button><span id="game-counter"></span></div>
-<h2 id="stage-name"></h2><div class="p-progress"><div id="game-progress"></div></div>
+<h2 id="stage-name"></h2><div class="p-between"><strong id="game-mode">🎯 Play</strong><strong id="game-timer" hidden>⏱️ 100s</strong></div><p class="muted">🏆 <span id="win-rule">६/८ सही उत्तर = जित</span></p><div class="p-progress"><div id="game-progress"></div></div>
 <p class="p-question" id="game-question"></p><div id="game-choices" class="p-options"></div>
 <p id="game-feedback" class="p-feedback" aria-live="polite" role="status"></p>
 <p id="game-explanation" class="muted" hidden></p>
 <button type="button" class="p-primary" id="game-next" disabled>अर्को प्रश्न →</button>
 </section>
-<section id="end" class="p-panel" hidden><h2 id="end-title">🎉 खेल पूरा!</h2><p id="end-score"></p><div class="p-between"><button type="button" id="play-again" class="p-primary">फेरि खेलौँ</button><button type="button" id="choose-again" class="p-secondary">अर्को खेल</button></div></section>
+<section id="end" class="p-panel" hidden><h2 id="end-title">🎉 खेल पूरा!</h2><p id="end-score"></p><div class="p-between"><button type="button" id="play-again" class="p-primary">फेरि खेलौँ</button><button type="button" id="choose-again" class="p-secondary">अर्को खेल</button><button type="button" id="next-stage" class="p-primary" hidden>Next Level →</button></div></section>
 <p class="muted p-note" id="game-source">प्रश्नहरू मौलिक अभ्यास हुन्; कुनै विद्यालयको आधिकारिक किताबबाट लिइएको होइन। Progress यही Browser मा सुरक्षित हुन्छ।</p>
 </main>
 <script src="./life-data.js"></script><script src="./practice-bank.js"></script><script src="./parent-core.js"></script><script src="./games.js"></script><script src="./parent-guard.js"></script><script src="./install-ui.js"></script>
