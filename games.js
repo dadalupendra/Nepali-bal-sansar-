@@ -215,6 +215,10 @@
   function start(stage){
     if(!stage)return;
     stop();current=stage;practiceOnly=!unlocked(stage);
+    // A direct link to a stage opens a working game, not just its picture card.
+    const direct=new URLSearchParams(window.location.search);
+    direct.set('play',stage.id);
+    if(window.history?.replaceState)window.history.replaceState(null,'',window.location.pathname+'?'+direct.toString());
     $('stage-chooser').hidden=true;$('end').hidden=true;$('play').hidden=false;
     $('stage-name').textContent=stage.icon+' '+tr(stage.nameNe,stage.nameEn);
     const mode=A.typeFor(stage);
@@ -252,7 +256,7 @@
   }
   function back(){
     stop();current=null;practiceOnly=false;$('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;
-    updateHeader();selectFilters();renderCards();
+    syncURL();updateHeader();selectFilters();renderCards();
     window.scrollTo({top:0,behavior:'instant'});
   }
   $('game-lang').addEventListener('change',e=>{
@@ -277,4 +281,6 @@
   window.addEventListener('pagehide',stop);
   $('search-games').value=searchText;
   updateHeader();selectFilters();renderCards();
+  const directlyRequested=B.STAGES.find(s=>s.id===initialQuery.get('play'));
+  if(directlyRequested)start(directlyRequested);
 })();
