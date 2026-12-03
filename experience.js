@@ -404,13 +404,6 @@
     speak(stories[i][1]);
   };
   window.expStoryWord=(i,j)=>{const p=stories[i]?.[2].split(/\s+/).filter(Boolean)||[];if(p[j])speak(p[j])};
-  const originalPick=pick;
-  pick=function(v){
-    if(selected!==null)return;
-    const question=current;
-    originalPick(v);
-    if(question)speak(question.names?question.names[v]:typeof v==='number'?number(v):v);
-  };
   // Capture finished standalone application without changing the existing game pages.
   render();
 })();
