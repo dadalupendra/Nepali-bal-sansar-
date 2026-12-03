@@ -24,6 +24,8 @@ jobs:
           fs.writeFileSync('/tmp/nepali-main.js',inline[1]);
           NODE
           node --check /tmp/nepali-main.js
+      - name: UI navigation smoke test
+        run: node tests/smoke.cjs
       - name: Static integration checks
         run: |
           node <<'NODE'
