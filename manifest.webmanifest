@@ -1,0 +1,19 @@
+{
+  "name": "नेपाली बाल संसार — पढौँ र खेलौँ",
+  "short_name": "बाल संसार",
+  "description": "नेपाली बालबालिकाका लागि निःशुल्क सिकाइ, चित्रकथा, लेखाइ अभ्यास र खेल।",
+  "lang": "ne",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff9ec",
+  "theme_color": "#ffb547",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
