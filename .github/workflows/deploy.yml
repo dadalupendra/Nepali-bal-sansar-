@@ -21,7 +21,7 @@ jobs:
       - name: Install Blender for build-time Python modeling
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-numpy
           blender --version | head -n 2
       - name: Create 26 Blender 3D objects
         run: |
