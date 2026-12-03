@@ -1,0 +1,93 @@
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const read = path => fs.readFileSync(path, 'utf8');
+const html = read('index.html');
+const experience = read('experience.js');
+const i18n = read('i18n.js');
+const ops = read('app-ops.js');
+const sw = read('sw.js');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+const core = html.match(/<script>([\s\S]*?)<\/script>/);
+assert(core, 'Main application script must exist');
+for (const [name, js] of [['index inline', core[1]], ['experience.js', experience],
+  ['i18n.js', i18n], ['app-ops.js', ops], ['sw.js', sw]]) {
+  new vm.Script(js, {filename:name});
+}
+for (const token of ['id="language-select"', 'src="./i18n.js"', 'src="./app-ops.js"',
+  'href="#root"', 'id="root" tabindex="-1"', 'aria-current="page"',
+  'rel="canonical"', 'property="og:title"', 'name="description"',
+  'rel="manifest"', 'navigator.serviceWorker.register']) {
+  assert(html.includes(token), 'Missing UI/accessibility/SEO: ' + token);
+}
+for (const path of ['index.html', 'experience.css', 'experience.js', 'i18n.js',
+  'app-ops.js', 'manifest.webmanifest', 'icon.svg']) {
+  assert(sw.includes("'./" + path + "'"), 'PWA cache missing ' + path);
+}
+assert(manifest.start_url === './' && manifest.scope === './' && manifest.display === 'standalone');
+assert(read('robots.txt').includes('sitemap.xml'));
+assert(read('sitemap.xml').includes('https://dadalupendra.github.io/Nepali-bal-sansar-/'));
+assert(read('.gitignore').includes('.env'));
+assert(read('supabase/schema.sql').includes('enable row level security'));
+assert(read('supabase/schema.sql').includes('auth.uid()'));
+assert(!html.includes('sk-proj-'), 'Never commit private API keys');
+
+// Test parent-only backup and restore behavior without sending any data over the network.
+const storage = new Map();
+const alerts = [];
+const confirms = [];
+const box = {innerHTML:'',insertAdjacentHTML(_where, html){this.innerHTML += html}};
+const answer = {value:'17'};
+const lang = {value:'en',addEventListener(){}};
+const nodes = {'parentanswer':answer,'parentbox':box,'language-select':lang};
+let reloads = 0;
+const document = {
+  getElementById:id => nodes[id] || null,
+  querySelector:() => null,
+  createElement:tag => ({tagName:tag,style:{},setAttribute(){},appendChild(){},remove(){},click(){}}),
+  head:{appendChild(){}},
+  body:{appendChild(){}}
+};
+const fakeWindow = {addEventListener(){},parentOpen(){box.innerHTML = '<p>Local progress</p>';}};
+const sb = {
+  window:fakeWindow,document,localStorage:{
+    getItem:k => storage.get(k) ?? null,
+    setItem:(k,v) => storage.set(k,String(v)),
+    removeItem:k => storage.delete(k)
+  },
+  navigator:{onLine:true},location:{reload(){reloads++;}},
+  confirm:message => {confirms.push(message);return true;},
+  alert:message => alerts.push(message),
+  URL:{createObjectURL:()=> 'blob:example',revokeObjectURL(){}},
+  Blob:class{constructor(parts){this.parts=parts}},
+  setTimeout(fn){fn();},
+  Date,JSON,Number,String,Array,Set,Math
+};
+vm.createContext(sb);
+vm.runInContext(ops,sb,{filename:'app-ops.js'});
+sb.window.parentOpen();
+assert(box.innerHTML.includes('Download Backup'), 'Parent backup UI missing');
+assert(box.innerHTML.includes('Download Feedback'), 'Parent feedback UI missing');
+assert(box.innerHTML.includes('Local Error Summary'), 'Local diagnostics missing');
+sb.window.opsExport();
+assert(alerts.at(-1).includes('downloaded'), 'Export feedback missing');
+
+(async () => {
+  const valid = {
+    version:1,
+    progress:{stars:12,played:2,lessons:['vowels','letters']},
+    unlocked:['cक'],missionWins:['cक'],language:'en'
+  };
+  const input = data => ({files:[{size:JSON.stringify(data).length,text:async()=>JSON.stringify(data)}],value:'chosen'});
+  await sb.window.opsImport(input(valid));
+  assert(reloads===1, 'Restore should refresh app');
+  assert(JSON.parse(storage.get('bal-sansar-progress')).stars===12, 'Stars not restored');
+  assert(JSON.parse(storage.get('nepali-bal-unlocked'))[0]==='cक', 'Unlocked lessons not restored');
+  const unsafe = {...valid, progress:{stars:-10,played:0,lessons:[]}};
+  await sb.window.opsImport(input(unsafe));
+  assert(reloads===1, 'Invalid backup must not restore');
+  assert(JSON.parse(storage.get('bal-sansar-progress')).stars===12, 'Invalid backup changed progress');
+  console.log('PASS: JS syntax, SEO, PWA cache, accessibility markers, RLS schema, parent backup/restore and privacy checks.');
+})().catch(error => {console.error(error);process.exitCode=1;});
