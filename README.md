@@ -50,6 +50,17 @@ Pages **Source: GitHub Actions** मा सेट गरिएको छ। `mai
 - Install भएपछि मुख्य सिकाइ, कथाहरू र 2D खेलहरू पहिले Download भएको Cache बाट Offline पनि चल्न सक्छन्।
 - 3D चित्र र 3D हिमाल खेललाई Three.js CDN चाहिन्छ; पहिलो पटक Internet आवश्यक हुन सक्छ।
 
+## Local development (Node.js 20+)
+
+```bash
+npm run dev
+# Open http://127.0.0.1:4173
+npm test
+npm run check
+```
+
+यसका लागि `npm install` वा बाहिरी Package चाहिँदैन।
+
 ## Testing
 - `index.html`, `experience.css`, `experience.js`, `i18n.js`, `app-ops.js` प्रयोग गरिएका छन्।
 - Local: `node tests/smoke.cjs` र `node tests/quality.cjs`।
