@@ -63,7 +63,7 @@ $('child-form').addEventListener('submit',e=>{
  if(!name||age<4||age>12||!grade){message('Name, age 4–12 and grade required.',true);return}
  let c=selected();if(!c||String(data.get('id'))!==c.id){c={id:crypto.randomUUID(),week:F.defaultWeek(),limit:30,completed:{}};family.children.push(c)}
  Object.assign(c,{name,age,grade,school:String(data.get('school')||'').trim(),subjects:String(data.get('subjects')||'').trim()||'Nepali, English, Math, Science'});
- family.active=c.id;F.save(family);message('Child profile saved.');render();
+ family.active=c.id;F.save(family);message('Child profile saved. Opening the learning app…');window.location.assign('./index.html');
 });
 $('new-child').addEventListener('click',()=>{family.active=null;F.save(family);render();$('child-form').elements.name.focus()});
 $('delete-child').addEventListener('click',()=>{const c=selected();if(!c||!confirm('Delete '+c.name+' and their saved homework?'))return;family.children=family.children.filter(x=>x.id!==c.id);family.active=family.children[0]?.id||null;for(const k of Object.keys(family.usage||{}))if(k.startsWith(c.id+'|'))delete family.usage[k];F.save(family);render();message('Child profile deleted.')});
