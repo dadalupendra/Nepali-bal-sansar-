@@ -11,7 +11,9 @@
     sort=['level','az','won'].includes(initialQuery.get('sort'))?initialQuery.get('sort'):'level',
     searchText=(initialQuery.get('q')||'').slice(0,70),
     page=Number.isInteger(Number(initialQuery.get('page')))&&Number(initialQuery.get('page'))>0?Math.min(Number(initialQuery.get('page')),99):1;
-  let current=null,cleanGame=null,practiceOnly=false;
+  let current=null,cleanGame=null,practiceOnly=false,levelNo=1;
+  const {levelKey,levelStage,levelOpen}=window.BalGameKit;
+  const levelWon=(stage,L)=>won(levelStage(stage,L));
   try{lang=localStorage.getItem('bal-sansar-language')==='en'?'en':'ne'}catch{}
   const tr=(ne,en)=>lang==='en'?en:ne;
   const labels={
@@ -28,14 +30,23 @@
     'nepali-sound':['नेपाली वर्ण सुन','Nepali Sound Finder'],'nepali-bazaar':['नेपाली बजार','Nepali Picture Bazaar'],
     'nepali-story':['नेपाली कथा यात्रा','Nepali Story Adventure'],
     runner:['डाइनो दौड','Dino Math Runner'],maze:['तारा Maze','Star Maze'],
-    coding:['रोबोट कोडिङ','Robot Coding'],sorting:['दुई टोकरी','Sorting Baskets']
+    coding:['रोबोट कोडिङ','Robot Coding'],sorting:['दुई टोकरी','Sorting Baskets'],
+    'math-count':['अङ्क साहसिक','Number Adventure'],'math-bridge':['जोड टापु पुल','Addition Bridge'],
+    'math-crossout':['घटाउ काट्ने','Cross-Out Subtraction'],'math-race':['गुणन गाडी दौड','Multiplication Car Race'],
+    'math-deal':['बराबर बाँडने','Equal Sharing'],'math-pizza':['भिन्न पिज्जा','Fraction Pizza'],
+    'math-coins':['बजेट पसल','Budget Shopping'],'math-geometry':['आयत पजल','Rectangle Puzzle'],
+    'math-path':['सङ्ख्या भूलभुलैया','Number Maze'],'math-treasure':['गणित खजाना','Math Treasure Search']
   };
   const artColors={
     word:'warm',memory:'pink',typing:'sky',sentence:'lavender',catch:'green',
     numberline:'sky',fraction:'orange',shop:'gold',runner:'green',
     maze:'lavender',coding:'teal',sorting:'pink',
-    'nepali-trace':'warm','nepali-matra':'pink','nepali-sound':'sky','nepali-bazaar':'gold','nepali-story':'green'
+    'nepali-trace':'warm','nepali-matra':'pink','nepali-sound':'sky','nepali-bazaar':'gold','nepali-story':'green',
+    'math-count':'sky','math-bridge':'green','math-crossout':'orange','math-race':'gold','math-deal':'pink',
+    'math-pizza':'orange','math-coins':'gold','math-geometry':'lavender','math-path':'teal','math-treasure':'warm'
   };
+  /* Card names, game-type labels and colours come from each subject module's META. */
+  window.BalGameKit.modes().forEach(mode=>{const m=window.BalGameKit.meta(mode);if(m){gameNames[mode]=[m.gameNe,m.gameEn];artColors[mode]=m.color}});
   const icons={
     word:['🔤','🍎','🔠','🍌'],memory:['🃏','🐻','🎴','🦋'],
     typing:['⌨️','🦄','📝','🚀'],sentence:['📜','💬','🏯','✍️'],
@@ -212,30 +223,55 @@
     });
     renderPagination(data);
   }
-  function start(stage){
+  function start(stage,L=1){
     if(!stage)return;
     stop();current=stage;practiceOnly=!unlocked(stage);
+    // Internal level 1–10 of this game; a locked level falls back to level 1.
+    const isWon=id=>won({id});
+    levelNo=levelOpen(isWon,stage.id,L)?L:1;
+    const play=levelStage(stage,levelNo);
     // A direct link to a stage opens a working game, not just its picture card.
     const direct=new URLSearchParams(window.location.search);
     direct.set('play',stage.id);
+    if(levelNo>1)direct.set('level',String(levelNo));else direct.delete('level');
     if(window.history?.replaceState)window.history.replaceState(null,'',window.location.pathname+'?'+direct.toString());
     $('stage-chooser').hidden=true;$('end').hidden=true;$('play').hidden=false;
     $('stage-name').textContent=stage.icon+' '+tr(stage.nameNe,stage.nameEn);
     const mode=A.typeFor(stage);
-    $('playing-number').textContent='Level '+stage.level+' / 10';
+    $('playing-number').textContent='Level '+levelNo+' / 10';
+    renderLevels();
     $('playing-type').textContent=tr(gameNames[mode][0],gameNames[mode][1]);
     $('stage-instruction').textContent=practiceOnly
       ?tr('🎮 अभ्यास खेल — अघिल्लो लेभल जितेपछि यस लेभलको उपलब्धि सुरक्षित हुन्छ।',
         '🎮 Practice game — win earlier levels to save this stage as completed.')
       :tr('🎮 खेल सुरु! बटन, अक्षर वा दिशा प्रयोग गरी लक्ष्य पूरा गर्नुहोस्।',
         '🎮 Real interactive play — use buttons, typing or movement controls to win.');
-    cleanGame=A.createGame(stage,$('arcade-board'),result=>end(stage,result),lang);
+    cleanGame=A.createGame(play,$('arcade-board'),result=>end(stage,result),lang);
     window.scrollTo({top:0,behavior:'instant'});
+  }
+  /* Ten buttons for the internal levels; a level opens when the previous one is won. */
+  function renderLevels(){
+    const box=$('level-picker');if(!box||!current)return;
+    box.replaceChildren();
+    for(let L=1;L<=10;L++){
+      const open=levelOpen(id=>won({id}),current.id,L),done=levelWon(current,L),active=L===levelNo;
+      const b=document.createElement('button');b.type='button';
+      b.className='arc-level-btn'+(done?' is-won':'')+(active?' is-current':'');
+      b.disabled=!open;
+      b.textContent=(done?'⭐ ':open?'':'🔒 ')+L;
+      const grade=window.BalGameKit.LEVEL_GRADES[L-1];
+      const sub=document.createElement('small');sub.className='arc-level-grade';sub.textContent=tr(grade.ne,grade.en);
+      b.append(sub);
+      b.setAttribute('aria-label',tr('लेभल '+L,'Level '+L)+(done?tr(' — जितियो',' — completed'):open?'':tr(' — बन्द',' — locked')));
+      b.setAttribute('aria-pressed',active?'true':'false');
+      b.addEventListener('click',()=>start(current,L));
+      box.append(b);
+    }
   }
   function end(stage,result){
     if(current!==stage)return;
     stop();
-    if(!practiceOnly)record(stage,result);
+    if(!practiceOnly)record(levelStage(stage,levelNo),result);
     $('play').hidden=true;$('end').hidden=false;
     $('end-badge').textContent=result.win?'🏆':'💪';
     $('end-title').textContent=result.win?tr('वाह! जित्नुभयो! 🎉','You won! 🎉'):
@@ -247,10 +283,14 @@
        tr(' · फेरि खेल्दा जित्न सक्नुहुन्छ।',' · Replay to win this level.'));
     $('play-again').textContent=tr('↻ फेरि खेलौँ','↻ Retry');
     $('choose-again').textContent=tr('सबै खेल हेर्नुहोस्','View all games');
-    const next=B.STAGES.find(s=>s.subject===stage.subject&&s.level===stage.level+1);
+    const nextGame=B.STAGES.find(s=>s.subject===stage.subject&&s.level===stage.level+1);
+    const nextLevel=levelNo<10?levelNo+1:0;
     const b=$('next-stage');
-    b.hidden=!result.win||!next||practiceOnly;
-    if(result.win&&next&&!practiceOnly){b.textContent=tr('अर्को लेभल '+next.level+' →','Next Level '+next.level+' →');b.onclick=()=>start(next)}
+    if(result.win&&!practiceOnly&&nextLevel){
+      b.hidden=false;b.textContent=tr('अर्को लेभल '+nextLevel+' →','Next Level '+nextLevel+' →');b.onclick=()=>start(stage,nextLevel);
+    }else if(result.win&&!practiceOnly&&nextGame){
+      b.hidden=false;b.textContent=tr('अर्को खेल →','Next game →');b.onclick=()=>start(nextGame,1);
+    }else b.hidden=true;
     updateHeader();
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -263,7 +303,7 @@
     lang=e.target.value==='en'?'en':'ne';
     try{localStorage.setItem('bal-sansar-language',lang)}catch{}
     updateHeader();selectFilters();renderCards();
-    if(!$('play').hidden&&current)start(current);
+    if(!$('play').hidden&&current)start(current,levelNo);
   });
   $('game-sort').addEventListener('change',e=>{sort=e.target.value;page=1;syncURL();renderCards()});
   $('search-games').addEventListener('input',e=>{searchText=e.target.value.slice(0,70);page=1;syncURL();renderCards()});
@@ -277,10 +317,10 @@
   });
   $('back-games').addEventListener('click',back);
   $('choose-again').addEventListener('click',back);
-  $('play-again').addEventListener('click',()=>{if(current)start(current)});
+  $('play-again').addEventListener('click',()=>{if(current)start(current,levelNo)});
   window.addEventListener('pagehide',stop);
   $('search-games').value=searchText;
   updateHeader();selectFilters();renderCards();
   const directlyRequested=B.STAGES.find(s=>s.id===initialQuery.get('play'));
-  if(directlyRequested)start(directlyRequested);
+  if(directlyRequested)start(directlyRequested,Math.min(10,Math.max(1,Number(initialQuery.get('level'))||1)));
 })();

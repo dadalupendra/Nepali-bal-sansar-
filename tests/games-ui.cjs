@@ -14,7 +14,7 @@ assert(!fs.readFileSync('index.html','utf8').includes('onclick="go(\\\'games\\\'
 assert(html.includes('src="./games.js"')&&html.includes('id="arcade-board"'),
   'Game library must load playable engine');
 assert(src.includes('b.disabled=false'), 'Every game preview card needs a playable click action');
-assert(src.includes("if(!practiceOnly)record(stage,result)"),
+assert(src.includes("if(!practiceOnly)record(levelStage(stage,levelNo),result)"),
   'Trying an advanced stage must not silently unlock progression');
 assert(guard.includes('if(!x.verifier)'),
   'A guest must be able to try an interactive game before family setup');
@@ -55,6 +55,7 @@ sb.BalArcade={
 sb.BalArcadeArt={uri:()=> 'data:image/svg+xml,preview'};
 vm.createContext(sb);
 vm.runInContext(fs.readFileSync('game-catalog.js','utf8'),sb,{filename:'game-catalog.js'});
+vm.runInContext(fs.readFileSync('game-kit.js','utf8'),sb,{filename:'game-kit.js'});
 vm.runInContext(src,sb,{filename:'games.js'});
 assert.strictEqual($('play').hidden,false,'A ?play= subject-level deep link must immediately open an interactive game');
 assert($('arcade-board').children.some(n=>n.events.click?.length),

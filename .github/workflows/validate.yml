@@ -41,6 +41,18 @@ jobs:
           node tests/life-demo.cjs
       - name: Playable arcade interaction smoke tests
         run: node tests/arcade-smoke.cjs
+      - name: Six-subject gameplay tests (60 games played through controls)
+        run: |
+          node --check game-kit.js
+          for f in math english nepali science life logic; do node --check $f-games.js; done
+          node tests/math-games.cjs
+          node tests/english-games.cjs
+          node tests/nepali-games.cjs
+          node tests/science-games.cjs
+          node tests/life-games.cjs
+          node tests/logic-games.cjs
+          node tests/level-progression.cjs
+          node tests/level-distinct.cjs
       - name: Real Games navigation and level progression UI test
         run: node tests/games-ui.cjs
       - name: Static integration checks
