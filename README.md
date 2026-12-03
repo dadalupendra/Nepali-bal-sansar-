@@ -1,3 +1,13 @@
+## 🎮 60 Learning Games + 1000+ Question Variations / Subject
+
+- **[60 learning challenge stages](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html)** — six topics × ten stages: Nepali, English, Math, Science, Daily Life and Logic. Each stage has eight interactive multiple-choice questions, feedback and per-child saved best score.
+- **[Children's Daily Homework](https://dadalupendra.github.io/Nepali-bal-sansar-/homework.html)** — original practice questions automatically selected using the parent's saved child age, grade and subject choices. Ages 4–6: 4 daily questions; 7–9: 6; 10–12: 8. Math includes worked arithmetic, language includes word meanings/spelling, and science/life includes matching healthy habits to descriptions.
+- Parents can inspect the answer key in **[Parent Center](https://dadalupendra.github.io/Nepali-bal-sansar-/parent.html)**; children get answer feedback on their homework page. Correct answers and progress are saved locally per child and day.
+- **Question banks produce at least 1000 distinct, answerable question variations in each of six topic categories** (English, Nepali, Math, Science, Daily Life and Logic). This is a *programmatically generated exercise bank*, **not** 1000 verified vocabulary entries, 1000 unique science facts, 1000 books, or 60 unrelated game engines. Some life-skill questions compare different habits under the same theme.
+- Questions and games work with the existing local screen-time gate. No registration server, third-party analytics or upload of child details.
+- **School textbooks:** The tasks are our own original examples, not taken from verified government/real school textbooks. Parents may note a book name and chapter; this does not fetch chapter questions or guarantee curriculum alignment. Authentic book tasks require the actual authorized material.
+- Tests: `node tests/quality.cjs` checks game count, six exercise-bank sizes, answer uniqueness, mobile links, homework date rotation and PWA caching.
+
 ## 👨‍👩‍👧 Parent Center · Child Profiles · Daily Homework
 
 - [Parent Center](https://dadalupendra.github.io/Nepali-bal-sansar-/parent.html) — parent PIN (6–12 digits), multiple local child profiles (name, age 4–12, class, optional school, subjects).
