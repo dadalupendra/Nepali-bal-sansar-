@@ -162,7 +162,28 @@
     const scientific=['food','clean','sleep','move','earth','safe','online','screen','school'];
     const items=LIFE.filter(x=>x.minAge<=age&&(subject!=='science'||scientific.includes(x.group)));
     const out=[];
-    for(let i=0;i<items.length;i++)for(let m=0;m<6;m++)out.push(lifeQuestion(items[i],i,m,subject));
+    for(let i=0;i<items.length;i++){
+      const item=items[i];
+      for(let m=0;m<6;m++)out.push(lifeQuestion(item,i,m,subject));
+      // Concrete category comparisons: each prompt uses a different counterexample.
+      // This makes distinct answerable questions, not claims of 1000 different facts.
+      const cat=(root.LIFE_CONTENT||[]).find(g=>g.id===item.group);
+      const outside=LIFE.filter(x=>x.group!==item.group&&x.minAge<=age);
+      for(let j=0;j<Math.min(24,outside.length);j++){
+        const other=outside[(i*13+j)%outside.length];
+        const id=subject+'-compare-'+item.id+'-'+other.id;
+        const correct=item.en;
+        const options=hash(id)%2?[correct,other.en]:[other.en,correct];
+        out.push({id,subject,type:6,
+          promptEn:'In the topic "'+(cat?.en||'Daily life')+'", which one fits better: "'+item.en+'" or "'+other.en+'"?',
+          promptNe:'"'+(cat?.ne||'दैनिक जीवन')+'" विषयमा कुन राम्रो मिल्छ: "'+item.ne+'" वा "'+other.ne+'"?',
+          answer:correct,options,
+          explanationEn:item.en+': '+item.detailEn,
+          explanationNe:item.ne+': '+item.detailNe,
+          emoji:item.emoji,age:item.minAge
+        });
+      }
+    }
     return out;
   }
   function logicBank(age){
