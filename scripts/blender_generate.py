@@ -143,7 +143,7 @@ def build_item(letter):
         box(.90,-.57,.15,.32,.05,.46,"brown","Door")
         box(1.30,-.59,.72,.28,.04,.26,"blue","Window")
     elif letter == "I":
-        cone(.95,0,.49,.48,.99,"orange","Cone",rot=(math.pi,0,0))
+        cone(.95,0,.49,.48,.99,"orange",name="Cone",rot=(math.pi,0,0))
         ball(.95,0,1.12,.52,.52,.52,"pink","Ice cream scoop")
         ball(.97,-.1,1.60,.11,.11,.11,"red","Cherry")
     elif letter == "J":
