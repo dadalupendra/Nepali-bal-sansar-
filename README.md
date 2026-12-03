@@ -1,12 +1,25 @@
-## 🎮 60 Learning Games + 1000+ Question Variations / Subject
+## 🎮 60 original educational arcade stages (ages 4–12)
 
-- **[60 learning challenge stages](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html)** — six topics × ten stages: Nepali, English, Math, Science, Daily Life and Logic. Each stage has eight interactive questions, feedback and per-child saved best score. **Gameplay:** stages 1,4,7,10 are tap-to-answer, 2,5,8 offer typing where suitable, and 3,6,9 are 100-second timed rounds. **Win condition:** at least 6/8 correct; only winning unlocks the next stage in the same subject. A visible **Next Level** button opens the next stage after winning. Typing rounds fall back to choice questions for long answers and explanations.
-- **[Children's Daily Homework](https://dadalupendra.github.io/Nepali-bal-sansar-/homework.html)** — original practice questions automatically selected using the parent's saved child age, grade and subject choices. Ages 4–6: 4 daily questions; 7–9: 6; 10–12: 8. Math includes worked arithmetic, language includes word meanings/spelling, and science/life includes matching healthy habits to descriptions.
-- Parents can inspect the answer key in **[Parent Center](https://dadalupendra.github.io/Nepali-bal-sansar-/parent.html)**; children get answer feedback on their homework page. Correct answers and progress are saved locally per child and day.
-- **Question banks produce at least 1000 distinct, answerable question variations in each of six topic categories** (English, Nepali, Math, Science, Daily Life and Logic). This is a *programmatically generated exercise bank*, **not** 1000 verified vocabulary entries, 1000 unique science facts, 1000 books, or 60 unrelated game engines. Some life-skill questions compare different habits under the same theme.
-- Questions and games work with the existing local screen-time gate. No registration server, third-party analytics or upload of child details.
-- **School textbooks:** The tasks are our own original examples, not taken from verified government/real school textbooks. Parents may note a book name and chapter; this does not fetch chapter questions or guarantee curriculum alignment. Authentic book tasks require the actual authorized material.
-- Tests: `node tests/quality.cjs` checks game count, six exercise-bank sizes, answer uniqueness, mobile links, homework date rotation and PWA caching.
+- **[Play 60 Games](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html)** — interactive gallery inspired by the general concept of educational games, but with original art, CSS scenes and mechanics; nothing copied from Education.com.
+- **Six subjects × ten levels:** Nepali, English, Math, Science, Daily Life and Logic/Coding. Filter games by subject and recommended age (4–6, 7–9, 10–12).
+- **Twelve distinct play mechanics**, repeated with age/subject-specific scenarios across the sixty levels:
+  1. Build words using letter tiles.
+  2. Flip cards and match Nepali/English pairs.
+  3. Type answers from picture clues.
+  4. Arrange words into sentences.
+  5. Catch moving falling vocabulary cards.
+  6. Move a frog across a number line.
+  7. Select correct illustrated pizza fractions.
+  8. Pay exact prices with coin buttons.
+  9. Guide a dinosaur between moving answer lanes.
+  10. Navigate a grid maze and collect stars.
+  11. Program a robot through a grid using arrow commands.
+  12. Sort safety/habit or living/nonliving cards into baskets.
+- **Win → unlock the next level** of the *same* subject. Each mode has an objective (e.g. match all cards with limited mistakes, solve 3/4 sentences, catch five vocabulary targets, complete the maze, pay exact prices). A **Next Level** button appears only on a win. Best score, win state and replay counts are stored per-child in this browser. The first level in each subject starts unlocked.
+- **[Interactive Daily Homework](https://dadalupendra.github.io/Nepali-bal-sansar-/homework.html)** uses the separate original practice-question bank based on parent-supplied age, class and subjects: 4, 6 or 8 questions by age range, with local progress.
+- The practice generator offers 1000+ **question variations per subject**, **not** 1000 validated unique textbook questions or a complete official curriculum. Real school textbooks require authorized book content.
+- Child data stays in browser local storage (not a cloud account), and the parent-configured learning time gate also runs on the games page.
+- Tests: `node tests/quality.cjs` (game count, question banks, safe unlock logic, solvable mazes), `node tests/arcade-smoke.cjs` (all 60 playable scenes create controls and handle input), plus other validation.
 
 ## 👨‍👩‍👧 Parent Center · Child Profiles · Daily Homework
 
