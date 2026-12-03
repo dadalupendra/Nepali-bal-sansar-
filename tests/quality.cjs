@@ -9,6 +9,33 @@ const experience = read('experience.js');
 const i18n = read('i18n.js');
 const ops = read('app-ops.js');
 const english = read('english.html');
+const dailyLife = read('life.html');
+const lifeData = read('life-data.js');
+const lifeJS = read('life.js');
+new vm.Script(lifeJS, {filename:'life.js'});
+const lessonSandbox = {window:{}};
+vm.createContext(lessonSandbox);
+vm.runInContext(lifeData,lessonSandbox,{filename:'life-data.js'});
+const groups=lessonSandbox.window.LIFE_CONTENT;
+const models=lessonSandbox.window.LIFE_MODEL_TYPES;
+assert(groups.length >= 15,'Daily life must include at least 15 essential learning topics');
+assert(models.length === 35,'Expected 35 original daily life Blender models');
+const lessons=groups.flatMap(group=>group.items);
+assert(lessons.length >= 75,'Daily life lesson coverage is incomplete');
+for(const [icon,en,ne,enNote,neNote,model,minAge] of lessons){
+  assert(icon && en && ne && enNote && neNote,'Every lesson needs a picture and bilingual explanation');
+  assert(models.includes(model),'Missing Blender model category for '+en);
+  assert([4,7,10].includes(minAge),'Invalid age group '+en);
+}
+for(const file of ['life.html','life.js','life-data.js','life.css']){
+  assert(html.includes('href="./life.html"') || file!=='life.html','Home needs link to life school');
+}
+assert(dailyLife.includes('src="./life-data.js"') && dailyLife.includes('src="./life.js"'),'Daily-life scripts not linked');
+assert(dailyLife.includes('id="daily-list"') && dailyLife.includes('id="game-feedback"'),'Daily habits or quiz missing');
+assert(dailyLife.includes('www.cdc.gov/sleep/about'),'Important official sleep source missing');
+assert(read('scripts/blender_life.py').includes('bpy.ops.export_scene.gltf'),'Life model generator missing');
+assert(read('scripts/check_life_models.py').includes('len(expected) == 35'),'Life model build validator missing');
+
 assert(html.includes('href="./english.html"'), 'English lessons link missing');
 assert(english.includes('data-age="4"') && english.includes('data-age="7"') && english.includes('data-age="10"'), 'Age groups missing');
 assert(english.includes("['A','Apple','स्याउ'") && english.includes("['Z','Zebra','जेब्रा'"), 'ABCD meanings missing');
