@@ -10,7 +10,7 @@
 - 📝 खाली अभ्यास Canvas मा अक्षर आफैँ लेख्ने
 - ✅ चित्रित नमुनासँग रेखाको नजिकपन र फैलावट तुलना गरेर **अनुमानित** लेखाइ प्रतिक्रिया
 - ⭐ अभ्यास राम्रोसँग पूरा भएपछि तारा र प्रशंसा
-- 🌸 🐄 🐟 🌳 🏠 3D procedural चित्र र घुम्ने वस्तुको पुरस्कार
+- 🌸 🐄 🐟 🌳 🏠 3D procedural चित्र र घुम्ने वस्तुको पुरस्कार (फूल, गाई, माछा, रुख, घर, चरा, जनावर, घडी, छाता, गाडी लगायत)
 - 🚀 सँगै सिकेको अक्षर/शब्द पहिचान गर्ने ३ चरणको Mission
 - 🏆 प्रत्येक बच्चाको प्रगति त्यसै Browser को localStorage मा रहने
 
@@ -38,6 +38,11 @@ https://dadalupendra.github.io/Nepali-bal-sansar-/
 
 यो App **Portfolio Repository मा राखिएको छैन**। यसकै आफ्नै Repo बाट Host हुने गरी Code र Files तयार छन्।
 
+## 📱 मोबाइलमा App जस्तै प्रयोग गर्ने
+- वेबसाइट खुलिसकेपछि iPhone Safari मा Share → Add to Home Screen थिच्न सकिन्छ। Android Chrome मा Install App / Add to Home Screen विकल्प आउन सक्छ।
+- Install भएपछि मुख्य सिकाइ, कथाहरू र 2D खेलहरू पहिले Download भएको Cache बाट Offline पनि चल्न सक्छन्।
+- 3D चित्र र 3D हिमाल खेललाई Three.js CDN चाहिन्छ; पहिलो पटक Internet आवश्यक हुन सक्छ।
+
 ## Testing
 - `index.html`, `experience.css`, `experience.js` प्रयोग गरिएका छन्।
 - GitHub Actions: `Validate Nepali Bal Sansar` — JavaScript Syntax र Static Integration Checks
@@ -52,6 +57,6 @@ Data स्थानीय Browser मा मात्रै रहने बन
 
 ## Future upgrade
 - Recording-based verified Nepali voice packs
-- Complete character-specific 3D object library (पहिले चरणमा केही Procedural Models र बाँकी Generic Toy)
+- थप Character-specific 3D object models; अहिले धेरैका लागि मूलभूत 3D रूप र केहीका लागि Generic Toy प्रयोग गरिएको छ
 - Advanced handwriting recognition trained on Nepali glyphs
 - More original stories, level progression and age-adaptive games
