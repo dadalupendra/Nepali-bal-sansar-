@@ -393,6 +393,24 @@
       frame();dispose=()=>{alive=false;cancelAnimationFrame(rid);ro.disconnect();renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})};
     }).catch(()=>{if(!live)return;host.classList.add('hide');fallback.classList.remove('hide')});
   }
+  // Story words can also be tapped and spoken individually.
+  const originalStory=story;
+  story=function(i){
+    originalStory(i);
+    const storyText=document.querySelector('#storyspace .story');
+    if(!storyText||!stories[i])return;
+    const pieces=stories[i][2].split(/\s+/).filter(Boolean);
+    storyText.innerHTML=pieces.map((w,j)=>'<button class="exp-story-word" onclick="expStoryWord('+i+','+j+')" aria-label="'+esc(w)+' उच्चारण">'+esc(w)+'</button>').join(' ');
+    speak(stories[i][1]);
+  };
+  window.expStoryWord=(i,j)=>{const p=stories[i]?.[2].split(/\s+/).filter(Boolean)||[];if(p[j])speak(p[j])};
+  const originalPick=pick;
+  pick=function(v){
+    if(selected!==null)return;
+    const question=current;
+    originalPick(v);
+    if(question)speak(question.names?question.names[v]:typeof v==='number'?number(v):v);
+  };
   // Capture finished standalone application without changing the existing game pages.
   render();
 })();
