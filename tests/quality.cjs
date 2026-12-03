@@ -23,16 +23,16 @@ for (const page of ['index.html','english.html','3d-world.html','life.html','par
 }
 assert(read('sw.js').includes("'./install-ui.js'") && read('sw.js').includes("'./install-ui.css'"),'Install UI missing from PWA cache');
 
-assert(html.includes('src="./onboarding.js"')&&read('onboarding.js').includes("window.location.replace('./parent.html')"),'Main app must require parent setup first');
+assert(!html.includes('onboarding.js')&&!/login|sign-?up|logout|register-form/i.test(html),'Home page must open directly with no login or setup gate');
 assert(read('parent.js').includes("window.location.assign('./index.html')"),'Saving child must open learning app');
-assert(read('parent-guard.js').includes("window.location.replace('./parent.html')"),'Direct lesson visits must require parent setup');
+assert(!read('parent-guard.js').includes("window.location.replace('./parent.html')"),'Lesson and game pages must not redirect to Parent setup');
 const parentHtml=read('parent.html');
 const parentCore=read('parent-core.js');
 const parentUI=read('parent.js');
 const parentGuard=read('parent-guard.js');
 for(const [file,source] of [['parent-core.js',parentCore],['parent.js',parentUI],['parent-guard.js',parentGuard]])new vm.Script(source,{filename:file});
 assert(parentHtml.includes('id="child-form"')&&parentHtml.includes('id="limits-form"')&&parentHtml.includes('id="homework"'),'Parent dashboard must have child, time and homework forms');
-assert(parentHtml.includes('id="setup-form"')&&parentHtml.includes('id="unlock-form"'),'Parent PIN setup/unlock missing');
+assert(!parentHtml.includes('id="setup-form"')&&!parentHtml.includes('id="unlock-form"'),'Parent PIN setup/unlock must be removed');
 for(const page of ['index.html','english.html','3d-world.html','life.html']){const content=read(page);assert(content.includes('parent-core.js')&&content.includes('parent-guard.js'),'Missing screen time guard on '+page)}
 assert(read('sw.js').includes("'./parent.html'"),'Parent Center not cached for PWA');
 const familySandbox={window:{},Date,localStorage:{getItem:()=>null,setItem(){}},crypto:{},TextEncoder};
@@ -242,8 +242,7 @@ assert(manifest.start_url === './' && manifest.scope === './' && manifest.displa
 assert(read('robots.txt').includes('sitemap.xml'));
 assert(read('sitemap.xml').includes('https://dadalupendra.github.io/Nepali-bal-sansar-/'));
 assert(read('.gitignore').includes('.env'));
-assert(read('supabase/schema.sql').includes('enable row level security'));
-assert(read('supabase/schema.sql').includes('auth.uid()'));
+assert(!fs.existsSync('supabase'),'Unused auth-based Supabase schema must be removed');
 assert(!html.includes('sk-proj-'), 'Never commit private API keys');
 
 // Test parent-only backup and restore behavior without sending any data over the network.

@@ -15,9 +15,8 @@ function makeOverlay(){
 }
 function check(){
  const x=F.read();// Guest games are playable until a parent opts in to family limits.
- if(!x.verifier){if(overlay?.isConnected)overlay.remove();return}
- if(!x.children.length||!F.current(x)){window.location.replace('./parent.html');return}
  const child=F.current(x),now=new Date(),today=F.dateKey(now);
+ if(!child){if(overlay?.isConnected)overlay.remove();return}
  if(day!==today){day=today;last=Date.now()}
  const state=F.allowed(child,now,child?F.used(x,child,today):0);
  if(!state.ok){
@@ -30,7 +29,7 @@ function tick(){
  const now=Date.now(),elapsed=Math.min(2,Math.max(0,(now-last)/1000));last=now;
  if(document.visibilityState==='visible'&&document.hasFocus()&&elapsed>0){
   const x=F.read(),child=F.current(x),today=F.dateKey();
-  if(x.verifier&&child&&F.allowed(child,new Date(),F.used(x,child,today)).ok)F.addUsage(x,child,elapsed,today);
+  if(child&&F.allowed(child,new Date(),F.used(x,child,today)).ok)F.addUsage(x,child,elapsed,today);
  }
  check();
 }
