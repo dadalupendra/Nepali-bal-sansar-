@@ -7,6 +7,10 @@ assert(!fs.readFileSync('index.html','utf8').includes('function drawGame('),
   'Homepage must not contain second outdated game implementation');
 assert(!fs.readFileSync('index.html','utf8').includes('aria-label="60 new learning game challenges"'),
   'Remove duplicate top bar games entry');
+assert(!fs.readFileSync('index.html','utf8').includes("tile('🎮','शैक्षिक खेल'"),
+  'Do not render a second Games section or shortcut on the homepage');
+assert(!fs.readFileSync('index.html','utf8').includes('onclick="go(\\\'games\\\')">🎮 खेल्न जाऔँ'),
+  'Home hero should not duplicate the canonical Games tab');
 assert(html.includes('src="./games.js"')&&html.includes('id="arcade-board"'),
   'Game library must load playable engine');
 assert(src.includes('b.disabled=false'), 'Every game preview card needs a playable click action');
