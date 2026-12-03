@@ -2,6 +2,17 @@
 
 **नेपाली बालबालिकाका लागि निःशुल्क सिकाइ र खेल**। HTML, CSS, JavaScript र Three.js प्रयोग भएको मोबाइल-अनुकूल Web App।
 
+## वर्तमान एपमा उपलब्ध
+
+- 🌐 नेपाली र English भाषा परिवर्तन; चयन यही Browser मा सुरक्षित रहन्छ
+- 👨‍👩‍👧 अभिभावक क्षेत्रबाट स्थानीय प्रगतिको JSON ब्याकअप/Restore
+- 💬 सुझाव TXT फाइलमा डाउनलोड गर्न सकिने (स्वचालित रूपमा कतै पठाइँदैन)
+- 🛠️ व्यक्तिगत जानकारी नपठाई स्थानीय त्रुटिको संख्या/समय हेर्न सकिने
+- 📱 Offline status, PWA install, accessibility skip link, SEO sitemap
+- 📋 विकास योजना: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md); Coding rules: [AGENTS.md](AGENTS.md)
+
+**महत्त्वपूर्ण:** यो GitHub Pages मा चल्ने static app हो। Backend, वास्तविक Login, Supabase Database, cloud sync र बाहिरी Analytics अहिले सक्रिय छैनन्। बालबालिकाको गोपनीयताका लागि तिनीहरू स्वतः थपिएका छैनन्। भविष्यको Parent-only database schema [supabase/schema.sql](supabase/schema.sql) मा वैकल्पिक नमुनाका रूपमा छ।
+
 ## नयाँ 3D Learning Experience
 
 - 🧸 उचालिएका 3D-style Buttons, रंगीन Learning Cards र ठूलो Letter View
@@ -30,11 +41,7 @@ https://github.com/dadalupendra/Nepali-bal-sansar-
 तपाईंको आफ्नै Repository बाट चल्ने अपेक्षित URL:
 https://dadalupendra.github.io/Nepali-bal-sansar-/
 
-यदि माथिको URL 404 देखिन्छ भने:
-1. [Repository Pages Settings](https://github.com/dadalupendra/Nepali-bal-sansar-/settings/pages) खोल्नुहोस्।
-2. **Build and deployment → Source: Deploy from a branch** छान्नुहोस्।
-3. **Branch: main / Folder: /(root)** छान्नुहोस्, त्यसपछि **Save**।
-4. Pages मा सफलतापूर्वक प्रकाशन भएको स्थिति देखिएपछि माथिको URL खोल्नुहोस्।
+Pages **Source: GitHub Actions** मा सेट गरिएको छ। `main` मा Commit गरेपछि `Publish Nepali Bal Sansar Website` workflow ले Deploy गर्छ। नयाँ बदलाव नदेखिए Refresh/Cache जाँच गर्नुहोस्।
 
 यो App **Portfolio Repository मा राखिएको छैन**। यसकै आफ्नै Repo बाट Host हुने गरी Code र Files तयार छन्।
 
@@ -44,7 +51,9 @@ https://dadalupendra.github.io/Nepali-bal-sansar-/
 - 3D चित्र र 3D हिमाल खेललाई Three.js CDN चाहिन्छ; पहिलो पटक Internet आवश्यक हुन सक्छ।
 
 ## Testing
-- `index.html`, `experience.css`, `experience.js` प्रयोग गरिएका छन्।
+- `index.html`, `experience.css`, `experience.js`, `i18n.js`, `app-ops.js` प्रयोग गरिएका छन्।
+- Local: `node tests/smoke.cjs` र `node tests/quality.cjs`।
+- Syntax: `node --check experience.js && node --check i18n.js && node --check app-ops.js && node --check sw.js`।
 - GitHub Actions: `Validate Nepali Bal Sansar` — JavaScript Syntax र Static Integration Checks
 - WebGL आवश्यक हुने 3D चित्रका लागि Internet र Three.js CDN चाहिन्छ। Internet वा 3D Support नभए Animated 2D Emoji Fallback आउँछ।
 - Text-to-Speech मा नेपाली आवाज उपकरणमा नभए उच्चारण स्पष्ट नहुन सक्छ।
