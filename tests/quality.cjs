@@ -103,6 +103,14 @@ assert(catalog.filter(practice.STAGES,{subject:'math',grade:'4'}).every(s=>s.sub
 assert(catalog.filter(practice.STAGES,{grade:'4',q:'Math'}).length>=1,'Game search should match subject names');
 const gameSource=read('games.js');
 const gamePage=read('games.html');
+const nepaliArcadeSource=read('nepali-arcade.js');
+new vm.Script(nepaliArcadeSource,{filename:'nepali-arcade.js'});
+vm.runInContext(nepaliArcadeSource,lessonSandbox,{filename:'nepali-arcade.js'});
+const nepaliArcade=lessonSandbox.window.BalNepaliGames;
+assert(nepaliArcade.MODES.length===5,'Five genuine Nepali mini-games required');
+assert(nepaliArcadeSource.includes('gameTrace')&&nepaliArcadeSource.includes('gameMatra')&&
+  nepaliArcadeSource.includes('gameSound')&&nepaliArcadeSource.includes('gameBazaar')&&
+  nepaliArcadeSource.includes('gameStory'),'Nepali games should not duplicate English game logic');
 const arcadeSource=read('arcade-modes.js');
 new vm.Script(arcadeSource,{filename:'arcade-modes.js'});
 vm.runInContext(arcadeSource,lessonSandbox,{filename:'arcade-modes.js'});
@@ -111,16 +119,18 @@ for(const type of arcade.TYPES){
  const svg=illustrations.art(type,{nameEn:'Learning Game',level:4});
  assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
 }
-assert(arcade.TYPES.length===12 && new Set(arcade.TYPES).size===12,'Expected twelve distinct mini-game mechanics');
+assert(arcade.TYPES.length===17 && new Set(arcade.TYPES).size===17,'Expected 17 different mini-game mechanics including Nepali-specific games');
 assert(BalArcadePresent(arcade),'Arcade mini-games not configured');
 function BalArcadePresent(engine){
- return typeof engine.createGame==='function'&&engine.TYPES.every(type=>arcadeSource.includes('function game'+type[0].toUpperCase()+type.slice(1)+'('));
+ return typeof engine.createGame==='function'&&engine.TYPES.every(type=>
+  type.startsWith('nepali-')?nepaliArcade.MODES.includes(type):
+  arcadeSource.includes('function game'+type[0].toUpperCase()+type.slice(1)+'('));
 }
 for(const subject of practice.SUBJECTS){
  assert(arcade.MAP[subject]?.length===10,'Each subject needs ten themed educational levels: '+subject);
 }
-assert(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size===12,
-  'All twelve game engines should appear across sixty stages');
+assert(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size===17,
+  'All 17 game engines should appear across sixty stages');
 for(const stage of practice.STAGES){
  assert(arcade.TYPES.includes(arcade.typeFor(stage)),'Missing mini-game type: '+stage.id);
 }
