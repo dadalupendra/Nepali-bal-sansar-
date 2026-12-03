@@ -65,7 +65,7 @@ assert(poolCounts.english>=1000,'English original question variations must excee
 assert(poolCounts.nepali>=1000,'Nepali original question variations must exceed 1000');
 assert(poolCounts.math>=1000,'Math original question variations must exceed 1000');
 assert(poolCounts.logic>=1000,'Logic original question variations must exceed 1000');
-assert(poolCounts.science>=100&&poolCounts.life>=200,'Science and daily-life content missing');
+for(const subject of practice.SUBJECTS)assert(poolCounts[subject]>=1000,'Each practice subject must have at least 1000 generated, answerable question variations: '+subject);
 for(const stage of practice.STAGES){
  const questions=practice.stageQuestions(stage,12,'2026-12-03');
  assert(questions.length===8,'Each stage must have eight questions');
