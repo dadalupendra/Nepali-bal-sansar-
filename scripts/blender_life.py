@@ -130,7 +130,7 @@ def make(kind):
             sphere(.95,z,.21,color,y=-.34)
         tube(.95,-.28,.12,.45,"gray","Pole")
     elif kind=="fire":
-        cone(.78,.67,.44,1.23,"red",rot if False else "Flame")
+        cone(.78,.67,.44,1.23,"red","Flame")
         cone(1.16,.62,.43,1.05,"orange","Flame")
         cone(.96,.52,.25,.85,"yellow","Flame")
     elif kind=="firstaid":
