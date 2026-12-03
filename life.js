@@ -34,12 +34,7 @@ function updateTexts(){
   ['game-intro','चित्रको अर्थ पढ्नुहोस् र सही बानी छान्नुहोस्। सही उत्तरमा तारा कमाउनुहोस्।','Read the clue and choose the right habit. Earn stars for correct answers.'],
   ['next','अर्को प्रश्न →','Next question →'],
   ['schedule-heading','🕒 दैनिक समयको एउटा उदाहरण','🕒 Example Daily Schedule'],
-  ['schedule-note','यो केवल नमुना हो, अनिवार्य नियम होइन। विद्यालय, परिवार, भोक र निद्राअनुसार मिलाउनुहोस्।','This is an example, not a fixed rule. Adapt to school, your family, hunger and sleep needs.'],
-  ['sources-heading','👨‍👩‍👧 अभिभावकका लागि महत्त्वपूर्ण कुरा','👨‍👩‍👧 Important Notes for Caregivers'],
-  ['health-note','बच्चाको खानाको मात्रा वा घडी सबैका लागि एउटै हुँदैन। एलर्जी, स्वास्थ्य अवस्था वा विशेष आवश्यकतामा चिकित्सकसँग सल्लाह लिनुहोस्। किताबले निश्चित भविष्य बताउँदैन; पढ्ने बानीले सिकाइलाई सहयोग गर्न सक्छ।','Food portions and meal times vary by child. Consult a healthcare professional about allergies, health conditions and special needs. Books cannot predict a child’s future; reading may support learning.'],
-  ['sleep-note','निद्रा: ४–५ वर्षमा झप्कीसहित १०–१३ घण्टा; ६–१२ वर्षमा ९–१२ घण्टा (CDC)।','Sleep: ages 4–5 generally need 10–13 hours including naps; ages 6–12 need 9–12 hours (CDC).'],
-  ['screen-note','स्क्रिन: सबै बालबालिकालाई लागू हुने एउटै समय सीमा छैन। परिवारसँग समय, सामग्रीको गुणस्तर, निद्रा, गतिविधि र २०–२०–२० आँखाको आरामबारे विचार गर्नुहोस्।','Screens: no single time limit works for every child. Make a family plan considering content quality, sleep, movement and 20–20–20 eye breaks.'],
-  ['technical-note','3D नमूना Blender/Python बाट बनेका सरल low-poly विषयगत वस्तु हुन्। हरेक अवधारणाको पूर्ण यथार्थ दृश्य होइन। Internet/WebGL नभए चित्र देखिन्छ।','3D assets are simple Blender/Python-made low-poly topic objects, not realistic depictions of every concept. Pictures remain if Internet or WebGL is unavailable.']
+  ['schedule-note','यो केवल नमुना हो, अनिवार्य नियम होइन। विद्यालय, परिवार, भोक र निद्राअनुसार मिलाउनुहोस्।','This is an example, not a fixed rule. Adapt to school, your family, hunger and sleep needs.']
   ];
   for(const [id,ne,en] of pairs)$(id).textContent=tr(ne,en);
   $('find-card').placeholder=tr('खाना, किताब, मोबाइल, sleep, water...','food, books, phone, sleep, water...');
