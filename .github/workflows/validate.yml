@@ -41,6 +41,8 @@ jobs:
           node tests/life-demo.cjs
       - name: Playable arcade interaction smoke tests
         run: node tests/arcade-smoke.cjs
+      - name: Real Games navigation and level progression UI test
+        run: node tests/games-ui.cjs
       - name: Static integration checks
         run: |
           node <<'NODE'
