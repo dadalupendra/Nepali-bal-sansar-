@@ -16,6 +16,19 @@ assert(english.includes('SpeechSynthesisUtterance'), 'English pronunciation miss
 const englishInline = english.match(/<script>([\s\S]*?)<\/script>/);
 assert(englishInline, 'English app logic missing');
 new vm.Script(englishInline[1],{filename:'english.html inline'});
+
+const world = read('3d-world.html');
+const worldJS = read('world3d.js');
+new vm.Script(worldJS,{filename:'world3d.js'});
+assert(html.includes('href="./3d-world.html"'), 'Main app missing 3D world link');
+assert(english.includes('href="./3d-world.html"'), 'English app missing 3D world link');
+assert(english.includes("model.href='./3d-world.html?letter='"), 'Alphabet cards missing individual 3D links');
+assert(world.includes('id="model-viewport"') && world.includes('id="game-options"'), '3D viewer or game missing');
+assert(world.includes('type="importmap"') && world.includes('src="./world3d.js"'), '3D loader setup missing');
+assert(worldJS.includes("dynamicURL = i => './models/'"), 'GLB URL not configured');
+assert(worldJS.includes("import('three/addons/loaders/GLTFLoader.js')"), 'GLTF loader missing');
+assert(worldJS.includes("mode==='count'") && worldJS.includes("mode==='letter'"), '3D games missing');
+assert(read('scripts/blender_generate.py').includes('bpy.ops.export_scene.gltf'), 'Blender export generator missing');
 const sw = read('sw.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const core = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -31,7 +44,7 @@ for (const token of ['id="language-select"', 'src="./i18n.js"', 'src="./app-ops.
   assert(html.includes(token), 'Missing UI/accessibility/SEO: ' + token);
 }
 for (const path of ['index.html', 'experience.css', 'experience.js', 'i18n.js',
-  'app-ops.js', 'english.html', 'manifest.webmanifest', 'icon.svg']) {
+  'app-ops.js', 'english.html', '3d-world.html', 'world3d.css', 'world3d.js', 'manifest.webmanifest', 'icon.svg']) {
   assert(sw.includes("'./" + path + "'"), 'PWA cache missing ' + path);
 }
 assert(manifest.start_url === './' && manifest.scope === './' && manifest.display === 'standalone');
