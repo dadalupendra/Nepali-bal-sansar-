@@ -18,6 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Blender for build-time Python modeling
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender
+          blender --version | head -n 2
+      - name: Create 26 Blender 3D objects
+        run: |
+          blender --background --factory-startup --python scripts/blender_generate.py -- --output models
+          python3 scripts/check_models.py models
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
