@@ -142,7 +142,7 @@ def make(kind):
         box(.95,.77,.22,.90,.30,"white","Shield mark")
         box(.95,.75,.78,.20,.32,"white","Shield mark")
     elif kind=="face":
-        sphere(.95,.87,.86,"cream","Face")
+        sphere(.95,.87,.86,"cream",name="Face")
         for x in (.64,1.26):sphere(x,1.07,.08,"black",y=-.72)
         b.ring(.95,-.67,.57,.27,.035,"red",rot=(math.pi/2,0,0))
     elif kind=="heart":
