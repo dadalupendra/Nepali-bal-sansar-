@@ -91,6 +91,10 @@ export async function createLifeDemo3D(mount) {
       box(0,0,0,1.08,1.76,.13,0x343d61,phone);
       extras.screen=box(0,0,.083,.93,1.51,.05,0x6ac8f3,phone);
       sphere(0,-.84,.09,.052,0xffffff,phone);
+      extras.handPhone=new T.Group();props.add(extras.handPhone);
+      extras.handPhone.position.set(-1.22,1.79,.5);extras.handPhone.rotation.z=-.36;
+      box(0,0,0,.35,.60,.10,0x2e395f,extras.handPhone);
+      box(0,.02,.065,.29,.47,.025,0x75d7f0,extras.handPhone);
       extras.book=box(1.5,.78,.3,1.3,.16,.98,0xffd390,props);
       extras.book.rotation.z=.30;
       extras.moon=sphere(1.7,2.94,-.5,.31,0xfff3af,props);
@@ -157,10 +161,12 @@ export async function createLifeDemo3D(mount) {
       extras.cavity.scale.setScalar(step>=3?.95:step===2?.35:.001);
       extras.acid.visible=step>=2&&step<4;
       extras.candy.visible=step<=1;
+      extras.candy.position.set(step===1?-1.25:0,step===1?1.02:0,step===1?.23:0);
       extras.brush.visible=step===4;
     }else if(eventId==='phone'){
       extras.screen.material.color.set(step>=3?0x263e58:0x6ac8f3);
       extras.book.visible=step>=3;
+      extras.handPhone.visible=step<=2;
       extras.moon.visible=step<=1||step===4;
       child.rotation.z=step<=1?-.08:0;
     }else if(eventId==='hands'){
@@ -174,7 +180,9 @@ export async function createLifeDemo3D(mount) {
     }else if(eventId==='sleep'){
       extras.phone.visible=step<=1;
       extras.moon.visible=true;
-      child.rotation.z=step>=2?-.10:0;
+      child.rotation.z=step>=3?-1.48:step===2?-.10:0;
+      child.position.x=step>=3?.10:-1.7;
+      child.position.y=step>=3?.78:0;
     }else if(eventId==='road'){
       extras.red.material.color.set(step<3?0xea4f48:0x763f3a);
       extras.green.material.color.set(step>=3?0x60ed88:0x275338);
@@ -193,7 +201,8 @@ export async function createLifeDemo3D(mount) {
     if(document.hidden)return;
     const t=now*.001;
     if(!reduced){
-      child.position.y=(eventId==='road'&&step>=3?0.03:0)+Math.sin(t*2)*.028;
+      if(eventId!=='sleep'||step<3)child.position.y=Math.sin(t*2)*.028;
+      if(eventId==='road'&&step>=3)child.position.x=-.2+Math.sin(t*.6)*.04;
       if(eventId==='sugar'){
         if(extras.brush?.visible)extras.brush.position.y=1.40+Math.sin(t*7)*.22;
         extras.candy.rotation.y=t*.35;
