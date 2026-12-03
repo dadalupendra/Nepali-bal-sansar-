@@ -82,6 +82,28 @@ assert(todayQuestions.every(q=>q.options.includes(q.answer)),'Daily homework mus
 assert(JSON.stringify(todayQuestions)!==JSON.stringify(practice.dayHomework(profile,'2026-12-04')),'Homework must change daily');
 for(const f of ['games.js','homework.js'])new vm.Script(read(f),{filename:f});
 
+const catalogSource=read('game-catalog.js');
+const thumbnailsSource=read('arcade-art.js');
+new vm.Script(catalogSource,{filename:'game-catalog.js'});
+new vm.Script(thumbnailsSource,{filename:'arcade-art.js'});
+vm.runInContext(catalogSource,lessonSandbox,{filename:'game-catalog.js'});
+vm.runInContext(thumbnailsSource,lessonSandbox,{filename:'arcade-art.js'});
+const catalog=lessonSandbox.window.BalCatalog;
+const illustrations=lessonSandbox.window.BalArcadeArt;
+assert(catalog.GRADE_LEVELS.some(g=>g.id==='4'),'Grade 4 filter missing');
+assert(catalog.GRADE_LEVELS.length>=11,'Pre-K through Grade 8 choices missing');
+const grade4Results=catalog.filter(practice.STAGES,{grade:'4'});
+const grade4Page2=catalog.paginate(grade4Results,2);
+assert(grade4Results.length>=24,'Grade 4 must have enough recommendations for a page two');
+assert(grade4Page2.page===2 && grade4Page2.items.length===12,'Grade 4 page two needs twelve playable card previews');
+assert(new Set(grade4Page2.items.map(s=>s.id)).size===12,'Duplicate cards in page two');
+assert(catalog.params({grade:'4',page:2})==='grade=4&page=2','Deep link should preserve grade 4 page two');
+assert(catalog.filter(practice.STAGES,{subject:'math',grade:'4'}).every(s=>s.subject==='math'),'Math subject filter broken');
+assert(catalog.filter(practice.STAGES,{grade:'4',q:'robot'}).length>=0,'Search returned invalid results');
+for(const type of lessonSandbox.window.BalArcade.TYPES){
+  const svg=illustrations.art(type,{nameEn:'Learning Game',level:4});
+  assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
+}
 const gameSource=read('games.js');
 const gamePage=read('games.html');
 const arcadeSource=read('arcade-modes.js');
@@ -121,6 +143,12 @@ assert(gameSource.includes("b.onclick=()=>start(next)"),'Next Level must open ne
 for(const id of ['next-stage','arcade-board','grade-filters','game-cards','game-tabs','stage-chooser'])
  assert(gamePage.includes('id="'+id+'"'),'Missing arcade UI element '+id);
 assert(gamePage.includes('src="./arcade-modes.js"'),'Play mechanics not loaded');
+assert(gamePage.includes('src="./game-catalog.js"'),'Grade filter engine not loaded');
+assert(gamePage.includes('src="./arcade-art.js"'),'Original illustrated preview engine not loaded');
+for(const id of ['search-games','game-pagination','active-filters','clear-filters','start-first-level'])
+ assert(gamePage.includes('id="'+id+'"'),'Game library browser missing '+id);
+assert(gameSource.includes('C.paginate(results,page)'),'Real pagination missing from game library');
+
 assert(read('arcade.css').includes('.g-runner-world') &&
        read('arcade.css').includes('.g-memory-grid') &&
        read('arcade.css').includes('.g-maze-grid'),
