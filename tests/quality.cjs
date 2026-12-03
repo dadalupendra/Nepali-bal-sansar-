@@ -32,7 +32,7 @@ for(const file of ['life.html','life.js','life-data.js','life.css']){
 }
 assert(dailyLife.includes('src="./life-data.js"') && dailyLife.includes('src="./life.js"'),'Daily-life scripts not linked');
 assert(dailyLife.includes('id="daily-list"') && dailyLife.includes('id="game-feedback"'),'Daily habits or quiz missing');
-assert(dailyLife.includes('www.cdc.gov/sleep/about'),'Important official sleep source missing');
+assert(!dailyLife.includes('id="sources-heading"') && !dailyLife.includes('class="source-links"'), 'Removed caregiver section still present');
 assert(read('scripts/blender_life.py').includes('bpy.ops.export_scene.gltf'),'Life model generator missing');
 assert(read('scripts/check_life_models.py').includes('len(expected) == 35'),'Life model build validator missing');
 
