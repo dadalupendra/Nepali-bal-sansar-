@@ -1,5 +1,5 @@
-const VERSION='nepali-bal-sansar-v4';
-const APP_FILES=['./','./index.html','./experience.css','./experience.js','./i18n.js','./app-ops.js','./manifest.webmanifest','./icon.svg'];
+const VERSION='nepali-bal-sansar-v5';
+const APP_FILES=['./','./index.html','./english.html','./experience.css','./experience.js','./i18n.js','./app-ops.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(APP_FILES)).then(()=>self.skipWaiting()));
 });
