@@ -89,3 +89,28 @@ footer{text-align:center;font-size:13px;color:#666379;line-height:1.7;margin-top
 @media(max-width:850px){.arc-layout{grid-template-columns:1fr}.arc-filters{position:static}.arc-filter-list{display:flex;flex-direction:row;overflow-x:auto;padding-bottom:7px}.arc-filter-button{flex-shrink:0;width:auto}.arc-age-list{display:flex;flex-direction:row;flex-wrap:wrap}.arc-age-button{width:auto;min-width:125px}.arc-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-hero-art{display:none}}
 @media(max-width:520px){main{padding:13px 11px 60px}.arc-top{gap:10px;padding:10px 12px}.arc-top strong{font-size:15px}.arc-top nav{gap:10px;font-size:13px}.arc-hero{padding:18px 17px;min-height:180px}.arc-card-grid{gap:10px}.arc-art{height:123px}.arc-scene-icon{font-size:62px}.arc-scene-mini{font-size:11px;padding:4px}.arc-card-info{padding:10px}.arc-card-info h3{font-size:16px}.arc-card-info p{font-size:12px}.arc-game-card{min-height:245px}.arc-play{padding:12px}.g-play-board{padding:14px;min-height:200px}.g-big-icon{font-size:55px}.g-memory-grid{gap:6px}.g-memory-card{min-height:69px;font-size:13px;border-width:2px}.g-fraction-card{min-height:130px}.g-pizza{width:75px;height:75px;font-size:29px}.g-basket{font-size:14px;padding:10px;min-height:85px}.g-runner-world{height:320px}}
 @media(prefers-reduced-motion:reduce){.arc-scene-icon{animation:none}.arc-game-card,.g-runner-avatar{transition:none}.g-falling{animation-duration:5s!important}}
+
+/* Screenshot-inspired learning-game gallery: illustrated thumbnails, tidy catalog,
+   clear left-side filters and four cards per desktop row. All artwork is original. */
+.arc-preview-img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1}
+.arc-art:before,.arc-art:after{display:none}
+.arc-art{height:172px;background:#e9f4ff}
+.arc-game-card{border-radius:10px;box-shadow:0 2px 5px #22243a25;min-height:288px}
+.arc-game-card:hover:not(:disabled){box-shadow:0 6px 17px #22243a2a}
+.arc-card-info{padding:14px 16px 15px}
+.arc-card-info h3{font-weight:650;font-size:18px}
+.arc-card-meta{font-size:12px;color:#4e6ca2}
+.arc-filters{border:0;box-shadow:none;border-radius:0;padding:8px 15px 12px 0;background:transparent}
+.arc-filters h2{font-size:23px}
+.arc-filter-button,.arc-age-button{border:1px solid #d1d5df;background:#fff;border-radius:6px;min-height:43px}
+.arc-filter-button.active,.arc-age-button.active{background:#f0f4ff;color:#284eb0;border:2px solid #5678d6}
+.arc-layout{grid-template-columns:230px minmax(0,1fr);gap:22px}
+.arc-catalog-top h2{font-size:35px;font-weight:750}
+.arc-hero{min-height:0;padding:18px 25px;background:#f2f6ff;border-radius:12px}
+.arc-hero h1{font-size:clamp(24px,3vw,34px)}
+.arc-hero p{font-size:14px}
+.arc-hero-art span{height:53px;width:53px;font-size:30px;border-radius:10px}
+.arc-stats span{font-size:12px;padding:7px 10px}
+@media(min-width:1100px){.arc-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.arc-layout{grid-template-columns:1fr}.arc-filters{padding:14px;background:#fff;border:1px solid #e2e3ee;border-radius:12px}.arc-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.arc-art{height:125px}.arc-card-info h3{font-size:15px}.arc-hero{padding:15px}.arc-game-card{min-height:230px}}
