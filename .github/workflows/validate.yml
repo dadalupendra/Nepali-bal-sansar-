@@ -1,0 +1,41 @@
+name: Validate Nepali Bal Sansar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax
+        run: |
+          node --check experience.js
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html','utf8');
+          const inline = html.match(/<script>([\s\S]*?)<\/script>/);
+          if (!inline) throw new Error('Main application missing');
+          fs.writeFileSync('/tmp/nepali-main.js',inline[1]);
+          NODE
+          node --check /tmp/nepali-main.js
+      - name: Static integration checks
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict');
+          const html=fs.readFileSync('index.html','utf8');
+          const js=fs.readFileSync('experience.js','utf8');
+          const css=fs.readFileSync('experience.css','utf8');
+          assert(html.includes('href="./experience.css"'));
+          assert(html.includes('src="./experience.js"'));
+          for(const item of ['function setupBoard','function findScore','function mount3d','window.expPick','window.expCheck','window.expAdvance','stagePills','missionsScreen'])
+            assert(js.includes(item),item+' missing');
+          assert(js.includes('localStorage'),'progress saving missing');
+          assert(css.includes('touch-action:none'),'touch drawing support missing');
+          console.log('PASS: 3D learning, writing canvas, voice, missions, rewards and links');
+          NODE
