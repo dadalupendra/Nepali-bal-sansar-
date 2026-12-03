@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a3fb5"><meta name="description" content="60 learning challenge stages for Nepali, English, Math, Science, Life Skills and Logic. Original bilingual questions for children ages 4–12.">
+<title>60 Learning Games | नेपाली बाल संसार</title>
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./practice.css"><link rel="stylesheet" href="./install-ui.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head><body>
+<header class="p-nav"><a href="./index.html">← 🏠 Home</a><strong>🎮 60 Learning Games</strong><a href="./homework.html">📚 Homework</a><label for="game-lang">🌐 <select id="game-lang" aria-label="Language"><option value="ne">नेपाली</option><option value="en">English</option></select></label></header>
+<main>
+<section class="p-hero"><p class="p-kicker" id="game-subhead">६ विषय × १० चरण</p><h1 id="game-title">🎮 ६० सिकाइ खेल</h1><p id="game-desc">English, नेपाली, गणित, विज्ञान, दैनिक जीवन र Logic का ६० चरण। प्रत्येक खेलमा ८ प्रश्न हुन्छन्।</p><div class="p-badges"><span id="child-name">👦</span><span id="stage-count">🏅 ० / ६० खेल पूरा</span><span id="bank-count">📚 अभ्यास प्रश्न</span></div></section>
+<section id="stage-chooser"><h2 id="choose-title">खेल छान्नुहोस्</h2><p class="muted" id="choose-note">बालबालिकाको उमेरअनुसार उपयुक्त चरण छनोट हुन्छ।</p><div id="game-tabs" class="p-tabs"></div><div id="game-cards" class="p-grid"></div></section>
+<section id="play" class="p-panel" hidden aria-label="Interactive game">
+<div class="p-between"><button type="button" id="back-games" class="p-secondary">← सबै खेल</button><span id="game-counter"></span></div>
+<h2 id="stage-name"></h2><div class="p-progress"><div id="game-progress"></div></div>
+<p class="p-question" id="game-question"></p><div id="game-choices" class="p-options"></div>
+<p id="game-feedback" class="p-feedback" aria-live="polite" role="status"></p>
+<p id="game-explanation" class="muted" hidden></p>
+<button type="button" class="p-primary" id="game-next" disabled>अर्को प्रश्न →</button>
+</section>
+<section id="end" class="p-panel" hidden><h2 id="end-title">🎉 खेल पूरा!</h2><p id="end-score"></p><div class="p-between"><button type="button" id="play-again" class="p-primary">फेरि खेलौँ</button><button type="button" id="choose-again" class="p-secondary">अर्को खेल</button></div></section>
+<p class="muted p-note" id="game-source">प्रश्नहरू मौलिक अभ्यास हुन्; कुनै विद्यालयको आधिकारिक किताबबाट लिइएको होइन। Progress यही Browser मा सुरक्षित हुन्छ।</p>
+</main>
+<script src="./life-data.js"></script><script src="./practice-bank.js"></script><script src="./parent-core.js"></script><script src="./games.js"></script><script src="./parent-guard.js"></script><script src="./install-ui.js"></script>
+</body></html>
