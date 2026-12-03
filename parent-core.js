@@ -5,7 +5,7 @@ const KEY='bal-sansar-family-v1';
 const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const defaultWeek=()=>DAY.map(()=>({start:'08:00',end:'20:00'}));
-const blank=()=>({version:1,verifier:null,salt:null,parent:'',children:[],active:null,usage:{}});
+const blank=()=>({version:1,parent:'',children:[],active:null,usage:{}});
 function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return x&&x.version===1&&Array.isArray(x.children)?x:blank()}catch{return blank()}}
 function save(x){localStorage.setItem(KEY,JSON.stringify(x))}
 function minutes(s){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s||''))return NaN;const [h,m]=s.split(':').map(Number);return h*60+m}
@@ -20,9 +20,6 @@ function allowed(profile,now=new Date(),used=0){
 function current(x){return x.children.find(c=>c.id===x.active)||null}
 function used(x,child,day=dateKey()){return Math.max(0,Number(x.usage?.[child?.id+'|'+day])||0)}
 function addUsage(x,child,seconds,day=dateKey()){const key=child.id+'|'+day;x.usage??={};x.usage[key]=Math.max(0,used(x,child,day)+Math.min(60,Math.max(0,seconds)));save(x)}
-async function hash(pin,salt){const encoder=new TextEncoder();const key=await crypto.subtle.importKey('raw',encoder.encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new Uint8Array(salt),iterations:120000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function setPin(x,pin){if(!/^\d{6,12}$/.test(pin))throw Error('Use 6–12 digits');const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));x.salt=salt;x.verifier=await hash(pin,salt);save(x)}
-async function checkPin(x,pin){if(!x.salt||!x.verifier)return false;const actual=await hash(pin,x.salt);return actual===x.verifier}
 function homework(profile,date=dateKey()){
  // Use the expanded original practice bank when loaded; keep offline legacy fallback.
  if(root.BalPractice && typeof root.BalPractice.dayHomework==='function'){
@@ -50,5 +47,5 @@ function homework(profile,date=dateKey()){
  for(let i=0;i<count;i++){const subject=subjects[(d+i)%subjects.length],bank=templates[kind(subject)],task=bank[(d+Math.floor(d/7)+i)%bank.length];result.push({subject,title:task[0],description:task[1],id:date+'-'+i})}
  return {date,grade,book:profile.book||'',chapter:profile.chapter||'',tasks:result};
 }
-root.BalFamily={KEY,DAY,dateKey,defaultWeek,blank,read,save,minutes,allowed,current,used,addUsage,setPin,checkPin,homework};
+root.BalFamily={KEY,DAY,dateKey,defaultWeek,blank,read,save,minutes,allowed,current,used,addUsage,homework};
 })(window);

@@ -28,7 +28,7 @@ The language selector is in the header; Nepali and English instructions share th
 | Backend | None; GitHub Pages is static hosting | Parent-only API, email verification, rate limits, secure session |
 | Database | Browser localStorage (per browser/device) | Supabase/PostgreSQL with per-parent RLS and backups |
 
-A GitHub Pages site cannot run a Next.js server, Supabase database, server-side login or email verification. Never pretend these are active. Optional schema design: `supabase/schema.sql`.
+A GitHub Pages site cannot run a Next.js server, Supabase database, server-side login or email verification. Never pretend these are active. No database schema is included in this repository.
 
 ## 4. UI/UX and accessibility
 - Mobile-first, responsive phone/tablet/desktop, minimum 44px touch targets.

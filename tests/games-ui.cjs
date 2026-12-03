@@ -16,8 +16,8 @@ assert(html.includes('src="./games.js"')&&html.includes('id="arcade-board"'),
 assert(src.includes('b.disabled=false'), 'Every game preview card needs a playable click action');
 assert(src.includes("if(!practiceOnly)record(levelStage(stage,levelNo),result)"),
   'Trying an advanced stage must not silently unlock progression');
-assert(guard.includes('if(!x.verifier)'),
-  'A guest must be able to try an interactive game before family setup');
+assert(!guard.includes("replace('./parent.html')"),
+  'A guest must be able to open and play games without any setup or login');
 
 class Element{
  constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.events={};this.hidden=false;this.disabled=false;this.attributes={};this.style={setProperty(){}};this.textContent='';this.value='';this.className='';}

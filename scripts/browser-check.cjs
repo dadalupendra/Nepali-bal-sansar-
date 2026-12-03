@@ -67,6 +67,7 @@ async function main() {
 
     const viewports = [
       { name: 'desktop', width: 1280, height: 800, mobile: false },
+      { name: 'tablet', width: 768, height: 1024, mobile: true },
       { name: 'phone', width: 390, height: 844, mobile: true }
     ];
     const stageIds = await loadStageIds();
@@ -85,6 +86,18 @@ async function main() {
       assert(cards > 0 && cards <= 12, vp.name + ': expected 1–12 cards on the first page, got ' + cards);
       const total = await evaluate('document.getElementById("result-count").textContent');
       assert(/\b60\b/.test(total), vp.name + ': catalogue total should be 60, page says: ' + total);
+      // Every public page opens directly (no login or setup redirect), with no horizontal overflow.
+      for (const page of ['index.html', 'english.html', 'life.html', 'homework.html', 'resources.html', '3d-world.html', 'parent.html']) {
+        await send('Page.navigate', { url: `${BASE}${page}` });
+        for (let i = 0; i < 80; i++) {
+          if (await evaluate('document.readyState === "complete"')) break;
+          await sleep(125);
+        }
+        await sleep(300);
+        const info = await evaluate(`({ path: location.pathname, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 })`);
+        assert(info.path.endsWith('/' + page), vp.name + ': ' + page + ' redirected to ' + info.path);
+        assert.equal(info.overflow, false, vp.name + ': ' + page + ' overflows horizontally');
+      }
       let opened = 0;
       for (const id of stageIds) {
         await send('Page.navigate', { url: `${BASE}games.html?play=${id}` });
@@ -106,8 +119,12 @@ async function main() {
         assert.equal(state.overflow, false, vp.name + ': ' + id + ' overflows horizontally');
         opened++;
       }
-      assert.equal(errors.length, 0, vp.name + ': uncaught errors: ' + errors.join(' | '));
-      results[vp.name] = { opened, errors: 0 };
+      // WebGL messages come from the 3D viewer when this headless browser has no GPU; the page then shows
+      // its emoji fallback. They are counted separately and are not treated as application errors.
+      const webgl = errors.filter(e => /WebGL/i.test(e));
+      const real = errors.filter(e => !/WebGL/i.test(e));
+      assert.equal(real.length, 0, vp.name + ': uncaught errors: ' + real.join(' | '));
+      results[vp.name] = { opened, errors: 0, headlessWebGLNotices: webgl.length };
     }
     console.log('PASS browser smoke (Chromium ' + (version.Browser || '') + '):', JSON.stringify(results));
     console.log('Note: desktop and phone-sized viewports were emulated; no physical device was tested.');

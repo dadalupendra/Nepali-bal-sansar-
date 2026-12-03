@@ -1,8 +1,8 @@
 'use strict';
 const F=window.BalFamily,$=id=>document.getElementById(id);
-let family=F.read(),unlocked=false,installPrompt=null;
+let family=F.read(),installPrompt=null;
 function message(s,error=false){$('notice').textContent=s;$('notice').classList.toggle('error',error)}
-function screen(){family=F.read();$('setup').hidden=!!family.verifier;$('unlock').hidden=!family.verifier||unlocked;$('dashboard').hidden=!unlocked;$('welcome').hidden=unlocked;if(unlocked)render()}
+function screen(){family=F.read();$('dashboard').hidden=false;render()}
 function selected(){return F.current(family)}
 function childLabel(c){return c.name+' ('+c.grade+', '+c.age+')'}
 function render(){
@@ -66,12 +66,6 @@ function renderHomework(){
  });
  const note=document.createElement('p');note.textContent='Practice tasks are original examples, not verified chapters from a school textbook.';host.append(note);
 }
-$('setup-form').addEventListener('submit',async e=>{
- e.preventDefault();const data=new FormData(e.currentTarget),pin=String(data.get('pin')),confirm=String(data.get('confirm'));
- if(pin!==confirm){message('PINs do not match.',true);return}
- try{family=F.blank();family.parent=String(data.get('parent')||'').trim();await F.setPin(family,pin);unlocked=true;message('Parent profile created locally. Add your first child.');screen()}catch(err){message(err.message||'Unable to create profile',true)}
-});
-$('unlock-form').addEventListener('submit',async e=>{e.preventDefault();const pin=String(new FormData(e.currentTarget).get('pin'));if(await F.checkPin(family,pin)){unlocked=true;e.currentTarget.reset();message('Parent settings unlocked.');screen()}else message('Incorrect PIN.',true)});
 $('child-form').addEventListener('submit',e=>{
  e.preventDefault();const data=new FormData(e.currentTarget),name=String(data.get('name')||'').trim(),age=Number(data.get('age')),grade=String(data.get('grade'));
  if(!name||age<4||age>12||!grade){message('Name, age 4–12 and grade required.',true);return}
@@ -91,8 +85,7 @@ $('limits-form').addEventListener('submit',e=>{
 $('reset-today').addEventListener('click',()=>{const c=selected();if(!c)return;delete family.usage[c.id+'|'+F.dateKey()];F.save(family);render();message('Today’s usage reset.')});
 $('save-book').addEventListener('click',()=>{const c=selected();if(!c)return;c.book=$('book-title').value.trim();c.chapter=$('book-chapter').value.trim();F.save(family);renderHomework();message('Book reference saved.')});
 $('new-homework').addEventListener('click',()=>{renderHomework();message('Today’s homework ready. New tasks rotate by calendar date.')});
-$('lock').addEventListener('click',()=>{unlocked=false;message('Parent Center locked.');screen()});
-$('clear-all').addEventListener('click',()=>{if(!confirm('Permanently delete ALL locally saved family profiles and homework on this browser?'))return;localStorage.removeItem(F.KEY);unlocked=false;family=F.blank();screen();message('Local family data deleted.')});
+$('clear-all').addEventListener('click',()=>{if(!confirm('Permanently delete ALL locally saved family profiles and homework on this browser?'))return;localStorage.removeItem(F.KEY);family=F.blank();screen();message('Local family data deleted.')});
 $('language').addEventListener('click',()=>message('Parent settings currently show bilingual labels. Learning pages support Nepali and English.'));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true});

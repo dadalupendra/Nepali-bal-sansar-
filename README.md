@@ -42,7 +42,7 @@
 
 ## 👨‍👩‍👧 Parent Center · Child Profiles · Daily Homework
 
-- [Parent Center](https://dadalupendra.github.io/Nepali-bal-sansar-/parent.html) — parent PIN (6–12 digits), multiple local child profiles (name, age 4–12, class, optional school, subjects).
+- [Parent Center](https://dadalupendra.github.io/Nepali-bal-sansar-/parent.html) — no login or PIN needed to open the site or play games; optional local child profiles (name, age 4–12, class, optional school, subjects).
 - Separate weekly permitted hours (Sun–Sat), daily active minutes and learning-page lock after the configured limit. **Only the Nepali Bal Sansar website is gated**; the device, other apps, browser tabs and operating system are not shut down.
 - Rotating **original example** homework based on selected age, grade and subjects; per-child daily checkboxes and optional book title/chapter supplied by parents. This is **not a verified curriculum or published textbook content**. To use exact books, supply authorized book material and curriculum/grade.
 - All child profiles and progress are saved **only in this browser's localStorage**, not an online identity service; no cross-device sync, no account recovery and no remote parent monitoring. Browser data can be deleted, and a technically capable user may bypass local restrictions. The PIN verifier uses PBKDF2 but is not equivalent to a backend authenticated account or OS parental controls.
@@ -64,7 +64,7 @@
 - 📱 Offline status, PWA install, accessibility skip link, SEO sitemap
 - 📋 विकास योजना: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md); Coding rules: [AGENTS.md](AGENTS.md)
 
-**महत्त्वपूर्ण:** यो GitHub Pages मा चल्ने static app हो। Backend, वास्तविक Login, Supabase Database, cloud sync र बाहिरी Analytics अहिले सक्रिय छैनन्। बालबालिकाको गोपनीयताका लागि तिनीहरू स्वतः थपिएका छैनन्। भविष्यको Parent-only database schema [supabase/schema.sql](supabase/schema.sql) मा वैकल्पिक नमुनाका रूपमा छ।
+**महत्त्वपूर्ण:** यो GitHub Pages मा चल्ने static app हो। Backend, वास्तविक Login, Supabase Database, cloud sync र बाहिरी Analytics अहिले सक्रिय छैनन्। बालबालिकाको गोपनीयताका लागि तिनीहरू स्वतः थपिएका छैनन्। भविष्यको Parent-only database schema छैन (यो संस्करणमा Login र Supabase schema हटाइएको छ)।
 
 ## 🌈 4–12 वर्ष: दैनिक जीवन सीप, 3D चित्र र खेल
 
