@@ -1,3 +1,14 @@
+## 👨‍👩‍👧 Parent Center · Child Profiles · Daily Homework
+
+- [Parent Center](https://dadalupendra.github.io/Nepali-bal-sansar-/parent.html) — parent PIN (6–12 digits), multiple local child profiles (name, age 4–12, class, optional school, subjects).
+- Separate weekly permitted hours (Sun–Sat), daily active minutes and learning-page lock after the configured limit. **Only the Nepali Bal Sansar website is gated**; the device, other apps, browser tabs and operating system are not shut down.
+- Rotating **original example** homework based on selected age, grade and subjects; per-child daily checkboxes and optional book title/chapter supplied by parents. This is **not a verified curriculum or published textbook content**. To use exact books, supply authorized book material and curriculum/grade.
+- All child profiles and progress are saved **only in this browser's localStorage**, not an online identity service; no cross-device sync, no account recovery and no remote parent monitoring. Browser data can be deleted, and a technically capable user may bypass local restrictions. The PIN verifier uses PBKDF2 but is not equivalent to a backend authenticated account or OS parental controls.
+- **Android:** open website in Chrome and choose Install App/Add to Home Screen when offered.
+- **iOS:** open website in Safari → Share → Add to Home Screen. iOS PWA behavior depends on system version and browser settings.
+- **Windows / PC:** open website in Edge/Chrome → menu → Apps → Install this site as an app (if offered).
+- The current app is an installable **PWA**, not a signed native Android APK/AAB or iOS IPA. Native packages require an additional build/signing and, for App Store publication, Apple developer tooling.
+
 # 🇳🇵 नेपाली बाल संसार — Study + 3D Games
 
 **नेपाली बालबालिकाका लागि निःशुल्क सिकाइ र खेल**। HTML, CSS, JavaScript र Three.js प्रयोग भएको मोबाइल-अनुकूल Web App।
