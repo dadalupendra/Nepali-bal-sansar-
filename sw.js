@@ -1,5 +1,5 @@
-const VERSION='nepali-bal-sansar-v12';
-const APP_FILES=['./','./index.html','./english.html','./3d-world.html','./life.html','./life-data.js','./life.js','./life.css','./parent.html','./parent.css','./parent-core.js','./parent.js','./parent-guard.js','./onboarding.js','./install-ui.js','./install-ui.css','./world3d.css','./world3d.js','./experience.css','./experience.js','./i18n.js','./app-ops.js','./manifest.webmanifest','./icon.svg'];
+const VERSION='nepali-bal-sansar-v13';
+const APP_FILES=['./','./index.html','./english.html','./3d-world.html','./life.html','./life-data.js','./life.js','./life.css','./parent.html','./parent.css','./parent-core.js','./parent.js','./parent-guard.js','./onboarding.js','./practice-bank.js','./games.html','./games.js','./homework.html','./homework.js','./practice.css','./install-ui.js','./install-ui.css','./world3d.css','./world3d.js','./experience.css','./experience.js','./i18n.js','./app-ops.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(APP_FILES)).then(()=>self.skipWaiting()));
 });
