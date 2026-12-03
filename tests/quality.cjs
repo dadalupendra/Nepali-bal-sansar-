@@ -8,6 +8,14 @@ const html = read('index.html');
 const experience = read('experience.js');
 const i18n = read('i18n.js');
 const ops = read('app-ops.js');
+const english = read('english.html');
+assert(html.includes('href="./english.html"'), 'English lessons link missing');
+assert(english.includes('data-age="4"') && english.includes('data-age="7"') && english.includes('data-age="10"'), 'Age groups missing');
+assert(english.includes("['A','Apple','स्याउ'") && english.includes("['Z','Zebra','जेब्रा'"), 'ABCD meanings missing');
+assert(english.includes('SpeechSynthesisUtterance'), 'English pronunciation missing');
+const englishInline = english.match(/<script>([\s\S]*?)<\/script>/);
+assert(englishInline, 'English app logic missing');
+new vm.Script(englishInline[1],{filename:'english.html inline'});
 const sw = read('sw.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const core = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -23,7 +31,7 @@ for (const token of ['id="language-select"', 'src="./i18n.js"', 'src="./app-ops.
   assert(html.includes(token), 'Missing UI/accessibility/SEO: ' + token);
 }
 for (const path of ['index.html', 'experience.css', 'experience.js', 'i18n.js',
-  'app-ops.js', 'manifest.webmanifest', 'icon.svg']) {
+  'app-ops.js', 'english.html', 'manifest.webmanifest', 'icon.svg']) {
   assert(sw.includes("'./" + path + "'"), 'PWA cache missing ' + path);
 }
 assert(manifest.start_url === './' && manifest.scope === './' && manifest.display === 'standalone');
