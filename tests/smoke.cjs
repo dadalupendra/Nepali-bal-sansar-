@@ -6,6 +6,11 @@ const html=fs.readFileSync('index.html','utf8');
 const core=html.match(/<script>([\s\S]*?)<\/script>/);
 assert(core,'main script missing');
 const experience=fs.readFileSync('experience.js','utf8');
+const bilingual=fs.readFileSync('i18n.js','utf8');
+new vm.Script(bilingual,{filename:'i18n.js'});
+assert(html.includes('id="language-select"'),'language selector missing');
+assert(html.includes('src="./i18n.js"'),'bilingual script missing');
+assert(bilingual.includes('bal-sansar-language'),'language preference not persisted');
 const fakeCtx={
   clearRect(){},fillRect(){},beginPath(){},arc(){},fill(){},stroke(){},moveTo(){},
   lineTo(){},setLineDash(){},fillText(){},strokeRect(){},
