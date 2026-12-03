@@ -124,12 +124,15 @@ function startStep(){
  resetTimers();const local=state.token;
  if(!state.playing)return;
  const ne=current().steps[state.step][0];
+ const beganAt=Date.now();
  const goNext=()=>{
    if(!state.playing||local!==state.token)return;
    clearTimeout(state.watchdog);
+   // An unavailable Nepali voice may fail immediately. Always hold captions long enough to read.
+   const captionHoldMs=Math.max(1200,8500-(Date.now()-beganAt));
    state.timer=setTimeout(()=>{
      if(local===state.token&&state.playing)nextFrame();
-   },1000);
+   },captionHoldMs);
  };
  const speaking=beginSpeech(ne,goNext);
  if(!speaking){
