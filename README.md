@@ -1,3 +1,12 @@
+## 🧭 Grade-specific games library and page-two deep link
+
+- [Open 4th grade games, page 2](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html?grade=4&page=2) to browse a **custom, original illustrated** library with the same general navigation pattern as popular educational resource sites (not an Education.com copy).
+- Left filters: subject (English, Nepali, Math, Science, Life, Logic), suggested grade (Pre-K, KG, Grades 1–8), interactive game resource type. Search game titles and topics, sort by level, title or not yet won.
+- Each catalogue page shows **up to 12 cards**, with a four-column layout on wide screens and 2 columns on smaller ones. Pagination, filter chips, clear filters and page links work together; query parameters preserve grade and page.
+- All 60 thumbnails are labeled with their level and title using SVG backgrounds drawn from 12 **original illustration compositions**, stored inside the app with no third-party thumbnails copied.
+- “Start/Continue level” guides children to their next unlocked game even when they opened a later gallery page. Winning a level unlocks its next level.
+- Grade associations are **age/level-based suggestions**, not claims that every game precisely matches an official Grade 4 curriculum.
+
 ## 🎮 60 original educational arcade stages (ages 4–12)
 
 - **[Play 60 Games](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html)** — interactive gallery inspired by the general concept of educational games, but with original art, CSS scenes and mechanics; nothing copied from Education.com.
