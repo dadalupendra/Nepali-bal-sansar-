@@ -33,6 +33,8 @@ jobs:
         run: node tests/smoke.cjs
       - name: Quality, security and backup tests
         run: node tests/quality.cjs
+      - name: Playable arcade interaction smoke tests
+        run: node tests/arcade-smoke.cjs
       - name: Static integration checks
         run: |
           node <<'NODE'
