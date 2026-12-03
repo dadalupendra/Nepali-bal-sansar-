@@ -1,0 +1,37 @@
+/* Layout for the subject mini-games (keypad, boards, grids, tap targets).
+   Tap targets are at least 44px; focus outlines stay visible for keyboard users. */
+.m-keypad{display:grid;gap:10px;justify-items:center;margin:12px auto;max-width:300px;width:100%}
+.m-answer{width:100%;min-height:52px;font-size:28px;font-weight:800;text-align:center;border:2px solid #7b6cc9;border-radius:12px;padding:6px;box-sizing:border-box}
+.m-pad{display:grid;grid-template-columns:repeat(3,minmax(56px,1fr));gap:8px;width:100%}
+.m-key{min-height:52px;min-width:52px;font-size:22px;font-weight:800;border:0;border-radius:12px;background:#ffffff;box-shadow:0 2px 0 #b9b4d8;cursor:pointer}
+.m-ok{background:#2e9e68;color:#ffffff}
+.m-tile,.m-item,.m-slice,.m-basket,.m-dig,.m-maze-cell,.m-geo,.m-cell,.m-card,.m-key{touch-action:manipulation}
+.m-tile,.m-item,.m-slice,.m-basket,.m-dig,.m-maze-cell,.m-geo{min-width:44px;min-height:44px;font-size:20px;font-weight:800;border:0;border-radius:12px;background:#ffffff;box-shadow:0 2px 0 #b9b4d8;cursor:pointer}
+.m-tile:focus-visible,.m-item:focus-visible,.m-slice:focus-visible,.m-basket:focus-visible,.m-dig:focus-visible,.m-maze-cell:focus-visible,.m-geo:focus-visible,.m-key:focus-visible,.m-answer:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.m-tile:disabled,.m-dig:disabled{opacity:.85;cursor:default}
+.m-done,.m-crossed,.m-on{background:#ffe08a}
+.m-found,.m-ok.m-geo{background:#8ee3b0}
+.m-dug{background:#e5e5ea}
+.m-start{background:#b7d7ff}
+.m-here{background:#ffcf6e}
+.m-count-grid,.m-items,.m-shelf,.m-baskets,.m-pizza,.m-body-grid,.m-park-grid,.m-cards,.m-grid,.m-pads,.m-val,.m-basket-list,.m-tools,.m-panel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.m-pizza{max-width:300px;margin:auto}
+.m-pizza .m-slice{width:64px;height:64px;border-radius:50%}
+.m-geo-grid{display:grid;grid-template-columns:repeat(6,minmax(40px,1fr));gap:4px;max-width:340px;margin:0 auto}
+.m-geo{min-height:40px}
+.m-maze{display:grid;grid-template-columns:repeat(4,minmax(52px,1fr));gap:6px;max-width:300px;margin:0 auto}
+.m-treasure-grid{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px;max-width:340px;margin:0 auto}
+.m-bridge{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.m-plank{font-size:26px}
+.m-track{position:relative;height:48px;background:#e8e2ff;border-radius:24px;margin:10px 0;overflow:hidden}
+.m-car{position:absolute;top:4px;left:0;font-size:30px;transition:left .4s ease}
+.m-status{font-weight:700}
+.m-undo{margin-top:8px}
+.life-zone-grid,.life-room-grid,.life-habit-grid,.life-tray,.life-steps,.life-coins,.life-sel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.life-lane,.life-road{position:relative;min-height:120px;border-radius:14px;background:#cfd8dc;overflow:hidden;margin:10px 0}
+.life-car{position:absolute;font-size:34px;transition:left .4s ease,top .4s ease}
+@media (max-width:480px){
+ .m-pad{grid-template-columns:repeat(3,minmax(64px,1fr))}
+ .m-geo-grid{grid-template-columns:repeat(6,minmax(36px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.m-car,.life-car{transition:none}}

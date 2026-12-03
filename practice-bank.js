@@ -243,20 +243,20 @@
       id:subject+'-'+(i+1),subject,level:i+1,category:index,
       icon:['🔤','🇳🇵','🔢','🌱','💛','🧩'][index],
       nameEn:[
-        ['Alphabet Finder','Picture Words','Meaning Match','First Letters','Spelling Detective','Vowel Hunt','Picture Challenge','Word Builder','Vocabulary Master','English Champion'],
-        ['नेपाली सुरुआत','शब्द चित्र','अर्थ चिनौँ','वर्ण अभ्यास','शब्द खोजौँ','नेपाली मिलान','तस्वीर चिनौँ','भाषा अभ्यास','शब्द गुरु','नेपाली विजेता'],
-        ['Count and Play','Easy Addition','Subtract Stars','Number Detective','Missing Numbers','Number Patterns','Math Sprint','Multiply Mania','Divide and Learn','Math Champion'],
-        ['Plants and Animals','Healthy Food','Clean Habits','Weather Wonders','Nature Quiz','Water Wisdom','Body and Health','Safety Smarts','Science Explorer','Science Champion'],
-        ['Morning Routines','Meal Time','Daily Habits','Kindness Quiz','Books and Learning','Safe Screen Time','Home Safety','School Skills','Life Explorer','Life Champion'],
-        ['What Comes Next','Small Patterns','Big Patterns','Shape Thinking','Number Trail','Smart Sequence','Logic Quest','Pattern Champion','Brain Explorer','Brain Master']
+        ['ABC Adventure','Word Builder','Picture Matching','Spelling Bee','Sentence Puzzle','Listening Adventure','Alphabet Tracing','Vocabulary Memory','Reading Adventure','Word Catching'],
+        ['Alphabet Adventure','Letter Tracing','Word Builder','Picture Vocabulary','Sentence Builder','Spelling Challenge','Word Matching','Story Adventure','Reading Game','Listening Challenge'],
+        ['Number Adventure','Addition Island','Subtraction Mountain','Multiplication Race','Division Challenge','Fraction Pizza','Shopping Money Game','Geometry Puzzle','Math Maze','Math Treasure Hunt'],
+        ['Human Body Explorer','Solar System Adventure','Animal Classification','Plant Growing','Water Cycle','Weather Explorer','Healthy Food','Living and Nonliving','Environment Cleaning','Science Experiment'],
+        ['Brush Your Teeth','Healthy Eating','Hand Washing','Road Crossing','School Preparation','Daily Routine','Good Habits','Mobile Phone Safety','Home Safety','Shopping Adventure'],
+        ['Robot Coding','Maze Escape','Pattern Recognition','Memory Challenge','Logic Puzzle','Block Programming','Traffic Control','Puzzle Building','Treasure Adventure','Problem Solving Quest']
       ][index][i],
       nameNe:[
-        ['अक्षर छानौँ','चित्र र शब्द','अर्थ मिलाऔँ','पहिलो अक्षर','हिज्जे खेल','स्वर खोजौँ','चित्र खेल','शब्द बनाऔँ','शब्द गुरु','अंग्रेजी विजेता'],
-        ['नेपाली सुरुआत','शब्द चित्र','अर्थ चिनौँ','वर्ण अभ्यास','शब्द खोजौँ','नेपाली मिलान','तस्वीर चिनौँ','भाषा अभ्यास','शब्द गुरु','नेपाली विजेता'],
-        ['गन्ती खेल','सजिलो जोड','घटाउ खेल','अङ्क खोज','छुटेको अङ्क','अङ्क क्रम','गणित दौड','गुणन खेल','भाग सिकौँ','गणित विजेता'],
-        ['बिरुवा जनावर','पोषिलो खाना','सरसफाइ','मौसम','प्रकृति','पानी','शरीर स्वास्थ्य','सुरक्षा','विज्ञान खोज','विज्ञान विजेता'],
-        ['बिहानको बानी','खाने समय','दैनिक बानी','दयालुपन','किताब र पढाइ','मोबाइल समय','घर सुरक्षा','विद्यालय सीप','जीवन ज्ञान','जीवन विजेता'],
-        ['अर्को के आउँछ?','सानो क्रम','ठूलो क्रम','आकार सोच','अङ्क यात्रा','स्मार्ट क्रम','तर्क प्रश्न','क्रम विजेता','दिमाग अभ्यास','दिमाग गुरु']
+        ['ABC साहसिक','शब्द निर्माता','चित्र मिलाउने','स्पेलिङ बी','वाक्य पजल','सुन्ने साहसिक','अक्षर अभ्यास','शब्द सम्झना','पढाइ साहसिक','शब्द समात'],
+        ['वर्ण साहसिक','अक्षर लेखाइ','शब्द बनाऔँ','चित्र शब्दकोश','वाक्य बनाऔँ','हिज्जे चुनौती','शब्द मिलान','कथा साहसिक','पठन खेल','सुन्ने चुनौती'],
+        ['नम्बर एडभेन्चर','जोड टापु','घटाउ डाँडा','गुणन दौड','भाग चुनौती','भिन्न पिज्जा','किनमेल पैसा खेल','ज्यामिति पजल','गणित भूलभुलैया','गणित खजाना खोज'],
+        ['मानव शरीर अन्वेषक','सौर मण्डल यात्रा','जनावर वर्गीकरण','बिरुवा हुर्काउने','पानीको चक्र','मौसम अन्वेषक','स्वस्थ खाना','जीवित र निर्जीव','वातावरण सफा','विज्ञान प्रयोग'],
+        ['दाँत माझौँ','स्वस्थ खानपान','हात धुने','बाटो पार','विद्यालय तयारी','दैनिक दिनचर्या','राम्रा बानी','मोबाइल सुरक्षा','घर सुरक्षा','किनमेल साहसिक'],
+        ['रोबोट कोडिङ','भूलभुलैयाबाट भाग','ढाँचा पहिचान','स्मृति चुनौती','तर्क पजल','ब्लक प्रोग्रामिङ','ट्राफिक नियन्त्रण','पजल निर्माण','खजाना यात्रा','समस्या समाधान यात्रा']
       ][index][i],
       minAge:i<3?4:i<7?7:10
     }))

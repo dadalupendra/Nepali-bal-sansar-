@@ -1,0 +1,62 @@
+/* Shared helpers for the educational mini-games (no external assets, no tracking).
+   Used by math-games.js and the subject game files. Exposed as window.BalGameKit. */
+(function(root){
+'use strict';
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
+const btn=(label,fn,cls='g-button',aria)=>{const b=el('button',cls,label);b.type='button';if(aria)b.setAttribute('aria-label',aria);b.addEventListener('click',fn);return b};
+const rint=(c,lo,hi)=>lo+Math.floor(c.rand()*(hi-lo+1));
+const board=c=>{const b=el('div','g-play-board');c.host.append(b);return b};
+const status=c=>{const p=el('p','g-status','');p.setAttribute('role','status');p.setAttribute('aria-live','polite');c.host.append(p);return p};
+const instruct=(c,ne,en)=>c.host.append(el('p','g-instruction',c.tr(ne,en)));
+
+/* Short Web Audio tone; silently skipped where audio is unavailable or blocked. */
+function sfx(ok){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  const ctx=sfx.ctx||(sfx.ctx=new AC());
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=ok?660:170;
+  gain.gain.setValueAtTime(0.15,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.26);
+ }catch{}
+}
+
+/* Optional spoken prompt (Nepali or English voice if the browser has one). Silent fallback. */
+function speak(text,lang){
+ try{
+  const synth=window.speechSynthesis,Utter=window.SpeechSynthesisUtterance;
+  if(!synth||!Utter)return;
+  synth.cancel();const u=new Utter(String(text));u.lang=lang==='en'?'en-US':'ne-NP';u.rate=0.85;synth.speak(u);
+ }catch{}
+}
+
+/* Number keypad with a real text input (keyboard typing and Enter also work). */
+function keypad(c,onSubmit){
+ const wrap=el('div','m-keypad');
+ const input=el('input','m-answer');
+ input.type='text';input.inputMode='numeric';input.maxLength=4;input.autocomplete='off';
+ input.setAttribute('aria-label',c.tr('तपाईंको उत्तर','Your answer'));
+ input.value='';
+ const submit=()=>{const v=String(input.value).trim();if(v!=='')onSubmit(Number(v))};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.preventDefault)e.preventDefault();submit()}});
+ const add=d=>{if(String(input.value).length<4)input.value=String(input.value)+d};
+ const pad=el('div','m-pad');
+ ['1','2','3','4','5','6','7','8','9'].forEach(d=>pad.append(btn(d,()=>add(d),'m-key',d)));
+ pad.append(btn('⌫',()=>{input.value=String(input.value).slice(0,-1)},'m-key',c.tr('मेटाउनुहोस्','Delete')));
+ pad.append(btn('0',()=>add('0'),'m-key','0'));
+ pad.append(btn('✓',submit,'m-key m-ok',c.tr('जाँच गर्नुहोस्','Check')));
+ wrap.append(input,pad);
+ return {node:wrap,input,clear(){input.value=''},focus(){if(input.focus)input.focus()}};
+}
+
+/* Registry of the six subject modules. Each module exposes MODES (game ids), META (labels, colour, thumbnail) and run(mode, ctx). */
+const MODULE_NAMES=['BalMathGames','BalEnglishGames','BalNepaliLearnGames','BalScienceGames','BalLifeGames','BalLogicGames'];
+const modules=()=>MODULE_NAMES.map(k=>root[k]).filter(Boolean);
+const modes=()=>modules().flatMap(m=>m.MODES);
+const meta=mode=>{for(const m of modules()){if(m.META&&m.META[mode])return m.META[mode]}return null};
+const moduleFor=mode=>modules().find(m=>m.MODES.includes(mode))||null;
+
+root.BalGameKit={el,btn,rint,board,status,instruct,sfx,speak,keypad,modules,modes,meta,moduleFor};
+})(window);

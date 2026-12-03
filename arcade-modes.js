@@ -4,14 +4,15 @@
 (function(root){
 'use strict';
 const W=root.BalPractice.WORDS, L=root.BalPractice.LIFE;
-const TYPES=['word','memory','typing','sentence','catch','numberline','fraction','shop','runner','maze','coding','sorting','nepali-trace','nepali-matra','nepali-sound','nepali-bazaar','nepali-story'];
+/* Sixty games: ten per subject, one per stage level 1–10. Each subject module owns its game ids. */
+const TYPES=root.BalGameKit.modes();
 const MAP={
- english:['word','memory','typing','sentence','catch','word','memory','typing','sentence','catch'],
- nepali:['nepali-trace','nepali-matra','nepali-sound','nepali-bazaar','nepali-story','nepali-trace','nepali-matra','nepali-sound','nepali-bazaar','nepali-story'],
- math:['numberline','fraction','shop','runner','coding','numberline','fraction','shop','runner','coding'],
- science:['sorting','memory','maze','catch','coding','sorting','memory','maze','catch','coding'],
- life:['sorting','maze','memory','coding','runner','sorting','maze','memory','coding','runner'],
- logic:['coding','maze','numberline','sentence','runner','coding','maze','numberline','sentence','runner']
+ english:['en-abc','en-word-builder','en-picture-match','en-spelling-bee','en-sentence-puzzle','en-listening','en-alphabet-tracing','en-vocab-memory','en-reading','en-word-catch'],
+ nepali:['ne-alphabet','ne-tracing','ne-word-builder','ne-picture-vocab','ne-sentence','ne-spelling','ne-word-match','ne-story','ne-reading','ne-listening'],
+ math:['math-count','math-bridge','math-crossout','math-race','math-deal','math-pizza','math-coins','math-geometry','math-path','math-treasure'],
+ science:['sci-body','sci-solar','sci-animals','sci-plants','sci-water','sci-weather','sci-food','sci-living','sci-environment','sci-experiment'],
+ life:['life-teeth','life-eating','life-handwash','life-road','life-school','life-routine','life-habits','life-phone','life-home','life-shopping'],
+ logic:['logic-robot','logic-maze','logic-pattern','logic-memory','logic-puzzle','logic-blocks','logic-traffic','logic-building','logic-treasure','logic-problem']
 };
 const topics={
  word:['🔤','🔡','🧩','📝'],memory:['🧠','🃏','🍎','🦋'],typing:['⌨️','🚀','📖','📝'],
@@ -43,14 +44,9 @@ function createGame(stage,host,done,lang='ne'){
  const every=(fn,ms)=>{const id=setInterval(fn,ms);cleanups.push(()=>clearInterval(id));return id};
  const tr=(ne,en)=>language(ne,en,lang);
  const ctx={stage,host,rand,mixed:a=>mixed(a,rand),higher,finish,later,every,tr,cleanups,mode};
- const play={
- word:gameWord,memory:gameMemory,typing:gameTyping,sentence:gameSentence,
- catch:gameCatch,numberline:gameNumberline,fraction:gameFraction,shop:gameShop,
- runner:gameRunner,maze:gameMaze,coding:gameCoding,sorting:gameSorting
- }[mode];
- if(play)play(ctx);
- else if(root.BalNepaliGames?.MODES.includes(mode))root.BalNepaliGames.run(mode,ctx);
- else throw Error('Unknown game mechanic: '+mode);
+ const owner=root.BalGameKit.moduleFor(mode);
+ if(!owner)throw Error('Unknown game mechanic: '+mode);
+ owner.run(mode,ctx);
  return ()=>{finished=true;while(cleanups.length){try{cleanups.pop()()}catch{}};};
 }
 function gameWord(c){

@@ -101,9 +101,17 @@ const thumb={
    return s;
  }
 };
+/* Subject games: the thumbnail scene comes from the module's META.scene = [label, emojiScene, [top, bottom]]. */
+function sceneGraphic(mode){
+ if(thumb[mode])return thumb[mode]();
+ const m=window.BalGameKit&&window.BalGameKit.meta(mode);
+ if(!m||!m.scene)return thumb.coding();
+ const [label,scene,[a,b]]=m.scene;
+ return bg(a,b)+hills()+R(0,225,480,55,'#8dc889')+T(240,51,label,22,'#2f4560')+T(240,170,scene,scene.length>12?46:80);
+}
 const escapeXML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
 function art(mode,stage){
- const graphic=(thumb[mode]||thumb.coding)();
+ const graphic=sceneGraphic(mode);
  if(!stage)return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280">'+graphic+'</svg>';
  const level=Math.max(1,Math.min(10,Number(stage.level)||1));
  const palette=['#5146b5','#235f89','#8b4267','#26644b','#996326','#6b529b'];

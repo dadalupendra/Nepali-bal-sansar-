@@ -28,14 +28,23 @@
     'nepali-sound':['नेपाली वर्ण सुन','Nepali Sound Finder'],'nepali-bazaar':['नेपाली बजार','Nepali Picture Bazaar'],
     'nepali-story':['नेपाली कथा यात्रा','Nepali Story Adventure'],
     runner:['डाइनो दौड','Dino Math Runner'],maze:['तारा Maze','Star Maze'],
-    coding:['रोबोट कोडिङ','Robot Coding'],sorting:['दुई टोकरी','Sorting Baskets']
+    coding:['रोबोट कोडिङ','Robot Coding'],sorting:['दुई टोकरी','Sorting Baskets'],
+    'math-count':['अङ्क साहसिक','Number Adventure'],'math-bridge':['जोड टापु पुल','Addition Bridge'],
+    'math-crossout':['घटाउ काट्ने','Cross-Out Subtraction'],'math-race':['गुणन गाडी दौड','Multiplication Car Race'],
+    'math-deal':['बराबर बाँडने','Equal Sharing'],'math-pizza':['भिन्न पिज्जा','Fraction Pizza'],
+    'math-coins':['बजेट पसल','Budget Shopping'],'math-geometry':['आयत पजल','Rectangle Puzzle'],
+    'math-path':['सङ्ख्या भूलभुलैया','Number Maze'],'math-treasure':['गणित खजाना','Math Treasure Search']
   };
   const artColors={
     word:'warm',memory:'pink',typing:'sky',sentence:'lavender',catch:'green',
     numberline:'sky',fraction:'orange',shop:'gold',runner:'green',
     maze:'lavender',coding:'teal',sorting:'pink',
-    'nepali-trace':'warm','nepali-matra':'pink','nepali-sound':'sky','nepali-bazaar':'gold','nepali-story':'green'
+    'nepali-trace':'warm','nepali-matra':'pink','nepali-sound':'sky','nepali-bazaar':'gold','nepali-story':'green',
+    'math-count':'sky','math-bridge':'green','math-crossout':'orange','math-race':'gold','math-deal':'pink',
+    'math-pizza':'orange','math-coins':'gold','math-geometry':'lavender','math-path':'teal','math-treasure':'warm'
   };
+  /* Card names, game-type labels and colours come from each subject module's META. */
+  window.BalGameKit.modes().forEach(mode=>{const m=window.BalGameKit.meta(mode);if(m){gameNames[mode]=[m.gameNe,m.gameEn];artColors[mode]=m.color}});
   const icons={
     word:['🔤','🍎','🔠','🍌'],memory:['🃏','🐻','🎴','🦋'],
     typing:['⌨️','🦄','📝','🚀'],sentence:['📜','💬','🏯','✍️'],

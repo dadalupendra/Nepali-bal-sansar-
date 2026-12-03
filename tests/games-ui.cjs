@@ -55,6 +55,7 @@ sb.BalArcade={
 sb.BalArcadeArt={uri:()=> 'data:image/svg+xml,preview'};
 vm.createContext(sb);
 vm.runInContext(fs.readFileSync('game-catalog.js','utf8'),sb,{filename:'game-catalog.js'});
+vm.runInContext(fs.readFileSync('game-kit.js','utf8'),sb,{filename:'game-kit.js'});
 vm.runInContext(src,sb,{filename:'games.js'});
 assert.strictEqual($('play').hidden,false,'A ?play= subject-level deep link must immediately open an interactive game');
 assert($('arcade-board').children.some(n=>n.events.click?.length),
