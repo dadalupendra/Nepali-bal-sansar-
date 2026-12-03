@@ -420,29 +420,57 @@ function gameCoding(c){
 }
 function gameSorting(c){
  const {host,tr,stage,finish}=c;
- const pool=stage.subject==='life'?[
-  ['🧼 Wash hands','Safe habit','सुरक्षित बानी'],['🚸 Cross at crossing','Safe habit','सुरक्षित बानी'],
-  ['🪥 Brush teeth','Safe habit','सुरक्षित बानी'],['📚 Read books','Safe habit','सुरक्षित बानी'],
-  ['🙅 Share passwords','Unsafe habit','असुरक्षित बानी'],['⚡ Touch cables','Unsafe habit','असुरक्षित बानी'],
-  ['🏃 Run on road','Unsafe habit','असुरक्षित बानी'],['🔥 Play with fire','Unsafe habit','असुरक्षित बानी']
- ]:[
-  ['🌳 Tree','Living','जीवित'],['🐶 Dog','Living','जीवित'],['🐟 Fish','Living','जीवित'],
-  ['🌼 Flower','Living','जीवित'],['📘 Book','Nonliving','निर्जीव'],['🪑 Chair','Nonliving','निर्जीव'],
-  ['🚲 Bicycle','Nonliving','निर्जीव'],['💻 Computer','Nonliving','निर्जीव']
- ];
- let items=c.mixed(pool),index=0,score=0;
- const categories=stage.subject==='life'?['Safe habit','Unsafe habit']:['Living','Nonliving'];
- badge(host,tr('कार्ड हेर्नुहोस् र सही टोकरी छान्नुहोस्।','Read the card and place it in the right basket.'));
+ const life=stage.subject==='life',advanced=stage.level>=8,medium=stage.level>=5;
+ let cats,items;
+ if(life&&advanced){
+  cats=[['Private info','निजी सूचना'],['Public topic','सार्वजनिक विषय']];
+  items=[
+   ['🔑 Password',0],['🏡 Home address',0],['📱 Family phone number',0],['🏫 Child school ID',0],
+   ['🌦️ Weather',1],['🐈 Animal facts',1],['🌍 Continents',1],['🌳 Plant science',1]
+  ];
+ }else if(life&&medium){
+  cats=[['Good habit','राम्रो बानी'],['Risky habit','जोखिमपूर्ण बानी']];
+  items=[
+   ['🛌 Sleep on time',0],['💧 Drink clean water',0],['📖 Read every day',0],['🧼 Wash hands',0],
+   ['🔥 Play with matches',1],['🚸 Ignore road signals',1],['📱 Use phone all night',1],['🔓 Share passwords',1]
+  ];
+ }else if(life){
+  cats=[['Safe habit','सुरक्षित बानी'],['Unsafe habit','असुरक्षित बानी']];
+  items=[
+   ['🧼 Wash hands',0],['🚸 Cross at crossing',0],['🪥 Brush teeth',0],['📚 Read books',0],
+   ['🙅 Share passwords',1],['⚡ Touch live wires',1],['🏃 Run onto roads',1],['🔥 Play with fire',1]
+  ];
+ }else if(advanced){
+  cats=[['Renewable energy','नवीकरणीय ऊर्जा'],['Fossil fuel','जीवाश्म इन्धन']];
+  items=[
+   ['☀️ Solar power',0],['🌬️ Wind power',0],['🌊 Flowing water energy',0],['🌋 Geothermal energy',0],
+   ['🪨 Coal',1],['🛢️ Petroleum',1],['⛽ Natural gas',1],['🚗 Gasoline',1]
+  ];
+ }else if(medium){
+  cats=[['Plant','वनस्पति'],['Animal','जनावर']];
+  items=[
+   ['🌳 Tree',0],['🌹 Rose',0],['🌱 Seedling',0],['🍀 Clover',0],
+   ['🐘 Elephant',1],['🐈 Cat',1],['🦜 Parrot',1],['🐟 Fish',1]
+  ];
+ }else{
+  cats=[['Living','जीवित'],['Nonliving','निर्जीव']];
+  items=[
+   ['🌳 Tree',0],['🐶 Dog',0],['🐟 Fish',0],['🌼 Flower',0],
+   ['📘 Book',1],['🪑 Chair',1],['🚲 Bicycle',1],['💻 Computer',1]
+  ];
+ }
+ const cards=c.mixed(items);let index=0,score=0;
+ badge(host,tr('कार्ड हेर्नुहोस् र सही टोकरी छान्नुहोस्।','Read each card and put it in the correct learning basket.'));
  const status=feedback(host),board=elem('div','g-play-board'),card=elem('div','g-sort-card');
  const bins=elem('div','g-baskets');host.append(board);board.append(card,bins);
  function draw(){
-  if(index===items.length){finish(score>=6,score,items.length);return}
-  const item=items[index];card.textContent=item[0];clear(bins);
-  for(const cat of categories)bins.append(button('🧺 '+(cat==='Safe habit'?tr('सुरक्षित बानी',cat):cat==='Unsafe habit'?tr('असुरक्षित बानी',cat):cat==='Living'?tr('जीवित',cat):tr('निर्जीव',cat)),()=>{
-   if(cat===item[1]){score++;status.textContent=tr('✅ सही टोकरी!','✅ Correct basket!')}
-   else status.textContent=tr('सही वर्ग: ','Correct category: ')+item[2];
-   index++;draw();
-  },'g-basket'));
+  if(index===cards.length){finish(score>=6,score,cards.length);return}
+  const item=cards[index];card.textContent=item[0];clear(bins);
+  cats.forEach(([en,ne],choice)=>bins.append(button('🧺 '+tr(ne,en),()=>{
+    if(choice===item[1]){score++;status.textContent=tr('✅ सही टोकरी!','✅ Correct basket!')}
+    else status.textContent=tr('सही वर्ग: ','Correct category: ')+tr(cats[item[1]][1],cats[item[1]][0]);
+    index++;draw();
+  },'g-basket')));
  }
  draw();
 }
