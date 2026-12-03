@@ -90,6 +90,8 @@
     $('clear-filters').textContent=tr('सबै हटाउनुहोस्','Clear all');
     $('resource-title').textContent=tr('सामग्री प्रकार','Resource type');
     $('resource-name').textContent=tr('खेलहरू','Interactive games');
+    $('path-tip').textContent=tr('🏆 Level 1 जितेपछि Level 2 खुल्छ। त्यसपछि अर्को चरणमा जानुहोस्।',
+      '🏆 Win Level 1 to unlock Level 2, then continue your learning journey.');
     $('catalog-hint').textContent=tr('विषय र कक्षाअनुसार खोज्नुहोस्। कक्षाको वर्गीकरण अनुमानित हो, आधिकारिक पाठ्यक्रम होइन।',
       'Browse by subject and suggested school grade. Grade recommendations are approximate, not official curriculum matches.');
     $('back-games').textContent=tr('← सबै खेल','← All games');
@@ -162,6 +164,12 @@
       tr(gradeInfo.ne+' का खेलहरू',gradeInfo.en+' Grade Educational Games');
     $('result-count').textContent=data.count+' '+tr('खेल · पृष्ठ '+data.page+' / '+data.total,'games · page '+data.page+' of '+data.total);
     renderActiveFilters();
+    const branch=subject==='all'?'english':subject;
+    const journey=B.STAGES.filter(s=>s.subject===branch).sort((a,b)=>a.level-b.level);
+    const next=journey.find(s=>!won(s)&&unlocked(s))||journey[journey.length-1];
+    $('start-first-level').textContent=tr('▶ '+labels[branch][0]+' लेभल '+next.level+' खेल्नुहोस्',
+      '▶ Play '+labels[branch][1]+' Level '+next.level);
+    $('start-first-level').onclick=()=>start(next);
     if(data.count===0){
       const note=document.createElement('div');note.className='arc-no-results';
       note.textContent=tr('यो Filter मा खेल भेटिएन। अर्को विषय वा कक्षा छान्नुहोस्।','No matching games. Try a different subject or grade.');
