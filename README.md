@@ -13,6 +13,16 @@
 
 **महत्त्वपूर्ण:** यो GitHub Pages मा चल्ने static app हो। Backend, वास्तविक Login, Supabase Database, cloud sync र बाहिरी Analytics अहिले सक्रिय छैनन्। बालबालिकाको गोपनीयताका लागि तिनीहरू स्वतः थपिएका छैनन्। भविष्यको Parent-only database schema [supabase/schema.sql](supabase/schema.sql) मा वैकल्पिक नमुनाका रूपमा छ।
 
+## 🧸 Blender 3D objects + games (4–12 years)
+
+- [3D Learning World](https://dadalupendra.github.io/Nepali-bal-sansar-/3d-world.html) — 26 A–Z object models with English words, Nepali meanings, English pronunciation and drag-to-rotate.
+- Interactive 3D games: **Find Word**, **Find Letter**, and **Count 3D**. Choices scale from 2 for ages 4–6 to 3/4 for older age groups; stars are saved on this device.
+- Each ABCD word card links to its 3D model; all main app sections can access the 3D World from the top navigation.
+- **Python + Blender are used during the GitHub Actions build**, not in the browser. The Blender generator `scripts/blender_generate.py` creates 26 original low-poly GLB files at `models/A.glb` … `models/Z.glb` inside the deployed website.
+- GitHub Pages cannot run Python/backend services. Games run in browser JavaScript with Three.js; the Blender-produced 3D models load with GLTFLoader.
+- If you have Blender installed locally: `blender --background --python scripts/blender_generate.py -- --output models`, then `python scripts/check_models.py models` and `npm run dev`.
+- Requires Internet on the first visit for Three.js CDN (and 3D models); unsupported/offline environments show an illustrated fallback. Do not imply full offline 3D support or photorealism.
+
 ## नयाँ 3D Learning Experience
 
 - 🧸 उचालिएका 3D-style Buttons, रंगीन Learning Cards र ठूलो Letter View
