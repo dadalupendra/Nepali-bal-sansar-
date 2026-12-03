@@ -4,10 +4,10 @@
 (function(root){
 'use strict';
 const W=root.BalPractice.WORDS, L=root.BalPractice.LIFE;
-const TYPES=['word','memory','typing','sentence','catch','numberline','fraction','shop','runner','maze','coding','sorting'];
+const TYPES=['word','memory','typing','sentence','catch','numberline','fraction','shop','runner','maze','coding','sorting','nepali-trace','nepali-matra','nepali-sound','nepali-bazaar','nepali-story'];
 const MAP={
  english:['word','memory','typing','sentence','catch','word','memory','typing','sentence','catch'],
- nepali:['word','memory','typing','sentence','catch','word','memory','typing','sentence','catch'],
+ nepali:['nepali-trace','nepali-matra','nepali-sound','nepali-bazaar','nepali-story','nepali-trace','nepali-matra','nepali-sound','nepali-bazaar','nepali-story'],
  math:['numberline','fraction','shop','runner','coding','numberline','fraction','shop','runner','coding'],
  science:['sorting','memory','maze','catch','coding','sorting','memory','maze','catch','coding'],
  life:['sorting','maze','memory','coding','runner','sorting','maze','memory','coding','runner'],
@@ -48,7 +48,9 @@ function createGame(stage,host,done,lang='ne'){
  catch:gameCatch,numberline:gameNumberline,fraction:gameFraction,shop:gameShop,
  runner:gameRunner,maze:gameMaze,coding:gameCoding,sorting:gameSorting
  }[mode];
- play(ctx);
+ if(play)play(ctx);
+ else if(root.BalNepaliGames?.MODES.includes(mode))root.BalNepaliGames.run(mode,ctx);
+ else throw Error('Unknown game mechanic: '+mode);
  return ()=>{finished=true;while(cleanups.length){try{cleanups.pop()()}catch{}};};
 }
 function gameWord(c){
