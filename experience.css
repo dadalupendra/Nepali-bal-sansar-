@@ -53,3 +53,8 @@ main{padding-bottom:105px;max-width:1120px}.hero{background:linear-gradient(120d
 .exp-home-row{display:flex;flex-wrap:wrap;gap:12px;margin:23px 0}.exp-home-callout{flex:1;min-width:225px;background:linear-gradient(145deg,#e0f1ff,#e8dcff);border:3px solid white;border-bottom:7px solid #c3bee8;padding:22px;border-radius:22px;box-shadow:0 8px 23px #a8a3b633}.exp-home-callout h3{margin:7px 0 10px;font-size:23px}.exp-home-callout p{line-height:1.5}.exp-footer-note{font-size:13px;color:#627491;line-height:1.7}
 @media(max-width:650px){.exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.exp-card{min-height:149px;padding:13px 7px}.exp-glyph{font-size:64px}.exp-feature{grid-template-columns:1fr;gap:14px}.exp-big-letter{min-height:142px;font-size:110px}.exp-feature-emoji{font-size:92px}.exp-practice-panel{padding:12px}.exp-choice-grid{gap:7px}.exp-choice{min-height:114px;padding:9px 4px;font-size:15px}.exp-choice .symbol{font-size:40px}.exp-canvas{aspect-ratio:640/360}.exp-stage{gap:4px}.exp-pill{font-size:12px;padding:8px 9px}}
 @media(prefers-reduced-motion:reduce){.exp-3d-fallback,.exp-stars{animation:none}.tile,.exp-card{transition:none}}
+
+/* Large, touch-friendly spoken words inside children's stories */
+.exp-story-word{display:inline-block;margin:5px 2px;padding:8px 11px;min-height:48px;border-radius:15px;border:2px solid #f0d99f;border-bottom:4px solid #e1bf78;background:linear-gradient(#fffefa,#fff0cf);color:#2f4969;font-size:clamp(18px,3vw,25px);font-weight:700;line-height:1.4}
+.exp-story-word:hover{background:linear-gradient(#fff9e4,#ffe2a4);transform:translateY(-2px)}
+.exp-story-word:active{transform:translateY(2px)}
