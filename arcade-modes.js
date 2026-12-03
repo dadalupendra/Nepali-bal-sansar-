@@ -84,7 +84,7 @@ function gameWord(c){
 function gameMemory(c){
  const {host,tr,finish,later,stage}=c;
  const size=stage.level<=4?4:6;
- const set=c.mixed(W.filter(x=>x[0].length<9)).slice(0,size);
+ const set=c.mixed(topicWords(stage.subject).filter(x=>x[0].length<10)).slice(0,size);
  let cards=c.mixed(set.flatMap((word,i)=>[{id:i,label:word[0]},{id:i,label:word[1]}]));
  let first=null,busy=false,found=0,mistakes=0;
  badge(host,tr('अंग्रेजी शब्द र त्यसको नेपाली अर्थ भएको कार्ड खोल्दै जोडी मिलाउनुहोस्।','Flip two cards to match each English word with its Nepali meaning.'));
@@ -134,6 +134,14 @@ function gameTyping(c){
  }
  next();
 }
+/* Curated topic-specific word sets keep Science and Life games relevant. */
+const SCIENCE_WORDS=new Set(['Cat','Dog','Fish','Elephant','Lion','Tiger','Rabbit','Zebra','Sun','Moon','Star','Sky','Earth','Rain','Tree','Flower','Bird','Cow','Goat','Horse','Sheep','Hen','Duck','Bee','Butterfly','River','Cloud','Snow','Water','Nature','Weather','Healthy','Garden','Mountain','Egg','Milk','Carrot','Banana']);
+const LIFE_WORDS=new Set(['Clean','Safe','Help','Love','Friend','Family','Book','School','Teacher','Healthy','Careful','Water','Food','Doctor','Nurse','Respect','Together','Important','Honest','Phone','Computer','Road','Bridge','Bicycle','Hand','Eye','Ear','Tooth','Pencil','Pen','Bag','Notebook']);
+function topicWords(subject){
+ if(subject==='science')return W.filter(row=>SCIENCE_WORDS.has(row[0]));
+ if(subject==='life')return W.filter(row=>LIFE_WORDS.has(row[0]));
+ return W;
+}
 const LINES=[
  ['I wash my hands','म हात धुन्छु'],['We read books daily','हामी दैनिक किताब पढ्छौँ'],
  ['The sun gives light','सूर्यले उज्यालो दिन्छ'],['I drink clean water','म सफा पानी पिउँछु'],
@@ -144,7 +152,7 @@ const LINES=[
 ];
 function gameSentence(c){
  const {host,tr,stage,finish}=c;
- const sentences=c.mixed(LINES).slice(0,4);
+ const sentences=c.mixed(LINES.slice(0,stage.level<=3?6:stage.level<=7?10:LINES.length)).slice(0,4);
  let round=0,score=0;
  badge(host,tr('शब्दहरू सही क्रममा राखेर अंग्रेजी वाक्य बनाउनुहोस्।','Build a meaningful English sentence by placing word tiles in order.'));
  const status=feedback(host),board=elem('div','g-play-board');host.append(board);
@@ -174,7 +182,7 @@ function gameSentence(c){
 }
 function gameCatch(c){
  const {host,tr,stage,finish,every,later}=c;
- const pool=W.filter(x=>x[0].length<9);
+ const pool=topicWords(stage.subject).filter(x=>x[0].length<9);
  let score=0,miss=0,falling=0;
  const target=pool[Math.floor(c.rand()*pool.length)];
  badge(host,tr('तल झर्दै गरेका कार्डहरूमध्ये "'+target[1]+'" को अंग्रेजी शब्द वा चित्र समात्नुहोस्।',
@@ -293,11 +301,24 @@ function gameRunner(c){
  function move(n){lane=Math.max(0,Math.min(2,lane+n));avatar.style.left=(lane*33.333+16.667)+'%'}
  lanes.forEach((tile,i)=>tile.addEventListener('click',()=>move(i-lane)));
  function newWave(){
-  const a=2+Math.floor(c.rand()*20),b=1+Math.floor(c.rand()*10),answer=a+b;
-  const choices=c.mixed([answer,answer+2,answer-1]);
-  question.textContent='🧮 '+a+' + '+b+' = ?';
+  let answer,choices;
+  if(stage.subject==='life'){
+    const safe=['🧼 Wash hands','🚸 Cross safely','🤝 Help friends','📚 Read books','🦺 Wear helmet'];
+    const unsafe=['🔥 Play with fire','⚡ Touch live wires','🏃 Run into traffic','🔓 Share passwords'];
+    answer=safe[Math.floor(c.rand()*safe.length)];
+    choices=c.mixed([answer,...c.mixed(unsafe).slice(0,2)]);
+    question.textContent=tr('🛡️ सुरक्षित बानी भएको बाटो छान्नुहोस्','🛡️ Choose the safe action lane');
+  }else{
+    const limit=stage.level<=3?12:stage.level<=7?30:60;
+    const a=2+Math.floor(c.rand()*limit),b=1+Math.floor(c.rand()*Math.max(5,limit/2));
+    const op=stage.level>=8?'×':stage.level>=5?'−':'+';
+    answer=op==='×'?a*b:op==='−'?Math.max(a,b)-Math.min(a,b):a+b;
+    const off=Math.max(1,Math.floor(b/2));
+    choices=c.mixed([answer,answer+off,Math.max(0,answer-off)]);
+    question.textContent='🧮 '+(op==='−'?Math.max(a,b):a)+' '+op+' '+(op==='−'?Math.min(a,b):b)+' = ?';
+  }
   round={answer,choices};elapsed=0;
-  lanes.forEach((tile,i)=>{tile.textContent='🪙 '+choices[i];tile.style.setProperty('--runner-progress','0%')});
+  lanes.forEach((tile,i)=>{tile.textContent=(stage.subject==='life'?'':'🪙 ')+choices[i];tile.style.setProperty('--runner-progress','0%')});
  }
  function hit(){
   if(!round)return;
@@ -345,7 +366,7 @@ function gameMaze(c){
   if(boardMap[y][x]==='G'){
    if(collected.size===coins.length)finish(true,Math.max(1,45-moves),45);
    else{status.textContent=tr('पहिले सबै तारा बटुल्नुहोस्।','Collect all stars first.')}
-  }else if(moves>=70)finish(false,collected.size,coins.length);
+  }else if(moves>=Math.max(35,80-stage.level*3))finish(false,collected.size,coins.length);
  }
  const controls=elem('div','g-dpad');
  const north=button('⬆️',()=>move(0,-1)),west=button('⬅️',()=>move(-1,0)),south=button('⬇️',()=>move(0,1)),east=button('➡️',()=>move(1,0));
@@ -364,7 +385,7 @@ function gameCoding(c){
  function draw(){clear(grid);for(let row=0;row<5;row++)for(let col=0;col<5;col++){
   const v=map[row][col];grid.append(elem('div','g-maze-cell '+(v==='#'?'g-wall':''),x===col&&y===row?'🤖':v==='#'?'🧱':v==='G'?'🏁':''));
  }}
- function add(code){if(running||queue.length>=22)return;queue.push(code);commands.textContent=queue.map(c=>c[0]).join(' ')}
+ function add(code){if(running||queue.length>=Math.max(12,24-stage.level))return;queue.push(code);commands.textContent=queue.map(c=>c[0]).join(' ')}
  for(const ins of instructions)controls.append(button(ins[0],()=>add(ins)));
  controls.append(button(tr('⌫ हटाऊ','⌫ Undo'),()=>{queue.pop();commands.textContent=queue.map(c=>c[0]).join(' ')}));
  controls.append(button('▶ Run',()=>{
