@@ -5,18 +5,18 @@
   'use strict';
   const originalRender = render;
   const examples = [
-    ['क','कमल','🌸','flower'],['ख','खरायो','🐇','animal'],['ग','गाई','🐄','cow'],
+    ['क','कमल','🌸','flower'],['ख','खरायो','🐇','rabbit'],['ग','गाई','🐄','cow'],
     ['घ','घडी','⏰','clock'],['ङ','ङकार','🔤','toy'],['च','चरा','🐦','bird'],
-    ['छ','छाता','☂️','toy'],['ज','जहाज','✈️','toy'],['झ','झण्डा','🚩','toy'],
-    ['ञ','ञकार','🔤','toy'],['ट','टोपी','🧢','toy'],['ठ','ठेला','🛒','toy'],
-    ['ड','डमरु','🥁','toy'],['ढ','ढोका','🚪','house'],['ण','णकार','🔤','toy'],
-    ['त','तरकारी','🥦','flower'],['थ','थाल','🍽️','toy'],['द','दाँत','🦷','toy'],
-    ['ध','धनुष','🏹','toy'],['न','नाक','👃','toy'],['प','पानी','💧','toy'],
-    ['फ','फूल','🌺','flower'],['ब','बाघ','🐯','animal'],['भ','भालु','🐻','animal'],
-    ['म','माछा','🐟','fish'],['य','यात्रा','🚗','toy'],['र','रुख','🌳','tree'],
-    ['ल','लट्टू','🪀','toy'],['व','वन','🌲','tree'],['श','शंख','🐚','toy'],
-    ['ष','षट्कोण','⬡','toy'],['स','स्याउ','🍎','fruit'],['ह','हात्ती','🐘','animal'],
-    ['क्ष','क्षमा','🤝','toy'],['त्र','त्रिशूल','🔱','toy'],['ज्ञ','ज्ञान','📚','book']
+    ['छ','छाता','☂️','umbrella'],['ज','जहाज','✈️','plane'],['झ','झण्डा','🚩','flag'],
+    ['ञ','ञकार','🔤','toy'],['ट','टोपी','🧢','hat'],['ठ','ठेला','🛒','cart'],
+    ['ड','डमरु','🥁','drum'],['ढ','ढोका','🚪','house'],['ण','णकार','🔤','toy'],
+    ['त','तरकारी','🥦','veg'],['थ','थाल','🍽️','plate'],['द','दाँत','🦷','tooth'],
+    ['ध','धनुष','🏹','bow'],['न','नाक','👃','face'],['प','पानी','💧','water'],
+    ['फ','फूल','🌺','flower'],['ब','बाघ','🐯','tiger'],['भ','भालु','🐻','bear'],
+    ['म','माछा','🐟','fish'],['य','यात्रा','🚗','car'],['र','रुख','🌳','tree'],
+    ['ल','लट्टू','🪀','top'],['व','वन','🌲','tree'],['श','शंख','🐚','conch'],
+    ['ष','षट्कोण','⬡','hex'],['स','स्याउ','🍎','fruit'],['ह','हात्ती','🐘','elephant'],
+    ['क्ष','क्षमा','🤝','toy'],['त्र','त्रिशूल','🔱','trident'],['ज्ञ','ज्ञान','📚','book']
   ];
   const vowelWords = vowels.map(([char,word,emoji]) => ({id:'v'+char,symbol:char,word,emoji,group:'स्वर',kind:'toy'}));
   const consonants = letters.map(char => {
@@ -35,7 +35,7 @@
   let missionWins=new Set(readSaved('nepali-bal-mission-wins',[]));
   function readSaved(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:fallback}catch(e){return fallback}}
   function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-  function objectKind(word){if(/फूल|कमल/.test(word))return 'flower';if(/गाई/.test(word))return 'cow';if(/माछा/.test(word))return 'fish';if(/घर/.test(word))return 'house';if(/रुख/.test(word))return 'tree';if(/स्याउ|अनार/.test(word))return 'fruit';if(/चरा/.test(word))return 'bird';return 'toy'}
+  function objectKind(word){if(/फूल|कमल/.test(word))return 'flower';if(/गाई/.test(word))return 'cow';if(/माछा/.test(word))return 'fish';if(/घर/.test(word))return 'house';if(/रुख/.test(word))return 'tree';if(/स्याउ|अनार/.test(word))return 'fruit';if(/चरा/.test(word))return 'bird';if(/पानी/.test(word))return 'water';return 'toy'}
   function esc(v){return String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
   function getItem(type,index){const items=content[type];return items&&items[index]||null}
   function selectedItem(){return active||vowelWords[0]}
@@ -255,7 +255,101 @@
       function ball(color,x,y,z,r=1,sx=1,sy=1,sz=1){return shape(new THREE.SphereGeometry(r,24,18),color,x,y,z,sx,sy,sz)}
       function stem(color,x,y,z,r,h){return shape(new THREE.CylinderGeometry(r,r,h,14),color,x,y,z)}
       const kind=selectedItem().kind;
-      if(kind==='flower'){
+      const specials=['rabbit','clock','umbrella','plane','flag','hat','cart','drum','veg','plate','tooth','bow','face','water','tiger','bear','car','top','conch','hex','elephant','trident'];
+      if(specials.includes(kind)){
+        // Every model uses original primitive geometry; no third-party character assets.
+        if(['rabbit','tiger','bear','elephant'].includes(kind)){
+          const coat=kind==='rabbit'?0xf6e9dc:kind==='tiger'?0xf7a044:kind==='bear'?0x96634b:0x9da5af;
+          ball(coat,-.25,-.28,0,.85,1.2,.85,1);ball(coat,.67,.35,.08,.66);
+          for(const x of [-.7,.35])for(const z of [-.45,.45])stem(coat,x,-1.08,z,.15,.7);
+          ball(0x242c3e,1,.51,.55,.09);ball(0x242c3e,1,.51,-.4,.09);
+          if(kind==='rabbit'){ball(coat,.35,1.3,.0,.27,.7,1.8,.5);ball(coat,.85,1.3,.0,.27,.7,1.8,.5);ball(0xfdfdfd,-1.2,-.5,.2,.3)}
+          if(kind==='tiger'){for(let i=0;i<4;i++){const stripe=shape(new THREE.BoxGeometry(.11,.8,.08),0x41352d,-.9+i*.43,.2,.78);stripe.rotation.z=i%2?.28:-.28}}
+          if(kind==='bear'){ball(coat,.27,.88,-.4,.29);ball(coat,1.03,.88,-.4,.29)}
+          if(kind==='elephant'){const trunk=stem(coat,1.27,-.25,.06,.19,1.28);trunk.rotation.z=.25;ball(coat,.38,.25,.72,.5,.7,1,0.3)}
+        }
+        else if(kind==='clock'){
+          const disc=shape(new THREE.CylinderGeometry(1.4,1.4,.25,48),0xfff7dd,0,.08,0);
+          disc.rotation.x=Math.PI/2;const rim=shape(new THREE.TorusGeometry(1.33,.12,12,48),0xefb74f,0,.08,.17);
+          const hand=shape(new THREE.BoxGeometry(.10,1.12,.09),0x29456b,0,.47,.25);hand.rotation.z=.25;
+          const small=shape(new THREE.BoxGeometry(.8,.1,.08),0x29456b,.3,.08,.27);
+          ball(0x29456b,0,.08,.34,.15);
+        }
+        else if(kind==='umbrella'){
+          const dome=shape(new THREE.SphereGeometry(1.5,32,16,0,Math.PI*2,0,Math.PI/2),0xed80b3,0,.55,0);
+          const handle=stem(0x657ba0,0,-.42,0,.085,2.1);ball(0x657ba0,.18,-1.45,0,.19);
+        }
+        else if(kind==='plane'){
+          const body=shape(new THREE.CylinderGeometry(.22,.32,3.2,20),0xf0f4fc,0,.1,0);body.rotation.z=Math.PI/2;
+          shape(new THREE.BoxGeometry(1.05,.12,3),0x5b9de4,0,0,0);
+          shape(new THREE.BoxGeometry(.6,.8,.15),0xe46868,-1.35,.4,0);
+          shape(new THREE.ConeGeometry(.28,.6,20),0xe4a054,1.82,.1,0).rotation.z=-Math.PI/2;
+        }
+        else if(kind==='flag'){
+          stem(0x7f858f,-.9,0,0,.07,3.4);
+          const flag=shape(new THREE.PlaneGeometry(2,1.2),0xc5294b,.13,.9,.05);flag.material.side=THREE.DoubleSide;
+          const trim=shape(new THREE.PlaneGeometry(1.3,.13),0x2547a0,.05,.27,.06);trim.material.side=THREE.DoubleSide;
+          ball(0xffffff,.3,1,.15,.2);
+        }
+        else if(kind==='hat'){
+          shape(new THREE.CylinderGeometry(1.45,1.45,.12,42),0x4d98df,0,-.6,0);
+          shape(new THREE.CylinderGeometry(.82,.95,1.4,32),0x437eb7,0,.16,0);
+          shape(new THREE.CylinderGeometry(.9,.9,.12,32),0xf4d46f,0,.84,0);
+        }
+        else if(kind==='cart'||kind==='car'){
+          shape(new THREE.BoxGeometry(2.5,.85,1.25),kind==='car'?0xe96a60:0x6bb5df,0,-.25,0);
+          if(kind==='car')shape(new THREE.BoxGeometry(1.25,.55,1.1),0xffdb8a,-.3,.47,0);
+          for(const x of [-.85,.85])for(const z of [-.7,.7]){const w=shape(new THREE.CylinderGeometry(.31,.31,.16,20),0x38425c,x,-.82,z);w.rotation.x=Math.PI/2}
+        }
+        else if(kind==='drum'){
+          shape(new THREE.CylinderGeometry(.8,1,.95,28),0xcc7b47,0,.08,0);
+          shape(new THREE.CylinderGeometry(.82,.82,.12,28),0xf6db9f,0,.61,0);
+          shape(new THREE.CylinderGeometry(.9,.9,.1,28),0xf6db9f,0,-.48,0);
+        }
+        else if(kind==='veg'){
+          stem(0x66a865,0,-.65,0,.3,1.6);
+          for(let i=0;i<7;i++)ball(0x52a64b,Math.cos(i)*.65,.65+Math.sin(i)*.25,Math.sin(i)*.45,.6);
+        }
+        else if(kind==='plate'){
+          const dish=shape(new THREE.CylinderGeometry(1.4,1.4,.15,46),0xf5f2ed,0,-.25,0);dish.rotation.x=.15;
+          const rim=shape(new THREE.TorusGeometry(1.25,.12,12,48),0x88b8d2,0,-.15,.07);rim.rotation.x=Math.PI/2;
+        }
+        else if(kind==='tooth'){
+          ball(0xfafafa,0,.42,0,1,.8,.95,.7);
+          for(const x of [-.4,.4]){const root=shape(new THREE.ConeGeometry(.34,1.2,20),0xf7f7f7,x,-.77,0);root.rotation.z=Math.PI}
+        }
+        else if(kind==='bow'){
+          const arc=shape(new THREE.TorusGeometry(1.25,.11,9,40,Math.PI),0xb67a4a,0,.2,0);arc.rotation.z=Math.PI/2;
+          shape(new THREE.CylinderGeometry(.018,.018,2.5,8),0xf5f2e2,.02,.2,0);
+          const arrow=stem(0x857c6d,0,.15,.4,.04,3);
+          shape(new THREE.ConeGeometry(.19,.45,8),0x8c9daa,0,1.88,.4);
+        }
+        else if(kind==='face'){
+          ball(0xf3c69c,0,0,0,1.2,1,1.2,.8);
+          shape(new THREE.ConeGeometry(.3,.9,16),0xe6ad7f,0,-.14,1.05).rotation.x=Math.PI/2;
+          for(const x of [-.48,.48])ball(0x334255,x,.4,.84,.09);
+        }
+        else if(kind==='water'){
+          ball(0x58c5ef,0,-.35,0,1,1,.95,.88);
+          shape(new THREE.ConeGeometry(.72,1.25,32),0x58c5ef,0,.85,0);
+        }
+        else if(kind==='top'){
+          shape(new THREE.ConeGeometry(1.15,1.4,32),0xf7a44c,0,-.3,0).rotation.z=Math.PI;
+          shape(new THREE.CylinderGeometry(1.15,1.15,.55,32),0x86b3fc,0,.52,0);stem(0xb97b3e,0,1.08,0,.11,.7);
+        }
+        else if(kind==='conch'){
+          for(let i=0;i<7;i++)ball(0xeed6bc,-.75+i*.24,-.35+i*.22,0,.3+i*.12);
+        }
+        else if(kind==='hex'){
+          shape(new THREE.CylinderGeometry(1.3,1.3,.55,6),0x9e8fea,0,.1,0).rotation.x=Math.PI/2;
+        }
+        else if(kind==='trident'){
+          stem(0xb98045,0,-.3,0,.11,3.4);
+          for(const x of [-.65,0,.65]){const shaft=stem(0xaeb8c8,x,.86,0,.10,1.1);shape(new THREE.ConeGeometry(.22,.6,12),0xc1cedf,x,1.7,0)}
+          shape(new THREE.BoxGeometry(1.4,.12,.12),0xaeb8c8,0,.6,0);
+        }
+      }
+      else if(kind==='flower'){
         stem(0x4fa66c,0,-.8,0,.11,2.5);
         for(let i=0;i<7;i++){const a=2*Math.PI*i/7;ball(0xff74bb,Math.cos(a)*.9,1+Math.sin(a)*.9,.2,.65,.8,1,.3)}
         ball(0xffc843,0,1,.55,.56,1,1,.6);ball(0x3db36d,-.5,-.7,.1,.5,1,.3,.8);
