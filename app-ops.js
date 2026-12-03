@@ -144,7 +144,7 @@
           'Progress stays on this device. Download or restore a JSON backup.') +
       '</p><div class="ops-actions"><button class="secondary" type="button" onclick="opsExport()">' +
         bilingual('⬇️ ब्याकअप डाउनलोड', '⬇️ Download Backup') +
-      '</button><label class="secondary ops-file-label" for="ops-restore">' +
+      '</button><label class="ops-file-label" for="ops-restore">' +
         bilingual('⬆️ ब्याकअप फिर्ता', '⬆️ Restore Backup') +
       '</label><input id="ops-restore" class="ops-file-input" type="file" accept=".json,application/json" onchange="opsImport(this)"></div></section>' +
       '<section class="panel ops-panel"><h3>' +
@@ -188,6 +188,6 @@
     refresh();
   }
   const css = document.createElement('style');
-  css.textContent = '.ops-panel{margin-top:20px}.ops-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ops-file-label{display:inline-flex;align-items:center;cursor:pointer}.ops-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.ops-file-input:focus-visible+.ops-file-label{outline:3px solid #245ca1}.ops-panel textarea{display:block;width:100%;margin:9px 0;padding:12px;border:2px solid #9baec9;border-radius:12px;font:inherit;min-height:100px}.ops-panel button,.ops-panel label.secondary{min-height:48px}#ops-network{font-size:13px;margin:10px auto}';
+  css.textContent = '.ops-panel{margin-top:20px}.ops-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ops-file-label{display:inline-flex;align-items:center;font-weight:800;color:#24466f}.ops-file-input{max-width:250px;min-height:48px;font:inherit;color:#24466f}.ops-file-input:focus-visible{outline:3px solid #245ca1;border-radius:6px}.ops-panel textarea{display:block;width:100%;margin:9px 0;padding:12px;border:2px solid #9baec9;border-radius:12px;font:inherit;min-height:100px}.ops-panel button,.ops-panel label.secondary{min-height:48px}#ops-network{font-size:13px;margin:10px auto}';
   document.head.appendChild(css);
 })();
