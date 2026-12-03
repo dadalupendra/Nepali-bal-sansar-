@@ -86,6 +86,7 @@ const catalogSource=read('game-catalog.js');
 const thumbnailsSource=read('arcade-art.js');
 new vm.Script(catalogSource,{filename:'game-catalog.js'});
 new vm.Script(thumbnailsSource,{filename:'arcade-art.js'});
+lessonSandbox.URLSearchParams=URLSearchParams;
 vm.runInContext(catalogSource,lessonSandbox,{filename:'game-catalog.js'});
 vm.runInContext(thumbnailsSource,lessonSandbox,{filename:'arcade-art.js'});
 const catalog=lessonSandbox.window.BalCatalog;
@@ -99,17 +100,17 @@ assert(grade4Page2.page===2 && grade4Page2.items.length===12,'Grade 4 page two n
 assert(new Set(grade4Page2.items.map(s=>s.id)).size===12,'Duplicate cards in page two');
 assert(catalog.params({grade:'4',page:2})==='grade=4&page=2','Deep link should preserve grade 4 page two');
 assert(catalog.filter(practice.STAGES,{subject:'math',grade:'4'}).every(s=>s.subject==='math'),'Math subject filter broken');
-assert(catalog.filter(practice.STAGES,{grade:'4',q:'robot'}).length>=0,'Search returned invalid results');
-for(const type of lessonSandbox.window.BalArcade.TYPES){
-  const svg=illustrations.art(type,{nameEn:'Learning Game',level:4});
-  assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
-}
+assert(catalog.filter(practice.STAGES,{grade:'4',q:'Math'}).length>=1,'Game search should match subject names');
 const gameSource=read('games.js');
 const gamePage=read('games.html');
 const arcadeSource=read('arcade-modes.js');
 new vm.Script(arcadeSource,{filename:'arcade-modes.js'});
 vm.runInContext(arcadeSource,lessonSandbox,{filename:'arcade-modes.js'});
 const arcade=lessonSandbox.window.BalArcade;
+for(const type of arcade.TYPES){
+ const svg=illustrations.art(type,{nameEn:'Learning Game',level:4});
+ assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
+}
 assert(arcade.TYPES.length===12 && new Set(arcade.TYPES).size===12,'Expected twelve distinct mini-game mechanics');
 assert(BalArcadePresent(arcade),'Arcade mini-games not configured');
 function BalArcadePresent(engine){
