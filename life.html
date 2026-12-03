@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#4a3fb5">
 <meta name="description" content="बालबालिका ४–१२ वर्षका लागि नेपाली/English 3D जीवन सीप: खाना, कहिले खाने, मोबाइल, किताब, निद्रा, सरसफाइ, सडक सुरक्षा र दैनिक बानी।">
 <title>बाल जीवन संसार | Kids Daily Life Learning</title>
-<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./life.css">
+<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./life.css"><link rel="stylesheet" href="./life-demo.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.179.0/examples/jsm/"}}</script>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./install-ui.css"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="बाल संसार"></head>
 <body>
@@ -25,6 +25,43 @@
 <p id="intro">के खाने, कहिले खाने, मोबाइल कसरी चलाउने, किताब किन पढ्ने, कति सुत्ने र सुरक्षित कसरी बस्ने? चित्र, 3D वस्तु, आवाज र खेलबाट बुझौँ।</p>
 <div class="hero-stats"><span id="stats" aria-live="polite">⭐ ० सही उत्तर</span><span id="count">📚 ० सिकाइ कार्ड</span></div>
 </div><div class="hero-art" aria-hidden="true">🥗📚🧼🌳</div>
+</section>
+<section class="cinema" id="life-cinema" aria-labelledby="cinema-heading">
+<div class="cinema-head"><div>
+<p class="cinema-eyebrow">3D STORY THEATER · NEPALI SLOW VOICE</p>
+<h2 id="cinema-heading">🎬 हेरेर सिकौँ — चल्ने 3D जीवन कथा</h2>
+<p>गुलियो धेरै खाँदा दाँतलाई के हुन्छ? फोन धेरै चलाउँदा के हुन्छ? बालकले के गर्दैछ र त्यसको परिणाम कस्तो हुन सक्छ? दृश्य, बिस्तारै बोलिने नेपाली र शब्दसहित बुझौँ।</p>
+</div><span class="cinema-badge">🎞️ 8 STORIES · 40 SEC APPROX.</span></div>
+<div class="cinema-layout">
+<div class="cinema-screen" id="cinema-screen" aria-label="Animated 3D child life demonstration">
+<div id="cinema-stage" class="cinema-stage"></div>
+<div id="cinema-backup" class="cinema-backup" aria-hidden="true">
+<span id="cinema-backup-child" class="cinema-backup-character">🧒</span><span id="cinema-backup-object" class="cinema-backup-object">🦷</span>
+</div>
+<div id="cinema-screen-label" class="cinema-screen-label">🎬 01 / 08 · SUGAR & TEETH</div>
+<div class="cinema-screen-status" id="cinema-3d-state" role="status">🧊 3D</div>
+<div class="cinema-captions"><p id="cinema-sub-ne" class="cinema-subtitle-ne">यो बालकलाई मिठाई मन पर्छ।</p>
+<p id="cinema-sub-en" class="cinema-subtitle-en">This child enjoys sweets.</p></div>
+</div>
+<div class="cinema-guide">
+<div class="cinema-step"><span id="cinema-step-count">दृश्य १ / ५</span><span>·</span><span id="cinema-time-label">0:00</span></div>
+<h3 id="cinema-title">🦷 गुलियो र दाँत</h3>
+<div class="cinema-dots" id="cinema-dots" aria-label="Story progress"></div>
+<p id="cinema-guide-story" class="cinema-guide-story">दाँतमा प्वाल कसरी पर्न सक्छ, हेरेर बुझौँ।</p>
+<div class="cinema-controls">
+<button type="button" id="cinema-play" class="cinema-primary">▶ चलाउनुहोस्</button>
+<button type="button" id="cinema-prev" aria-label="Previous scene">⏮ अघिल्लो</button>
+<button type="button" id="cinema-next" aria-label="Next scene">अर्को ⏭</button>
+<button type="button" id="cinema-speak">🔊 नेपाली सुन्नुहोस्</button>
+</div>
+<label class="cinema-speed" for="cinema-rate">🎙️ बोल्ने गति
+<select id="cinema-rate"><option value="0.62">🐢 धेरै बिस्तारै</option><option value="0.75" selected>बिस्तारै</option><option value="0.92">सामान्य</option></select></label>
+<p id="cinema-voice-note" class="cinema-voice-note">नेपाली आवाज Browser र उपकरणमा उपलब्ध भए बोल्छ। नभए तल नेपाली Subtitles देखिन्छन्।</p>
+</div>
+</div>
+<div class="cinema-playlist-header"><h3>🎥 आज कुन जीवन कथा हेर्ने?</h3><p>कुनै पनि कार्ड छानेर Play थिच्नुहोस्।</p></div>
+<div id="cinema-list" class="cinema-list" aria-label="Eight animated 3D daily life demos"></div>
+<p class="cinema-frame-note">चित्रहरू सिकाउनका लागि 3D Simulation हुन्, वास्तविक घटना वा Medical Diagnosis होइनन्। दाँतमा प्वाल पर्नेजस्ता असर समयसँगै हुन सक्छन्; एकपटक खाएको मिठाईले तुरुन्तै यस्तो हुँदैन।</p>
 </section>
 <section class="age-area" aria-labelledby="ages-heading">
 <h2 id="ages-heading">उमेर छान्नुहोस्</h2>
@@ -73,5 +110,8 @@
 </section>
 
 </main><footer>🇳🇵 नेपाली बाल संसार · Free learning for children · No account or tracking</footer>
-<script src="./life-data.js"></script><script src="./life.js" type="module"></script>
+<script src="./life-data.js"></script>
+<script src="./life-demo-data.js"></script>
+<script src="./life-demo.js" type="module"></script>
+<script src="./life.js" type="module"></script>
 <script src="./parent-core.js"></script><script src="./parent-guard.js"></script><script src="./install-ui.js"></script></body></html>
