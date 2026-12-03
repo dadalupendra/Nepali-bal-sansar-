@@ -14,6 +14,8 @@ const stories=[['🐢','खरायो र कछुवा','खरायो �
 const tabs=[['home','🏠','घर'],['study','📚','सिकाइ'],['games','🎮','खेल'],['stories','📖','कथा'],['rewards','🏆','पुरस्कार'],['parents','👨‍👩‍👧','अभिभावक']];
 const root=document.getElementById('root'),nav=document.getElementById('nav');
 const number=n=>String(n).replace(/[0-9]/g,c=>'०१२३४५६७८९'[Number(c)]);
+// Alphabet mission practice still uses a randomized set of distractors.
+const mix=a=>[...a].sort(()=>Math.random()-.5);
 const readProgress=()=>{try{return JSON.parse(localStorage.getItem('bal-sansar-progress'))||{stars:0,played:0,lessons:[]}}catch(e){return{stars:0,played:0,lessons:[]}}};
 let progress=readProgress(),page='home',cleanup=()=>{};
 function save(){try{localStorage.setItem('bal-sansar-progress',JSON.stringify(progress))}catch(e){} document.getElementById('header-stars').textContent='⭐ '+number(progress.stars)}
