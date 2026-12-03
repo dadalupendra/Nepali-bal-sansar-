@@ -33,6 +33,12 @@ jobs:
         run: node tests/smoke.cjs
       - name: Quality, security and backup tests
         run: node tests/quality.cjs
+      - name: Life demonstration 3D, bilingual narration and accessibility tests
+        run: |
+          node --check life-demo-data.js
+          node --input-type=module --check < life-demo-3d.js
+          node --input-type=module --check < life-demo.js
+          node tests/life-demo.cjs
       - name: Playable arcade interaction smoke tests
         run: node tests/arcade-smoke.cjs
       - name: Static integration checks
