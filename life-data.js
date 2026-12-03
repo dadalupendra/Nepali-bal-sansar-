@@ -45,7 +45,7 @@ window.LIFE_CONTENT = [
 ['❓','Ask about new words','नयाँ शब्द सोध्ने','When you find a new word, ask its meaning and use it in a sentence.','नयाँ शब्दको अर्थ सोधौँ र वाक्यमा प्रयोग गरौँ।','book',4],
 ['🖍️','Draw what you read','पढेको चित्र बनाउने','After reading a story, draw or tell your favorite part.','कथा पढेपछि मन परेको भागको चित्र बनाऔँ वा सुनाऔँ।','pencil',4],
 ['🔍','Be curious','जिज्ञासु बन्ने','Ask how and why; check answers with trusted adults and books.','कसरी र किन भनेर सोधौँ; पुस्तक र ठूलासँग बुझौँ।','light',7],
-['🎓','Practice many skills','धेरै सीप सिक्ने','Reading, play, kindness and practice can all support learning over time.','पढाइ, खेल, दयालु बानी र अभ्यासले समयसँगै सिकाइलाई सहयोग गर्छन्।','school',7],
+['🎓','Practice many skills','धेरै सीप सिक्ने','Reading, play, kindness and practice can all support learning over time.','पढाइ, खेल, दयालु बानी र अभ्यासले समयसँगै सिकाइलाई सहयोग गर्छन्।','bag',7],
 ['🌱','Your future has many possibilities','भविष्यका धेरै सम्भावना','No book can predict your future. Exploring interests can help you discover what you enjoy.','कुनै किताबले भविष्य ठोकुवा गर्दैन। रुचि खोज्दै जाँदा के मन पर्छ थाहा हुन्छ।','star',10]
 ]},
 { id:'sleep',en:'Sleep and rest',ne:'निद्रा र आराम',icon:'🛏️',introEn:'Most 4–5-year-olds need 10–13 hours including naps; children 6–12 generally need 9–12 hours per day.',introNe:'प्रायः ४–५ वर्षका बालबालिकालाई झप्कीसहित १०–१३ घण्टा र ६–१२ वर्षकालाई दिनमा ९–१२ घण्टा निद्रा आवश्यक हुन्छ।',items:[
