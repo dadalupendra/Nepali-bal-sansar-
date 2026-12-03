@@ -1,5 +1,6 @@
 /* Daily Life mini-games: ten different mechanics, one per level 1–10 of the Daily Life subject.
-   Levels scale by tier: 1–3 Pre-K/KG, 4–6 Grades 1–3, 7–10 Grades 4–8.
+   Each game has ten levels: numbers, counts and time limits step through ramp(level, lo, hi).
+   Levels 1–2 Pre-K, 3 KG, 4–5 Grades 1–2, 6–7 Grades 3–5, 8–10 Grades 6–8 (design ladder, not official alignment).
    Requires game-kit.js (window.BalGameKit) to be loaded first. No external assets or tracking. */
 (function(root){
 'use strict';
@@ -18,14 +19,14 @@ const META={
  'life-shopping':{nameEn:'Shopping Adventure',nameNe:'किनमेल साहसिक',gameEn:'Change Please',gameNe:'फिर्ता दिनुहोस्',color:'gold',scene:['SHOPPING ADVENTURE','🛒 🪙',['#fff0b3','#fffbe6']]}
 };
 
-const tier=L=>L<=3?0:L<=6?1:2;
+const ramp=K.ramp;
 const shuffle=(c,a)=>c.mixed(a);
 const pick=(c,a,n)=>shuffle(c,a).slice(0,n);
 
 /* 1. Brush Your Teeth — sweep each tooth zone the required number of times before time runs out. */
 function teeth(c){
- const {host,tr,stage,finish,every}=c,t=tier(stage.level);
- const zones=[4,6,8][t],need=[1,2,3][t];let secs=[60,45,35][t];
+ const {host,tr,stage,finish,every}=c,L=stage.level;
+ const zones=ramp(L,4,10),need=ramp(L,1,3);let secs=ramp(L,70,25);
  const total=zones*need;let cleaned=0,done=false;
  K.instruct(c,'हरेक दाँतमा ब्रस गर्नुहोस् (🟫 = अझै मैलो)। समय सकिनु अघि सबै दाँत सफा गर्नुहोस्।','Sweep each tooth (🟫 = still dirty). Clean every tooth before time runs out.');
  const st=K.status(c),area=K.board(c),timer=K.el('p','g-caption','');
@@ -55,10 +56,10 @@ function teeth(c){
 
 /* 2. Healthy Eating — put healthy foods on the plate; sugary foods are strikes. */
 const HEALTHY=[['🥦','ब्रोकाउली','Broccoli'],['🥕','गाजर','Carrot'],['🍎','स्याउ','Apple'],['🥚','अण्डा','Egg'],['🍚','भात','Rice'],['🥛','दूध','Milk'],['🍌','केरा','Banana'],['🫘','दाल','Lentils']];
-const SUGARY=[['🍩','डोनट','Donut'],['🍬','क्यान्डी','Candy'],['🥤','सोडा','Soda'],['🍫','चकलेट','Chocolate'],['🍟','चिप्स','Chips'],['🍭','लोलिपप','Lollipop']];
+const SUGARY=[['🍩','डोनट','Donut'],['🍬','क्यान्डी','Candy'],['🥤','सोडा','Soda'],['🍫','चकलेट','Chocolate'],['🍟','चिप्स','Chips'],['🍭','लोलिपप','Lollipop'],['🍰','केक','Cake'],['🧁','कपकेक','Cupcake'],['🍪','बिस्कुट','Cookie'],['🍦','आइसक्रिम','Ice cream']];
 function eating(c){
- const {host,tr,stage,finish}=c,t=tier(stage.level);
- const target=[3,4,5][t],size=8,max=3;
+ const {host,tr,stage,finish}=c,L=stage.level;
+ const target=ramp(L,2,6),size=ramp(L,6,15),max=3;
  const healthy=pick(c,HEALTHY,target+1),sugary=pick(c,SUGARY,size-(target+1));
  const items=shuffle(c,[...healthy.map(x=>({x,ok:true})),...sugary.map(x=>({x,ok:false}))]);
  let plate=0,strikes=0,done=false;
@@ -93,9 +94,10 @@ const STEPS={
  dry:['🧻','सफा कपडाले पुछ्नुहोस्','Dry with a clean towel']
 };
 function handwash(c){
- const {host,tr,stage,finish}=c,t=tier(stage.level);
- const order=t===0?['wet','soap','rinse']:['wet','soap','scrub','rinse','dry'];
- const reps=t===2?8:t===1?4:0,rounds=t===2?2:1,max=3;
+ const {host,tr,stage,finish}=c,L=stage.level;
+ const n=ramp(L,3,5);
+ const order=n===3?['wet','soap','rinse']:n===4?['wet','soap','scrub','rinse']:['wet','soap','scrub','rinse','dry'];
+ const reps=ramp(L,2,8),rounds=ramp(L,1,2),max=ramp(L,11,2); /* wrong-order chances: 11 at level 1, 2 at level 10 */
  let round=0,pos=0,strikes=0,score=0,scrubs=0,done=false;
  const total=order.length*rounds;
  K.instruct(c,'हात धुने क्रम मिलाउनुहोस्: पहिले धेरै चरण, त्यसपछि अर्को। क्रम बिग्रिएमा ❌।','Tap the hand-washing steps in the correct order. A wrong order gives a ❌.');
@@ -132,8 +134,8 @@ function handwash(c){
 
 /* 4. Road Crossing — cross lanes only on green, when the car is not in the danger zone. */
 function road(c){
- const {host,tr,stage,finish,every}=c,t=tier(stage.level);
- const lanes=[2,3,4][t],max=5,speedBoost=1+t*0.4;
+ const {host,tr,stage,finish,every}=c,L=stage.level;
+ const lanes=ramp(L,2,6),max=5,speedBoost=ramp(L,10,25)/10,greenTicks=ramp(L,10,6),redTicks=ramp(L,5,3);
  let pos=0,strikes=0,done=false,phase=0,green=true,ticks=0;
  const cars=[];for(let i=0;i<lanes;i++)cars.push({x:c.rand(),v:(0.02+c.rand()*0.03)*speedBoost});
  K.instruct(c,'🟢 हरियो बत्ती र गाडी टाढा हुँदा मात्र कदम हाल्नुहोस्। सबै बाटो पार गर्नुहोस्।','Step forward only on green and when no car is near. Cross all lanes.');
@@ -162,7 +164,7 @@ function road(c){
   if(done)return;
   cars.forEach(cr=>{cr.x=(cr.x+cr.v)%1});
   ticks++;
-  const limit=green?8:5;
+  const limit=green?greenTicks:redTicks;
   if(ticks>=limit){ticks=0;green=!green}
   render();
  };
@@ -172,10 +174,10 @@ function road(c){
 
 /* 5. School Preparation — pack only what today's timetable needs. */
 const BOOKS=[['📘','गणित','Math'],['📗','नेपाली','Nepali'],['📙','अंग्रेजी','English'],['🔬','विज्ञान','Science'],['🎨','कला','Art'],['⚽','खेलकुद','PE']];
-const JUNK=[['🧸','खेलौना','Toy'],['🎮','गेम','Game console'],['📺','रिमोट','TV remote'],['🍭','क्यान्डी','Candy'],['🦖','डाइनोसर','Dinosaur'],['🛏️','तकिया','Pillow'],['🪀','योयो','Yoyo']];
+const JUNK=[['🧸','खेलौना','Toy'],['🎮','गेम','Game console'],['📺','रिमोट','TV remote'],['🍭','क्यान्डी','Candy'],['🦖','डाइनोसर','Dinosaur'],['🛏️','तकिया','Pillow'],['🪀','योयो','Yoyo'],['🚂','खेलौना रेल','Toy train'],['🧩','पजल','Puzzle'],['🪁','चङ्गा','Kite'],['🎈','बेलुन','Balloon']];
 function school(c){
- const {host,tr,stage,finish}=c,t=tier(stage.level);
- const n=[2,3,4][t],spare=[3,4,5][t],max=3;
+ const {host,tr,stage,finish}=c,L=stage.level;
+ const n=ramp(L,2,5),spare=ramp(L,2,11),max=3;
  const books=pick(c,BOOKS,n);
  const needed=[...books.map(b=>({x:b,ok:true})),{x:['💧','पानीको बोतल','Water bottle'],ok:true}];
  const junk=pick(c,JUNK,spare).map(x=>({x,ok:false}));
@@ -202,10 +204,10 @@ function school(c){
 }
 
 /* 6. Daily Routine — match each activity card to its time slot (two taps per match). */
-const TASKS=[['⏰','उठ्ने','Wake up','6:00'],['🪥','दाँत माझ्ने','Brush teeth','6:10'],['🍳','नास्ता','Breakfast','6:30'],['🎒','झोला तयार','Pack bag','7:00'],['🚌','विद्यालय जाने','Go to school','7:15'],['📚','गृहकार्य','Homework','16:00'],['🍲','बेलुकाको खाना','Dinner','19:00'],['🌙','सुत्ने','Go to bed','20:30']];
+const TASKS=[['⏰','उठ्ने','Wake up','6:00'],['🪥','दाँत माझ्ने','Brush teeth','6:10'],['🍳','नास्ता','Breakfast','6:30'],['🎒','झोला तयार','Pack bag','7:00'],['🚌','विद्यालय जाने','Go to school','7:15'],['📚','गृहकार्य','Homework','16:00'],['🍲','बेलुकाको खाना','Dinner','19:00'],['🌙','सुत्ने','Go to bed','20:30'],['🍱','दिउँसोको खाना','Lunch','12:30'],['⚽','बाहिर खेल्ने','Play outside','17:00'],['🛁','नुहाउने','Take a bath','18:00']];
 function routine(c){
- const {host,tr,stage,finish}=c,t=tier(stage.level);
- const n=[2,4,6][t],max=4;
+ const {host,tr,stage,finish}=c,L=stage.level;
+ const n=ramp(L,2,11),max=4;
  const picked=pick(c,TASKS,n);
  const times=shuffle(c,picked.map(p=>p[3]));
  let selected=null,matched=0,strikes=0,done=false;
@@ -245,9 +247,9 @@ function routine(c){
 const GOOD=[['🥛','पानी पिउनु','Drink water'],['📚','पढ्नु','Read'],['🧹','घरको काम','Help at home'],['🙏','धन्यवाद भन्नु','Say thank you'],['🛏️','समयमै सुत्नु','Sleep on time']];
 const BAD=[['📺','धेरै टिभी','Too much TV'],['🍭','धेरै मीठो','Too many sweets'],['🎮','लामो गेम','Long gaming']];
 function habits(c){
- const {host,tr,stage,finish,every}=c,t=tier(stage.level);
- const target=[5,8,12][t],spawnEvery=[3,2,2][t],ttl=[5,4,4][t];
- let secs=[30,25,20][t],ticks=0,stars=0,done=false;
+ const {host,tr,stage,finish,every}=c,L=stage.level;
+ const target=ramp(L,5,14),spawnEvery=ramp(L,3,2),ttl=ramp(L,5,3);
+ let secs=ramp(L,40,30),ticks=0,stars=0,done=false;
  const cells=new Array(9).fill(null);
  K.instruct(c,'🥛📚🧹 राम्रा बानी छिटोछिटो थिच्नुहोस्। 📺🍭🎮 खराब बानी नथिच्नुहोस्।','Tap good habits when they pop up. Avoid bad habits. Reach the star goal in time.');
  const st=K.status(c),area=K.board(c),timer=K.el('p','g-caption',''),score=K.el('p','g-caption','');
@@ -291,12 +293,12 @@ function habits(c){
 }
 
 /* 8. Mobile Phone Safety — select the private details (never shared online), then send. */
-const INFO=[['🏠','घरको ठेगाना','Home address',1],['📞','फोन नम्बर','Phone number',1],['🏫','स्कुलको नाम','School name',1],['🎂','जन्म मिति','Birth date',1],['📸','ठाउँ देखिने फोटो','Photo showing place',1],['🎨','मनपर्ने रंग','Favorite color',0],['🐶','पाल्तु जनावरको नाम','Pet name',0],['🍕','मनपर्ने खाना','Favorite food',0],['⚽','मनपर्ने खेल','Favorite sport',0],['🦸','मनपर्ने सुपरहिरो','Favorite hero',0]];
+const INFO=[['🏠','घरको ठेगाना','Home address',1],['📞','फोन नम्बर','Phone number',1],['🏫','स्कुलको नाम','School name',1],['🎂','जन्म मिति','Birth date',1],['📸','ठाउँ देखिने फोटो','Photo showing place',1],['🎨','मनपर्ने रंग','Favorite color',0],['🐶','पाल्तु जनावरको नाम','Pet name',0],['🍕','मनपर्ने खाना','Favorite food',0],['⚽','मनपर्ने खेल','Favorite sport',0],['🦸','मनपर्ने सुपरहिरो','Favorite hero',0],['📺','मनपर्ने कार्टुन','Favorite cartoon',0],['🎵','मनपर्ने गीत','Favorite song',0],['🐘','मनपर्ने जनावर','Favorite animal',0],['🍎','मनपर्ने फल','Favorite fruit',0],['🌸','मनपर्ने फूल','Favorite flower',0],['📖','मनपर्ने कथा','Favorite story',0]];
 function phone(c){
- const {host,tr,stage,finish}=c,t=tier(stage.level);
- const privateN=[2,3,4][t],poolN=privateN+[3,4,5][t],max=2;
+ const {host,tr,stage,finish}=c,L=stage.level;
+ const privateN=ramp(L,2,5),safeN=ramp(L,2,11),max=2;
  const privates=pick(c,INFO.filter(x=>x[3]===1),privateN);
- const publics=pick(c,INFO.filter(x=>x[3]===0),poolN-privateN);
+ const publics=pick(c,INFO.filter(x=>x[3]===0),safeN);
  const items=shuffle(c,[...privates.map(x=>({x,p:true})),...publics.map(x=>({x,p:false}))]);
  const chosen=new Set();let strikes=0,done=false;
  K.instruct(c,'🔒 निजी जानकारी (ठेगाना, फोन, स्कुल, जन्म मिति, ठाउँ देखिने फोटो) मात्र छान्नुहोस्, त्यसपछि 📤 थिच्नुहोस्। सबै निजी छान्नुपर्छ।','Tap only the private details (address, phone, school, birth date, photos that show where you are), then press Send.');
@@ -329,8 +331,8 @@ function phone(c){
 const HAZARDS=[['🔌','खुला सकेट','Open socket'],['🔪','चक्कु','Knife'],['💊','औषधि','Medicine'],['🕯️','खुला आगो','Open flame'],['🧴','सफाइको लिक्विड','Cleaning liquid']];
 const SAFE=[['🧸','खेलौना','Toy'],['📚','किताब','Book'],['🪴','बिरुवा','Plant'],['🛏️','ओछ्यान','Bed'],['🧦','मोजा','Socks'],['🥛','दूध','Milk'],['🧺','कपडाको टोकरी','Laundry basket'],['🪑','कुर्सी','Chair']];
 function home(c){
- const {host,tr,stage,finish,every}=c,t=tier(stage.level);
- const h=[2,3,4][t],size=12,max=3;let secs=[60,45,35][t],found=0,strikes=0,done=false;
+ const {host,tr,stage,finish,every}=c,L=stage.level;
+ const h=ramp(L,2,5),size=ramp(L,8,13),max=3;let secs=ramp(L,70,25),found=0,strikes=0,done=false;
  K.instruct(c,'घरमा खतरा भएका वस्तु थिच्नुहोस्। सुरक्षित वस्तु थिचे ❌ हुन्छ।','Tap the dangerous things in this room. Tapping a safe item gives a ❌.');
  const st=K.status(c),area=K.board(c),timer=K.el('p','g-caption',''),score=K.el('p','g-caption','');
  const items=shuffle(c,[...pick(c,HAZARDS,h).map(x=>({x,hz:true})),...pick(c,SAFE,size-h).map(x=>({x,hz:false}))]);
@@ -363,8 +365,8 @@ function home(c){
 
 /* 10. Shopping Adventure — give the exact change using coins after each purchase. */
 function shopping(c){
- const {host,tr,stage,finish}=c,t=tier(stage.level);
- const note=[20,50,100][t],lo=[3,15,60][t],hi=[12,45,95][t],rounds=t===2?5:4;
+ const {host,tr,stage,finish}=c,L=stage.level;
+ const note=ramp(L,20,100),lo=ramp(L,3,40),hi=Math.min(ramp(L,12,95),note-1),rounds=ramp(L,4,6);
  const COINS=[50,20,10,5,2,1];
  let round=0,score=0,strikes=0,done=false;
  K.instruct(c,'सामानको मूल्य घटाएर फिर्ता रकम सिक्का थिचेर पुर्‍याउनुहोस्। बढी भयो भने सिक्का फिर्ता हुन्छ।','Pay with the note, then tap coins to make the exact change. Too much is undone.');

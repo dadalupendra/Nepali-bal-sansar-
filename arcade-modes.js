@@ -33,7 +33,7 @@ function badge(parent,text){const p=elem('p','g-instruction',text);parent.append
 function feedback(parent,lang){const p=elem('p','g-status','');p.setAttribute('role','status');p.setAttribute('aria-live','polite');parent.append(p);return p}
 function language(ne,en,lang){return lang==='en'?en:ne}
 function createGame(stage,host,done,lang='ne'){
- clear(host);const rand=rnd(seed32(stage.id+'|'+Date.now().toString().slice(0,6)));
+ clear(host);const rand=rnd(seed32(stage.id+'|'+Math.random().toString()));
  const mode=typeFor(stage),higher=stage.level>=6;
  let finished=false;const cleanups=[];
  const finish=(win,score,max)=>{

@@ -49,7 +49,7 @@ function keypad(c,onSubmit){
 
 /* 1. Number Adventure — tap every picture that matches the number asked. */
 function gameCount(c){
- const {host,tr,stage,finish}=c, max=ramp(stage.level,4,12);
+ const {host,tr,stage,finish}=c, max=ramp(stage.level,3,12);
  const sets=[['🍎','🍌'],['⭐','🌙'],['🐟','🐠'],['🌸','🍄']];
  instruct(c,'लेखिएको सङ्ख्या बराबर सही चित्र थिच्नुहोस्। गलत चित्र नथिच्नुहोस्।','Tap exactly the number of pictures shown. Avoid the wrong pictures.');
  const st=status(c),area=board(c);let round=0,score=0;
@@ -204,13 +204,13 @@ function gameDeal(c){
 
 /* 6. Fraction Pizza — shade exactly the fraction shown by tapping pizza slices. */
 function gamePizza(c){
- const {host,tr,stage,finish}=c, dens=[2,3,4,5,6,8,10,12], maxD=ramp(stage.level,4,12);
+ const {host,tr,stage,finish}=c, dens=[2,3,4,5,6,8,9,10,12,16], nD=ramp(stage.level,1,10);
  instruct(c,'दिएको भिन्न बराबर पिज्जाका टुक्रा थिच्नुहोस्। जस्तै ३/४ भए ४ मा ३ रङ लगाउनुहोस्।','Tap slices to shade the fraction shown. For 3/4, shade 3 of 4 slices.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===5){finish(score>=4,score,5);return}
   area.replaceChildren();
-  const choices=dens.filter(x=>x<=maxD),d=choices[rint(c,0,choices.length-1)],n=rint(c,1,d-1),on=new Array(d).fill(false);
+  const choices=dens.slice(0,nD),d=choices[rint(c,0,choices.length-1)],n=rint(c,1,d-1),on=new Array(d).fill(false);
   let count=0,over=false;
   const title=el('h3','g-caption',tr('🍕 '+n+'/'+d+' रङ लगाउनुहोस्','🍕 Shade '+n+'/'+d+' of the pizza'));
   const pizza=el('div','m-pizza');
@@ -363,7 +363,7 @@ function gameMaze(c){
 
 /* 10. Math Treasure Hunt — the treasure's column and row come from sums; dig and follow hot/cold hints. */
 function gameTreasure(c){
- const {host,tr,stage,finish}=c, N=ramp(stage.level,5,7), rounds=3, digLimit=ramp(stage.level,8,4);
+ const {host,tr,stage,finish}=c, N=ramp(stage.level,4,8), rounds=3, digLimit=ramp(stage.level,14,5);
  instruct(c,'खजानाको खानाको स्तम्भ र पङ्क्ति गणितले दिन्छ। खन्नुहोस् र 🔥 / 🌡️ / ❄️ संकेत हेर्दै खोज्नुहोस्।','Math gives the treasure column and row. Dig and follow the 🔥 / 🌡️ / ❄️ hints to find it.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){

@@ -1,9 +1,11 @@
-/* Logic and Coding mini-games: ten different mechanics, levels 1–10 per game.
-   Levels 1–3 ≈ Pre-K/KG, 4–6 ≈ Grades 1–3, 7–10 ≈ Grades 4–8.
+/* Logic and Coding mini-games: ten different mechanics, internal levels 1–10 per game.
+   Every size, limit and count comes from ramp(level, lo, hi), so each level differs in
+   board size, number of steps, sequence length, rule complexity or time/step budget.
+   Grade bands are design targets (Pre-K … Grade 8), not verified against any official curriculum.
    Uses window.BalGameKit helpers. No network, no tracking, no innerHTML with user text. */
 (function(root){
 'use strict';
-const K=root.BalGameKit;
+const K=root.BalGameKit,ramp=K.ramp;
 const MODES=['logic-robot','logic-maze','logic-pattern','logic-memory','logic-puzzle','logic-blocks','logic-traffic','logic-building','logic-treasure','logic-problem'];
 const META={
  'logic-robot':{nameEn:'Robot Coding',nameNe:'रोबोट कोडिङ',gameEn:'Robot Coding',gameNe:'रोबोट कोडिङ',color:'teal',scene:['ROBOT PROGRAM','🤖 ➜ 🏁',['#c9f0f2','#eefbfc']]},
@@ -19,7 +21,6 @@ const META={
 };
 
 const L=c=>c.stage.level;
-const tier=lvl=>lvl<=3?0:lvl<=6?1:2;
 
 /* Session: runs `total` rounds, pass = win. Each round gets R with pass/fail/say helpers. */
 function session(c,total,need,drawRound){
@@ -44,17 +45,39 @@ const grid=(rows,cols)=>{const g=K.el('div','m-grid');g.style.gridTemplateColumn
 const cellBtn=(r,k,fn)=>K.btn('',fn,'g-button m-cell','Row '+(r+1)+' column '+(k+1));
 const DIRS=[[-1,0],[0,1],[1,0],[0,-1]];
 
-/* ---------- 1. Robot Coding: build a command list, press Run, robot animates ---------- */
+/* Robot helpers: walls are placed only off a random monotone route, and a board is kept only if its
+   shortest command program (F/L/R, BFS over position+heading) fits the level's command limit. */
+function robotWalls(c,N,obstacles){
+ const path=new Set();let r=0,col=0;path.add('0,0');
+ while(r<N-1||col<N-1){if(r<N-1&&(col===N-1||c.rand()<0.5))r++;else col++;path.add(r+','+col)}
+ const free=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!path.has(i+','+j)&&!(i===N-1&&j===N-1))free.push(i+','+j);
+ return new Set(c.mixed(free).slice(0,Math.min(obstacles,free.length)));
+}
+function robotMinCommands(N,walls,cap){
+ const dist=new Map(['0,0,1'].map(k=>[k,0])),q=[[0,0,1]];
+ for(let h=0;h<q.length;h++){
+  const [r,c0,d]=q[h],k0=dist.get(r+','+c0+','+d);
+  if(r===N-1&&c0===N-1)return k0;
+  if(k0>=cap)continue;
+  const next=[[r,c0,(d+3)%4],[r,c0,(d+1)%4]];
+  const nr=r+DIRS[d][0],nc=c0+DIRS[d][1];
+  if(nr>=0&&nc>=0&&nr<N&&nc<N&&!walls.has(nr+','+nc))next.push([nr,nc,d]);
+  for(const s of next){const key=s.join(',');if(!dist.has(key)){dist.set(key,k0+1);q.push(s)}}
+ }
+ return Infinity;
+}
+
+/* ---------- 1. Robot Coding: build a command list, press Run, robot animates ----------
+   Grid 3×3 → 6×6, obstacles 0 → 5, command limit 8 → 22. */
 function gameRobot(c){
- const lvl=L(c),t=tier(lvl),N=[3,4,5][t],limit=[8,12,16][t],obstacles=t===0?(lvl>=3?1:0):t===1?2:3;
- const tr=c.tr;
+ const lvl=L(c),N=ramp(lvl,3,6),limit=ramp(lvl,8,22),obstacles=ramp(lvl,0,5),tr=c.tr;
  K.instruct(c,'🚶 आगाडि, ↶ बायाँ, ↷ दायाँ आदेश थपेर कार्यक्रम बनाउनुहोस्। ▶ Run थिचेर 🤖 लाई 🏁 सम्म पुर्‍याउनुहोस्। 🧱 मा नठोक्किनुहोस्।',
   'Build a program with 🚶 Forward, ↶ Left and ↷ Right, then press ▶ Run to bring 🤖 to 🏁 without hitting a 🧱. Max '+limit+' commands.');
  session(c,3,2,R=>{
-  const path=new Set();let r=0,col=0;path.add('0,0');
-  while(r<N-1||col<N-1){if(r<N-1&&(col===N-1||c.rand()<0.5))r++;else col++;path.add(r+','+col)}
-  const free=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!path.has(i+','+j)&&!(i===N-1&&j===N-1))free.push(i+','+j);
-  const walls=new Set(c.mixed(free).slice(0,obstacles));
+  let walls=null;
+  for(let tries=0;tries<200&&!walls;tries++){const w=robotWalls(c,N,obstacles);if(robotMinCommands(N,w,limit)<=limit)walls=w}
+  // Without walls the shortest program is east-then-south (2N−1 commands), which always fits the limit.
+  if(!walls)walls=new Set();
   const prog=[];let pos={r:0,c:0,d:1},running=false,attempts=0;
   const cells=[];const g=grid(N,N);
   for(let i=0;i<N;i++){cells.push([]);for(let j=0;j<N;j++){const cell=cellBtn(i,j,()=>{});cells[i].push(cell);g.append(cell)}}
@@ -110,10 +133,10 @@ function gameRobot(c){
  });
 }
 
-/* ---------- 2. Maze Escape: walk to the exit; get the key first, then pass the door ---------- */
+/* ---------- 2. Maze Escape: walk to the exit; get the key first, then pass the door ----------
+   Grid 3×3 → 6×6, rock density 20% → 40%. */
 function gameMaze(c){
- const lvl=L(c),t=tier(lvl),N=[3,4,5][t],wallP=[0.3,0.4,0.5][t];
- const tr=c.tr;
+ const lvl=L(c),N=ramp(lvl,3,6),wallP=ramp(lvl,20,40)/100,tr=c.tr;
  K.instruct(c,'🧒 को लागि छेउको खानामा क्लिक गर्नुहोस् वा तीर किज चलाउनुहोस्। 🔑 लिएर मात्र 🚪 पार गर्न सकिन्छ। 🏁 मा पुग्नुहोस्।',
   'Tap a neighbouring square or use the arrow keys. Pick up the 🔑 first, then you can pass the 🚪. Reach 🏁.');
  session(c,3,2,R=>{
@@ -160,24 +183,24 @@ function gameMaze(c){
  });
 }
 
-/* ---------- 3. Pattern Recognition: type the next number in the pattern ---------- */
-function makeSeq(c,kind,t){
+/* ---------- 3. Pattern Recognition: type the next number in the pattern ----------
+   Rule families unlock by level: add (1–2) → multiply (3–4) → alternating / squares (5–6) → Fibonacci-style (7–10). */
+const PATTERN_KINDS=lvl=>lvl<=2?['add']:lvl<=4?['add','mul']:lvl<=6?['mul','sq','alt']:['sq','alt','fib','mul'];
+function makeSeq(c,kind,lvl){
  const s=[];
- if(kind==='add'){const a=K.rint(c,1,t===0?5:12),d=K.rint(c,1,t===0?3:7);for(let i=0;i<5;i++)s.push(a+i*d);return {s,rule:{ne:'हरेक पटक '+d+' थप्नुहोस्',en:'Add '+d+' each time'}}}
- if(kind==='mul'){const a=K.rint(c,1,4),m=K.rint(c,2,3);for(let i=0;i<5;i++)s.push(a*Math.pow(m,i));return {s,rule:{ne:'हरेक पटक '+m+' ले गुणा गर्नुहोस्',en:'Multiply by '+m+' each time'}}}
- if(kind==='sq'){const k=K.rint(c,1,3);for(let i=0;i<5;i++)s.push(Math.pow(i+k,2));return {s,rule:{ne:'वर्ग सङ्ख्या',en:'Square numbers'}}}
- if(kind==='alt'){const x=K.rint(c,2,8),p=K.rint(c,3,6),q=K.rint(c,1,2);let v=x;for(let i=0;i<5;i++){s.push(v);v+=(i%2===0?p:-q)}return {s,rule:{ne:'+'+p+' र −'+q+' पालैपालो',en:'+'+p+' then −'+q+', alternately'}}}
- const a=K.rint(c,1,4),b=K.rint(c,1,5);s.push(a,b);while(s.length<5)s.push(s[s.length-1]+s[s.length-2]);
+ if(kind==='add'){const a=K.rint(c,1,ramp(lvl,4,15)),d=K.rint(c,1,ramp(lvl,2,9));for(let i=0;i<5;i++)s.push(a+i*d);return {s,rule:{ne:'हरेक पटक '+d+' थप्नुहोस्',en:'Add '+d+' each time'}}}
+ if(kind==='mul'){const a=K.rint(c,1,ramp(lvl,2,5)),m=K.rint(c,2,ramp(lvl,2,4));for(let i=0;i<5;i++)s.push(a*Math.pow(m,i));return {s,rule:{ne:'हरेक पटक '+m+' ले गुणा गर्नुहोस्',en:'Multiply by '+m+' each time'}}}
+ if(kind==='sq'){const k=K.rint(c,1,ramp(lvl,2,6));for(let i=0;i<5;i++)s.push(Math.pow(i+k,2));return {s,rule:{ne:'वर्ग सङ्ख्या',en:'Square numbers'}}}
+ if(kind==='alt'){const q=K.rint(c,1,ramp(lvl,2,5)),p=q+K.rint(c,2,ramp(lvl,4,9)),x=K.rint(c,2,ramp(lvl,8,30));let v=x;for(let i=0;i<5;i++){s.push(v);v+=(i%2===0?p:-q)}return {s,rule:{ne:'+'+p+' र −'+q+' पालैपालो',en:'+'+p+' then −'+q+', alternately'}}}
+ const a=K.rint(c,1,ramp(lvl,2,6)),b=K.rint(c,1,ramp(lvl,3,9));s.push(a,b);while(s.length<5)s.push(s[s.length-1]+s[s.length-2]);
  return {s,rule:{ne:'अघिल्ला दुई जोड्नुहोस्',en:'Add the previous two'}};
 }
 function gamePattern(c){
- const t=tier(L(c));
- const kinds=t===0?['add']:t===1?['add','mul']:['sq','alt','fib'];
- const tr=c.tr;
+ const lvl=L(c),kinds=PATTERN_KINDS(lvl),tr=c.tr;
  K.instruct(c,'ढाँचा हेर्नुहोस् र अर्को सङ्ख्या टाइप गर्नुहोस्।','Study the pattern and type the next number.');
  session(c,4,3,R=>{
   const kind=kinds[K.rint(c,0,kinds.length-1)];
-  const {s,rule}=makeSeq(c,kind==='fib'?'fib':kind,t);
+  const {s,rule}=makeSeq(c,kind,lvl);
   const row=K.el('div','m-cards');
   s.slice(0,4).forEach(v=>row.append(K.el('div','m-card',String(v))));
   row.append(K.el('div','m-card m-blank','?'));
@@ -194,16 +217,17 @@ function gamePattern(c){
  });
 }
 
-/* ---------- 4. Memory Challenge: Simon-style light sequence that grows ---------- */
+/* ---------- 4. Memory Challenge: Simon-style light sequence that grows ----------
+   Pads 3 → 6, starting length 2 → 6, light speed slows less as levels rise. */
 function gameMemory(c){
- const t=tier(L(c)),P=[3,4,6][t],names=['🔴','🟢','🔵','🟡','🟣','🟠'];
- const startLen=2+t,tr=c.tr;
+ const lvl=L(c),P=ramp(lvl,3,6),names=['🔴','🟢','🔵','🟡','🟣','🟠'],startLen=ramp(lvl,2,7),flash=ramp(lvl,650,300),tr=c.tr;
  K.instruct(c,'रङ बत्ती क्रम हेर्नुहोस्, त्यसपछि उही क्रममा थिच्नुहोस्। क्रम दिनदिनै लामो हुन्छ।','Watch the light order, then press the same colours in the same order. The sequence gets longer.');
  session(c,3,2,R=>{
   const len=startLen+R.idx;
   const seq=[];for(let i=0;i<len;i++)seq.push(K.rint(c,0,P-1));
+  if(R.idx===0)c.game_seqLen=len;
   const pads=[],g=K.el('div','m-pads');
-  g.style.gridTemplateColumns='repeat('+(P===4?2:3)+',minmax(0,1fr))';
+  g.style.gridTemplateColumns='repeat('+(P>=5?3:2)+',minmax(0,1fr))';
   let input=false,pos=0,tries=0;
   function press(k){
    if(!input||R.isOver())return;
@@ -222,7 +246,7 @@ function gameMemory(c){
    if(R.isOver())return;
    if(i>=seq.length){input=true;pos=0;R.say(tr('👉 अब तपाईंको पालो!','👉 Your turn!'));return}
    pads[seq[i]].className='g-button m-pad m-lit';K.sfx(true);
-   c.later(()=>{pads[seq[i]].className='g-button m-pad';c.later(()=>light(i+1),250)},500);
+   c.later(()=>{pads[seq[i]].className='g-button m-pad';c.later(()=>light(i+1),Math.round(flash/2))},flash);
   }
   R.area.append(g);
   R.say(tr('👀 हेर्नुहोस्...','👀 Watch...'));
@@ -230,12 +254,13 @@ function gameMemory(c){
  });
 }
 
-/* ---------- 5. Logic Puzzle: place one star per row and column, no two touching ---------- */
+/* ---------- 5. Logic Puzzle: one star per row and column, no two touching ----------
+   Grid 4×4 → 8×8; rounds 1 → 6; the number of starting stars shown falls from 4 to 1. */
 function gamePuzzle(c){
- const t=tier(L(c)),N=[4,5,6][t],hints=[3,2,1][t],tr=c.tr;
+ const lvl=L(c),N=ramp(lvl,4,8),rounds=ramp(lvl,1,6),hints=Math.min(N-1,Math.max(1,ramp(lvl,4,1))),tr=c.tr;
  K.instruct(c,'हरेक पङ्क्ति र स्तम्भमा ठ्याक्कै एउटा ⭐ राख्नुहोस्। दुई ⭐ एकअर्कासँग छुनु हुँदैन (तेर्सो, ठाडो वा तेस्रो कोण)।',
   'Place exactly one ⭐ in every row and every column. No two stars may touch, even diagonally.');
- session(c,3,2,R=>{
+ session(c,rounds,Math.max(1,Math.ceil(rounds*2/3)),R=>{
   // Random valid solution: one star per row/column with column gaps >1 between neighbouring rows.
   let perm;
   do{perm=c.mixed([...Array(N).keys()])}while(perm.some((v,i)=>i>0&&Math.abs(v-perm[i-1])<=1));
@@ -270,24 +295,27 @@ function gamePuzzle(c){
  });
 }
 
-/* ---------- 6. Block Programming: snap direction blocks (🔁 repeats the last block) to trace the dotted line ---------- */
+/* ---------- 6. Block Programming: snap direction blocks (🔁 repeats the last block) to trace the dotted line ----------
+   Line length 3 → 12 and board 4×4 → 7×7. The 🔁 repeat block appears from level 4 (loops introduced). */
 function gameBlocks(c){
- const t=tier(L(c)),N=[4,5,6][t],len=[3,5,7][t],tr=c.tr;
+ const lvl=L(c),N=ramp(lvl,4,7),len0=ramp(lvl,3,12),loops=lvl>=4,tr=c.tr;
  const DIR={'⬆':[-1,0],'➡':[0,1],'⬇':[1,0],'⬅':[0,-1]};
- K.instruct(c,'⬆ ⬇ ⬅ ➡ ब्लक थिचेर बिन्दु भएको रेखा बनाउनुहोस्। 🔁 ले अघिल्लो ब्लक एक पटक थप्छ। ▶ Run ले रेखा कोर्छ।',
-  'Tap ⬆ ⬇ ⬅ ➡ blocks to trace the dotted line. 🔁 repeats the last block once. ▶ Run draws the line.');
+ K.instruct(c,'⬆ ⬇ ⬅ ➡ ब्लक थिचेर बिन्दु भएको रेखा बनाउनुहोस्।'+(loops?' 🔁 ले अघिल्लो ब्लक एक पटक थप्छ।':'')+' ▶ Run ले रेखा कोर्छ।',
+  'Tap ⬆ ⬇ ⬅ ➡ blocks to trace the dotted line.'+(loops?' 🔁 repeats the last block once.':'')+' ▶ Run draws the line.');
  session(c,3,2,R=>{
-  // Self-avoiding walk from bottom-left: its cells form the target line.
+  // Self-avoiding walk from bottom-left: its cells form the target line. Shorten if the board is too tight.
   let walk=null;
-  for(let tries=0;tries<300&&!walk;tries++){
-   const cellsW=[[N-1,0]],seen=new Set([(N-1)+',0']);
-   for(let s=0;s<len;s++){
-    const opts=Object.values(DIR).filter(([dr,dc])=>{const a=cellsW[cellsW.length-1][0]+dr,b=cellsW[cellsW.length-1][1]+dc;return a>=0&&b>=0&&a<N&&b<N&&!seen.has(a+','+b)});
-    if(!opts.length)break;
-    const [dr,dc]=opts[K.rint(c,0,opts.length-1)],last=cellsW[cellsW.length-1];
-    cellsW.push([last[0]+dr,last[1]+dc]);seen.add((last[0]+dr)+','+(last[1]+dc));
+  for(let want=len0;!walk&&want>=1;want--){
+   for(let tries=0;tries<300&&!walk;tries++){
+    const cellsW=[[N-1,0]],seen=new Set([(N-1)+',0']);
+    for(let s=0;s<want;s++){
+     const opts=Object.values(DIR).filter(([dr,dc])=>{const a=cellsW[cellsW.length-1][0]+dr,b=cellsW[cellsW.length-1][1]+dc;return a>=0&&b>=0&&a<N&&b<N&&!seen.has(a+','+b)});
+     if(!opts.length)break;
+     const [dr,dc]=opts[K.rint(c,0,opts.length-1)],last=cellsW[cellsW.length-1];
+     cellsW.push([last[0]+dr,last[1]+dc]);seen.add((last[0]+dr)+','+(last[1]+dc));
+    }
+    if(cellsW.length===want+1)walk=cellsW;
    }
-   if(cellsW.length===len+1)walk=cellsW;
   }
   const target=new Set(walk.map(([a,b])=>a+','+b));
   const g=grid(N,N),cells=[];
@@ -320,25 +348,44 @@ function gameBlocks(c){
    if(attempts>=3)R.fail();
   }
   const bar=K.el('div','g-tools');
-  ['⬆','⬇','⬅','➡','🔁'].forEach(b=>bar.append(K.btn(b,()=>{if(!running){prog.push(b);showProg()}},'g-button m-cmd',b)));
+  const symbols=['⬆','⬇','⬅','➡'].concat(loops?['🔁']:[]);
+  symbols.forEach(b=>bar.append(K.btn(b,()=>{if(!running){prog.push(b);showProg()}},'g-button m-cmd',b)));
   bar.append(K.btn('⌫',()=>{prog.pop();showProg()},'g-button m-cmd',tr('हटाउनुहोस्','Remove last')),K.btn('▶ Run',run,'g-button m-run'));
   showProg();
   R.area.append(g,progEl,bar);
  });
 }
 
-/* ---------- 7. Traffic Control: choose the green road each second; cars queue; honk if they wait too long ---------- */
+/* ---------- 7. Traffic Control: choose the green road each second; cars queue; honk if they wait too long ----------
+   Cars 4 → 12; waiting limit and honk allowance tighten from 3 → 1. A generated schedule is kept only if
+   the rule "give green to the road with more waiting cars" clears every car within the allowance. */
+function trafficPolicy(q){const ns=q.N.length+q.S.length,ew=q.E.length+q.W.length;return ew>ns?'EW':'NS'}
+function simulateTraffic(arrivals,cars,waitMax,allowed){
+ const queues={N:[],S:[],E:[],W:[]},groups={NS:['N','S'],EW:['E','W']},T=arrivals.length;
+ let honks=0,passed=0,t=0;
+ for(;t<T+cars*3;t++){
+  const green=trafficPolicy(queues);
+  if(arrivals[t])queues[arrivals[t]].push(t);
+  groups[green].forEach(d=>{if(queues[d].length){const at=queues[d].shift();if(t-at>waitMax)honks++;passed++}});
+  if(t>=T-1&&Object.values(queues).every(x=>!x.length))break;
+ }
+ return {ok:passed===cars&&honks<=allowed&&Object.values(queues).every(x=>!x.length),honks};
+}
 function gameTraffic(c){
- const t=tier(L(c)),cars=[4,6,8][t],allowed=[2,2,3][t],tr=c.tr;
- K.instruct(c,'🟢 NS या 🟢 EW बत्ती छान्नुहोस्, त्यसपछि ▶ Next सेकेन्ड थिच्नुहोस्। हरेक हरियो बाटोबाट एक गाडी जान्छ। २ सेकेन्डभन्दा बढी कुर्ने गाडीले 📢 गर्छ।',
-  'Choose the green road (🟢 NS or 🟢 EW), then press ▶ Next second. One car per green road passes each second. Cars waiting over 2 seconds honk 📢.');
+ const lvl=L(c),cars=ramp(lvl,4,13),waitMax=ramp(lvl,3,1),allowed=ramp(lvl,3,1),tr=c.tr;
+ K.instruct(c,'🟢 NS या 🟢 EW बत्ती छान्नुहोस्, त्यसपछि ▶ Next सेकेन्ड थिच्नुहोस्। हरेक हरियो बाटोबाट एक गाडी जान्छ। '+waitMax+' सेकेन्डभन्दा बढी कुर्ने गाडीले 📢 गर्छ।',
+  'Choose the green road (🟢 NS or 🟢 EW), then press ▶ Next second. One car per green road passes each second. Cars waiting over '+waitMax+' seconds honk 📢.');
  session(c,1,1,R=>{
-  const T=cars+2,arrivals=Array(T).fill(null);
-  const slots=c.mixed([...Array(T).keys()]).slice(0,cars);
-  slots.forEach(s=>{arrivals[s]=['N','S','E','W'][K.rint(c,0,3)]});
+  const T=cars+2;let arrivals=null;
+  for(let k=0;k<80;k++){
+   const arr=Array(T).fill(null);
+   c.mixed([...Array(T).keys()]).slice(0,cars).forEach(s=>{arr[s]=['N','S','E','W'][K.rint(c,0,3)]});
+   arrivals=arr;
+   if(simulateTraffic(arr,cars,waitMax,allowed).ok)break;
+  }
   const queues={N:[],S:[],E:[],W:[]};
-  let time=0,green=null,honks=0,passed=0,over=false;
   const groups={NS:['N','S'],EW:['E','W']};
+  let time=0,green=null,honks=0,passed=0,over=false;
   const lines=K.el('p','g-caption','');
   const info=K.el('p','g-status','');
   const render=()=>{lines.textContent=['N','S','E','W'].map(d=>d+': '+(queues[d].length?'🚗'.repeat(queues[d].length):'-')).join('   ');
@@ -350,8 +397,9 @@ function gameTraffic(c){
   ];
   function advance(){
    if(over||R.isOver())return;
+   if(!green&&Object.values(queues).some(q=>q.length)){K.sfx(false);R.say(tr('🚦 पहिले हरियो बाटो छान्नुहोस्।','🚦 Choose a green road first.'));return}
    if(arrivals[time])queues[arrivals[time]].push(time);
-   if(green)groups[green].forEach(d=>{if(queues[d].length){const at=queues[d].shift();if(time-at>2)honks++;passed++}});
+   if(green)groups[green].forEach(d=>{if(queues[d].length){const at=queues[d].shift();if(time-at>waitMax)honks++;passed++}});
    time++;render();
    if(time>=T&&Object.values(queues).every(q=>!q.length)){
     over=true;
@@ -369,9 +417,10 @@ function gameTraffic(c){
  });
 }
 
-/* ---------- 8. Puzzle Building: fit numbered pieces into the board (turn, then tap the top-left start) ---------- */
+/* ---------- 8. Puzzle Building: fit numbered pieces into the board (turn, then tap the top-left start) ----------
+   Board 2×3 → 6×8; piece length 2 → 5. */
 function gameBuilding(c){
- const t=tier(L(c)),Rw=[2,3,3][t],Cl=[3,4,5][t],maxLen=[2,3,3][t],tr=c.tr;
+ const lvl=L(c),Rw=ramp(lvl,2,6),Cl=ramp(lvl,3,8),maxLen=ramp(lvl,2,5),tr=c.tr;
  K.instruct(c,'हरेक टुक्रा उही नम्बरको खानामा फिट गर्नुहोस्: पहिले टुक्रा छान्नुहोस्, ↻ ले घुमाउनुहोस्, त्यसपछि सुरु खानामा (माथि-बायाँ) थिच्नुहोस्।',
   'Each piece belongs to the squares with its number. Select a piece, turn it with ↻, then tap the top-left square of its number.');
  session(c,1,1,R=>{
@@ -429,9 +478,10 @@ function gameBuilding(c){
  });
 }
 
-/* ---------- 9. Treasure Adventure: collect every coin, then reach the chest within the step budget ---------- */
+/* ---------- 9. Treasure Adventure: collect every coin, then reach the chest within the step budget ----------
+   Board 3×3 → 6×6, coins 1 → 4, step slack 4 → 1, rocks 10% → 25%. */
 function gameTreasure(c){
- const lvl=L(c),t=tier(lvl),N=[3,4,5][t],coinN=[2,3,4][t],slack=[4,2,1][t],tr=c.tr;
+ const lvl=L(c),N=ramp(lvl,3,6),coinN=ramp(lvl,1,4),slack=ramp(lvl,4,1),rockP=ramp(lvl,10,25)/100,tr=c.tr;
  K.instruct(c,'🧒 को लागि छेउको खानामा जानुहोस्। सबै 🪙 उठाउनुहोस्, त्यसपछि 🎁 मा पुग्नुहोस्। 🪨 मा जान सकिँदैन। कदम सीमाभित्र राख्नुहोस्।',
   'Walk to neighbouring squares. Collect every 🪙, then reach 🎁 within the step budget. You cannot cross 🪨.');
  session(c,2,2,R=>{
@@ -453,7 +503,7 @@ function gameTreasure(c){
   do{
    tries++;
    rock=new Set();
-   for(let i=0;i<N;i++)for(let j=0;j<N;j++){if((i===0&&j===0)||(i===N-1&&j===N-1))continue;if(c.rand()<0.2)rock.add(key(i,j))}
+   for(let i=0;i<N;i++)for(let j=0;j<N;j++){if((i===0&&j===0)||(i===N-1&&j===N-1))continue;if(c.rand()<rockP)rock.add(key(i,j))}
    const free=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const k2=key(i,j);if(!rock.has(k2)&&k2!==key(0,0)&&k2!==key(N-1,N-1))free.push([i,j])}
    coins=c.mixed(free).slice(0,coinN);
    // Shortest legal tour: all coins in some order, chest last; the chest is blocked until the end.
@@ -504,20 +554,25 @@ function gameTreasure(c){
  });
 }
 
-/* ---------- 10. Problem Solving Quest: two-step word problems, keypad answers, hints ---------- */
+/* ---------- 10. Problem Solving Quest: two-step word problems, keypad answers, hints ----------
+   Number ranges grow with level; one problem type at levels 1–2, three types from level 6;
+   a third calculation step appears from level 8. */
 function gameProblem(c){
- const t=tier(L(c)),tr=c.tr;
+ const lvl=L(c),tr=c.tr;
+ const ra=[ramp(lvl,2,5),ramp(lvl,4,13)],rb=[ramp(lvl,2,5),ramp(lvl,4,9)];
+ const kinds=lvl<=2?1:lvl<=5?2:3;
  K.instruct(c,'समस्या दुई चरणमा हल गर्नुहोस्। पहिलो उत्तर लेखेपछि दोस्रो प्रश्न आउँछ। 💡 सङ्केत थिच्न सक्नुहुन्छ।',
   'Solve each word problem in two steps. Type the first answer, then the second. Tap 💡 for a hint.');
  session(c,3,2,R=>{
-  const ra=[[2,4],[3,6],[4,9]][t],rb=[[2,4],[3,6],[3,9]][t];
   const A=K.rint(c,ra[0],ra[1]),B=K.rint(c,rb[0],rb[1]);
-  const kind=K.rint(c,0,t===0?1:2);
-  let text,steps,final;
+  const kind=K.rint(c,0,kinds-1);
+  let text,steps;
   if(kind===0){
-   const C=K.rint(c,1,A*B-1);
-   text={en:A+' bags have '+B+' apples each. '+C+' apples are eaten. How many apples are left?',ne:A+' वटा झोलामा प्रत्येकमा '+B+' वटा स्याउ छन्। '+C+' वटा खाइयो। कति बाँकी छन्?'};
+   const C=K.rint(c,1,A*B-1),rest=A*B-C;
+   const D=lvl>=8&&rest>1?K.rint(c,1,rest-1):0;
+   text={en:A+' bags have '+B+' apples each. '+C+' apples are eaten.'+(D?' Then '+D+' more are eaten.':'')+' How many apples are left?',ne:A+' वटा झोलामा प्रत्येकमा '+B+' वटा स्याउ छन्। '+C+' वटा खाइयो।'+(D?' अनि '+D+' वटा अझै खाइयो।':'')+' कति बाँकी छन्?'};
    steps=[{q:{en:'How many apples in all?',ne:'जम्मा कति स्याउ छन्?'},a:A*B,f:A+' × '+B},{q:{en:'How many are left?',ne:'कति बाँकी छन्?'},a:A*B-C,f:A*B+' − '+C}];
+   if(D)steps.push({q:{en:'How many now?',ne:'अब कति?'},a:rest-D,f:rest+' − '+D});
   }else if(kind===1){
    const C=K.rint(c,1,A+B-1);
    text={en:'Ram has '+A+' stickers. He gets '+B+' more and gives '+C+' to a friend. How many does he have now?',ne:'रामसँग '+A+' वटा स्टिकर छन्। उसले '+B+' थप पायो र '+C+' साथीलाई दियो। अब कति छन्?'};
@@ -531,18 +586,18 @@ function gameProblem(c){
   const prompt=K.el('p','g-caption',c.tr(text.ne,text.en));
   const stepEl=K.el('p','g-status','');
   const hintEl=K.el('p','g-instruction','');
-  let si=0,hinted=false;
+  let si=0;
   const kp=K.keypad(c,v=>{
    const s=steps[si];
    if(v===s.a){
-    K.sfx(true);si++;hinted=false;hintEl.textContent='';
+    K.sfx(true);si++;hintEl.textContent='';
     if(si>=steps.length){R.pass(tr('✅ समस्या हल भयो!','✅ Problem solved!'));return}
-    R.say(tr('✅ पहिलो चरण सही! अब दोस्रो।','✅ Step one correct! Now step two.'));
+    R.say(tr('✅ चरण सही! अब अर्को।','✅ Step correct! Now the next one.'));
     show();
    }else{K.sfx(false);kp.clear();R.say(tr('❌ फेरि हिसाब गर्नुहोस्।','❌ Recalculate.'))}
   });
   const hintBtn=K.btn('💡 '+tr('सङ्केत','Hint'),()=>{
-   const s=steps[si];hinted=true;
+   const s=steps[si];
    hintEl.textContent=tr('💡 हिसाब: ','💡 Calculate: ')+s.f;
   },'g-button m-cmd');
   function show(){

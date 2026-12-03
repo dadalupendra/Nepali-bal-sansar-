@@ -43,10 +43,11 @@ const typeAnswer=(host,value)=>{for(const ch of String(value))press(host,ch);pre
 const byAria=(host,label)=>{const b=nodes(host).find(n=>n.attributes['aria-label']===label);assert(b,'cell not found: '+label);return b};
 const statusText=host=>{const s=nodes(host).find(n=>n.className==='g-status');assert(s,'status line missing');return s.textContent};
 
+let CURRENT_LEVEL=1;
 function mount(stageId){
  const stage=B.STAGES.find(s=>s.id===stageId);
  const host=new Elem('section');let result=null;
- const cleanup=A.createGame(stage,host,r=>{result=r},'en');
+ const cleanup=A.createGame(sandbox.window.BalGameKit.levelStage(stage,CURRENT_LEVEL),host,r=>{result=r},'en');
  return {stage,host,get result(){return result},cleanup,mode:A.typeFor(stage)};
 }
 function play(game,roundFn,limit=200){
@@ -55,7 +56,16 @@ function play(game,roundFn,limit=200){
  return game.result;
 }
 const report=[];
-function check(id,name,fn){fn();report.push(id+' '+name)}
+/* Each math game is played through its controls at every one of its ten levels (1–10). */
+function check(id,name,fn){
+ if(id==='difficulty'){fn();report.push(id+' '+name);return}
+ for(let L=1;L<=10;L++){
+  CURRENT_LEVEL=L;
+  try{fn()}catch(e){e.message=id+' level '+L+': '+e.message;throw e}
+ }
+ CURRENT_LEVEL=1;
+ report.push(id+' '+name+' (levels 1–10)');
+}
 
 /* 1. Number Adventure */
 check('math-1','tap every picture matching the number, wrong picture gives feedback',()=>{
@@ -104,7 +114,7 @@ check('math-4','right products move the car; time running out loses',()=>{
  });
  assert.equal(r.win,true);assert.equal(r.score,10);
  const late=mount('math-4');
- for(let i=0;i<70&&!late.result;i++){intervals.forEach(fn=>fn());flush()}
+ for(let i=0;i<200&&!late.result;i++){intervals.forEach(fn=>fn());flush()}
  assert.equal(late.result.win,false,'timer must end the race');
 });
 

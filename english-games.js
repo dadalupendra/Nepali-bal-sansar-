@@ -1,36 +1,56 @@
-/* English mini-games: ten different modes, 10 levels each (Pre-K/KG → Grade 8).
+/* English mini-games: ten different modes, 10 internal levels each (Pre-K → Grade 8 ladder for display).
    Uses the shared helpers in game-kit.js (window.BalGameKit). No external assets or tracking.
-   Mode order = stage order: index i is level i+1. */
+   Mode order = stage order: index i is catalogue stage i+1. Difficulty comes from ctx.stage.level (1–10). */
 (function(root){
 'use strict';
 const K=root.BalGameKit;
-const {el,btn,rint,board,status,instruct,sfx,speak}=K;
+const {el,btn,rint,board,status,instruct,sfx,speak,ramp}=K;
 const ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const MODES=['en-abc','en-word-builder','en-picture-match','en-spelling-bee','en-sentence-puzzle',
  'en-listening','en-alphabet-tracing','en-vocab-memory','en-reading','en-word-catch'];
 
+/* Word bank: lengths 3–9. Early levels use short CVC-style words; later levels unlock longer words. */
 const WORDS=[
  {w:'cat',e:'🐱'},{w:'dog',e:'🐶'},{w:'sun',e:'☀️'},{w:'hat',e:'🎩'},{w:'cup',e:'🥤'},{w:'bed',e:'🛏️'},
- {w:'fish',e:'🐟'},{w:'apple',e:'🍎'},{w:'banana',e:'🍌'},{w:'rabbit',e:'🐰'},{w:'school',e:'🏫'},{w:'flower',e:'🌸'},
- {w:'butterfly',e:'🦋'},{w:'elephant',e:'🐘'},{w:'umbrella',e:'☂️'},{w:'computer',e:'💻'},{w:'mountain',e:'⛰️'},{w:'library',e:'📚'}
+ {w:'pig',e:'🐷'},{w:'bus',e:'🚌'},{w:'box',e:'📦'},{w:'bag',e:'👜'},{w:'hen',e:'🐔'},{w:'red',e:'🔴'},
+ {w:'fox',e:'🦊'},{w:'egg',e:'🥚'},{w:'ant',e:'🐜'},{w:'cow',e:'🐮'},{w:'pen',e:'🖊️'},{w:'owl',e:'🦉'},{w:'toy',e:'🧸'},
+ {w:'fish',e:'🐟'},{w:'frog',e:'🐸'},{w:'tree',e:'🌳'},{w:'book',e:'📖'},{w:'milk',e:'🥛'},{w:'moon',e:'🌙'},
+ {w:'bird',e:'🐦'},{w:'duck',e:'🦆'},{w:'lamp',e:'💡'},{w:'rain',e:'🌧️'},{w:'star',e:'⭐'},{w:'shoe',e:'👟'},
+ {w:'cake',e:'🍰'},{w:'door',e:'🚪'},
+ {w:'apple',e:'🍎'},{w:'mouse',e:'🐭'},{w:'horse',e:'🐴'},{w:'zebra',e:'🦓'},{w:'chair',e:'🪑'},{w:'bread',e:'🍞'},
+ {w:'water',e:'💧'},{w:'plant',e:'🌱'},{w:'grape',e:'🍇'},{w:'snake',e:'🐍'},
+ {w:'banana',e:'🍌'},{w:'rabbit',e:'🐰'},{w:'flower',e:'🌸'},{w:'pencil',e:'✏️'},{w:'garden',e:'🌷'},
+ {w:'window',e:'🪟'},{w:'orange',e:'🍊'},{w:'turtle',e:'🐢'},{w:'bottle',e:'🍼'},{w:'tomato',e:'🍅'},{w:'parrot',e:'🦜'},
+ {w:'teacher',e:'👩‍🏫'},{w:'bicycle',e:'🚲'},{w:'kitchen',e:'🍳'},{w:'chicken',e:'🐓'},{w:'village',e:'🏘️'},
+ {w:'library',e:'📚'},{w:'rainbow',e:'🌈'},{w:'dolphin',e:'🐬'},
+ {w:'umbrella',e:'☂️'},{w:'computer',e:'💻'},{w:'elephant',e:'🐘'},{w:'mountain',e:'⛰️'},{w:'sandwich',e:'🥪'},
+ {w:'backpack',e:'🎒'},{w:'notebook',e:'📓'},{w:'hospital',e:'🏥'},{w:'dinosaur',e:'🦖'},{w:'giraffe',e:'🦒'},
+ {w:'butterfly',e:'🦋'},{w:'crocodile',e:'🐊'},{w:'chocolate',e:'🍫'},{w:'hamburger',e:'🍔'}
 ];
 const SOUNDS=[
  {w:'cat',e:'🐱'},{w:'cup',e:'🥤'},{w:'dog',e:'🐶'},{w:'sun',e:'☀️'},{w:'hat',e:'🎩'},{w:'bed',e:'🛏️'},
  {w:'ball',e:'⚽'},{w:'banana',e:'🍌'},{w:'fish',e:'🐟'},{w:'frog',e:'🐸'},{w:'mouse',e:'🐭'},{w:'pen',e:'🖊️'},
  {w:'tiger',e:'🐯'},{w:'rabbit',e:'🐰'},{w:'apple',e:'🍎'}
 ];
+/* Sentences grouped by length (2 to 10 words). Grammar grows: simple statements, then past tense and joined clauses. */
 const SENTENCES=[
- 'I like cats.','The sun is hot.','We go to school.','She has a red bag.','My dog can run fast.',
- 'The bird sings in the tree.','Birds can fly high in the sky.','We read books at the library.',
- 'He drinks milk every morning.','Our teacher helps us learn new words.'
+ 'I run.','Dogs bark.','I like cats.','The sun is hot.','We go to school.','She has a red bag.',
+ 'My dog can run fast.','He drinks milk every morning.','The bird sings in the tree.','We read books at the library.',
+ 'Birds can fly high in the sky.','Our teacher helps us learn new words.',
+ 'My grandmother bakes sweet bread on Sunday mornings.','After school we play football in the park.',
+ 'Although it was raining, the class finished the science project.','Yesterday we visited the museum and saw an old map.'
 ];
+/* Passages ordered from short to long; the reading pool grows with the level. */
 const PASSAGES=[
  {text:'The cat sat on the mat. A dog ran to the red barn.',tags:{cat:'animal',dog:'animal',sat:'action',ran:'action',red:'colour'}},
  {text:'A blue bird flew over the green tree.',tags:{bird:'animal',flew:'action',blue:'colour',green:'colour'}},
  {text:'The fish swam in the blue sea and the frog jumped.',tags:{fish:'animal',frog:'animal',swam:'action',jumped:'action',blue:'colour'}},
  {text:'My yellow duck can swim and hop.',tags:{duck:'animal',yellow:'colour',swim:'action',hop:'action'}},
  {text:'The brown horse runs and the white rabbit hops.',tags:{horse:'animal',rabbit:'animal',brown:'colour',white:'colour',runs:'action',hops:'action'}},
- {text:'The tiger ate meat and the lion slept.',tags:{tiger:'animal',lion:'animal',ate:'action',slept:'action'}}
+ {text:'The tiger ate meat and the lion slept.',tags:{tiger:'animal',lion:'animal',ate:'action',slept:'action'}},
+ {text:'The small black cat ran fast across the wide green field.',tags:{cat:'animal',ran:'action',black:'colour',green:'colour'}},
+ {text:'Yesterday the children played in the park while the quiet owl watched from a tall oak tree.',tags:{owl:'animal',played:'action',watched:'action',green:'colour'}},
+ {text:'Although the rain was cold, the brave farmer walked his brown cow to the warm barn before sunset.',tags:{cow:'animal',walked:'action',brown:'colour',warm:'colour'}}
 ];
 /* 7×5 pixel letters for tracing: '#' = stroke cell, '.' = empty. Each has 5 rows of 5. */
 const LETTERS={
@@ -43,28 +63,32 @@ const LETTERS={
  W:['#...#','#...#','#.#.#','##.##','#...#'], Z:['#####','...#.','..#..','.#...','#####'],
  V:['#...#','#...#','#...#','.#.#.','..#..']
 };
-const LETTER_GROUPS=[['I','L','T','O','X'],['A','H','E','F','K'],['M','N','W','Z','V']];
+/* Letters introduced gradually: level 1 has five letters, level 10 has all fifteen. */
+const LETTER_ORDER=['I','L','T','O','X','A','H','E','F','K','M','N','W','Z','V'];
 
-const lenRange=lvl=>lvl<=3?[2,3]:lvl<=6?[3,6]:[5,9];
-const wordsFor=lvl=>{const [lo,hi]=lenRange(lvl);return WORDS.filter(x=>x.w.length>=lo&&x.w.length<=hi)};
-const pick=(c,arr,n)=>c.mixed(arr).slice(0,n);
-const grp=lvl=>lvl<=3?0:lvl<=6?1:2;
+/* Word length band per level: 3-letter words at level 1, up to 9 letters at level 10. */
+const wordsFor=lvl=>{const lo=ramp(lvl,3,5),hi=ramp(lvl,3,9);return WORDS.filter(x=>x.w.length>=lo&&x.w.length<=hi)};
+const sentencesFor=lvl=>{const lo=ramp(lvl,2,4),hi=ramp(lvl,4,10);return SENTENCES.filter(s=>{const n=s.split(' ').length;return n>=lo&&n<=hi})};
+/* Passages get longer as the level rises: the word limit grows from 9 words (level 1) to 20 (level 10). */
+const passagesFor=lvl=>{const maxWords=ramp(lvl,9,20);return PASSAGES.filter(p=>p.text.split(' ').length<=maxWords)};
 const CATS=['animal','colour','action'];
 const CAT_NE={animal:'जनावर',colour:'रङ',action:'काम गर्ने शब्द'};
 const clean=t=>String(t).toLowerCase().replace(/[^a-z]/g,'');
 const tagOf=(p,t)=>p.tags[clean(t)];
 const setClass=(b,base,state)=>{b.className=state?base+' '+state:base};
+const pickDistinct=(c,arr,n,round)=>{const order=c.mixed(arr);return order[round%order.length]};
+const hint=w=>'_ '.repeat(w.length).trim();
 
 /* 1. ABC Adventure — tap letters in alphabetical order from a starting letter. */
 function gameABC(c){
  const {host,tr,stage,finish}=c,lvl=stage.level;
- const seqLen=lvl<=3?4:lvl<=6?6:8, distract=lvl<=3?0:lvl<=6?2:4;
+ const seqLen=ramp(lvl,4,10), distract=ramp(lvl,0,6), startMax=ramp(lvl,0,26-seqLen);
  instruct(c,'अक्षरहरू वर्णमाला क्रममा थिच्नुहोस् (A, B, C…)।','Tap the letters in ABC order (A, B, C…).');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===3){finish(score>=2,score,3);return}
   area.replaceChildren();
-  const start=lvl<=3?0:lvl<=6?rint(c,0,6):rint(c,0,26-seqLen);
+  const start=rint(c,0,startMax);
   const seq=ALPHA.slice(start,start+seqLen).split('');
   const others=c.mixed(ALPHA.split('').filter(x=>!seq.includes(x))).slice(0,distract);
   const tiles=c.mixed(seq.concat(others));
@@ -94,13 +118,13 @@ function gameABC(c){
 /* 2. Word Builder — look at the picture and tap letter tiles to spell the word. */
 function gameBuilder(c){
  const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=3;
- const extra=lvl<=3?1:lvl<=6?2:3;
+ const extra=ramp(lvl,1,4), pool=wordsFor(lvl);
  instruct(c,'चित्र हेरेर अक्षर थिचेर शब्द बनाउनुहोस्। ⌫ ले अन्तिम अक्षर हटाउँछ।','Look at the picture and tap letters to spell the word. ⌫ removes the last letter.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===ROUNDS){finish(score>=2,score,ROUNDS);return}
   area.replaceChildren();
-  const item=pick(c,wordsFor(lvl),1)[0],w=item.w;
+  const item=pickDistinct(c,pool,1,round),w=item.w;
   const decoys=c.mixed(ALPHA.toLowerCase().split('').filter(x=>!w.includes(x))).slice(0,extra);
   const tiles=c.mixed(w.split('').concat(decoys));
   const used=[];let typed='';
@@ -108,15 +132,13 @@ function gameBuilder(c){
   const slots=el('p','e-word-slots','');
   const render=()=>{slots.textContent=typed.padEnd(w.length,'_').split('').join(' ')};
   const grid=el('div','e-tile-grid');
-  const tileBtns=tiles.map(ch=>{
+  tiles.map(ch=>{
    const b=btn(ch,()=>{
     if(b.disabled||typed.length>=w.length)return;
     used.push(b);typed+=ch;b.disabled=true;setClass(b,'g-button e-tile','e-done');render();
     if(typed.length===w.length){
      if(typed===w){score++;round++;sfx(true);st.textContent=tr('🎉 सही! ','🎉 Correct! ')+w;c.later(draw,800)}
-     else{
-      sfx(false);st.textContent=tr('❌ फेरि प्रयास गर्नुहोस्। ⌫ थिच्नुहोस्।','❌ Not quite. Tap ⌫ and try again.');
-     }
+     else{sfx(false);st.textContent=tr('❌ फेरि प्रयास गर्नुहोस्। ⌫ थिच्नुहोस्।','❌ Not quite. Tap ⌫ and try again.')}
     }
    },'g-button e-tile','Letter '+ch);
    grid.append(b);return b;
@@ -135,13 +157,13 @@ function gameBuilder(c){
 /* 3. Picture Matching — tap a picture, then tap its word. */
 function gamePictures(c){
  const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=3;
- const pairs=lvl<=3?2:lvl<=6?3:4;
+ const pairs=ramp(lvl,2,5), pool=wordsFor(lvl);
  instruct(c,'पहिले चित्र थिच्नुहोस्, त्यसपछि त्यसको शब्द थिच्नुहोस्।','Tap a picture first, then tap its word.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===ROUNDS){finish(score>=2,score,ROUNDS);return}
   area.replaceChildren();
-  const items=pick(c,wordsFor(lvl),pairs);
+  const items=c.mixed(pool).slice(0,pairs);
   let sel=null,matched=0,wrong=0;
   const pics=el('div','e-pair-col'),words=el('div','e-pair-col');
   c.mixed(items).forEach(it=>{
@@ -178,17 +200,18 @@ function gamePictures(c){
  draw();
 }
 
-/* 4. Spelling Bee — hear the word (or see the picture) and type the spelling. */
+/* 4. Spelling Bee — hear the word (or see the picture) and type the spelling. Hint shows the letter count. */
 function gameSpelling(c){
- const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=4;
+ const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=ramp(lvl,4,7),NEED=Math.ceil(ROUNDS*0.75);
+ const maxTries=ramp(lvl,3,1), pool=wordsFor(lvl);
  instruct(c,'🔊 सुन्नुहोस् वा चित्र हेर्नुहोस्, त्यसपछि अंग्रेजीमा हिज्जे लेख्नुहोस्। Enter थिच्नुहोस्।','Listen or look at the picture, then type the English spelling. Press Enter.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
-  if(round===ROUNDS){finish(score>=3,score,ROUNDS);return}
+  if(round===ROUNDS){finish(score>=NEED,score,ROUNDS);return}
   area.replaceChildren();
-  const item=pick(c,wordsFor(lvl),1)[0];let attempts=0,closed=false;
+  const item=pickDistinct(c,pool,1,round);let attempts=0,closed=false;
   const inp=el('input','e-spell-input');
-  inp.type='text';inp.autocomplete='off';inp.maxLength=14;
+  inp.type='text';inp.autocomplete='off';inp.maxLength=item.w.length+2;
   inp.setAttribute('aria-label',tr('हिज्जे लेख्नुहोस्','Type the spelling'));
   inp.value='';
   const close=(ok)=>{closed=true;round++;if(ok)score++;c.later(draw,ok?900:1600)};
@@ -198,13 +221,14 @@ function gameSpelling(c){
    if(!v)return;
    if(v===item.w){sfx(true);st.textContent=tr('🎉 सही! ','🎉 Correct! ')+item.w;close(true);return}
    attempts++;sfx(false);
-   if(attempts>=2){st.textContent=tr('उत्तर: ','Answer: ')+item.w;close(false);return}
+   if(attempts>=maxTries){st.textContent=tr('उत्तर: ','Answer: ')+item.w;close(false);return}
    st.textContent=tr('❌ फेरि प्रयास गर्नुहोस्। सुरु: "','❌ Try again. It starts with "')+item.w[0]+'"';
    inp.value='';
   };
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.preventDefault)e.preventDefault();submit()}});
   area.append(el('div','e-big-emoji',item.e),
    btn('🔊 '+tr('सुन्नुहोस्','Listen'),()=>speak(item.w,'en'),'g-button e-listen'),
+   el('p','e-word-slots',hint(item.w)),
    el('p','e-subtitle',tr('🔊 शब्द सुन्नुहोस् वा चित्र हेर्नुहोस्।','🔊 Listen or look at the picture.')),
    inp,btn('✓ '+tr('जाँच','Check'),submit,'g-button e-check'));
   inp.focus&&inp.focus();
@@ -213,17 +237,16 @@ function gameSpelling(c){
  draw();
 }
 
-/* 5. Sentence Puzzle — rebuild the sentence by tapping word tiles in order. */
+/* 5. Sentence Puzzle — rebuild the sentence by tapping word tiles in order. Longer sentences at higher levels. */
 function gameSentence(c){
- const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=3;
- const [lo,hi]=lvl<=3?[3,4]:lvl<=6?[4,6]:[6,9];
- const pool=SENTENCES.filter(s=>{const n=s.split(' ').length;return n>=lo&&n<=hi});
+ const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=ramp(lvl,2,5),NEED=Math.ceil(ROUNDS*0.67);
+ const pool=sentencesFor(lvl);
  instruct(c,'शब्दहरू सही क्रममा थिचेर वाक्य बनाउनुहोस्। माथिको शब्द थिचेर हटाउन सकिन्छ।','Tap the words in the right order to build the sentence. Tap a word above to remove it.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
-  if(round===ROUNDS){finish(score>=2,score,ROUNDS);return}
+  if(round===ROUNDS){finish(score>=NEED,score,ROUNDS);return}
   area.replaceChildren();
-  const sentence=pick(c,pool,1)[0],words=sentence.split(' ');
+  const sentence=pickDistinct(c,pool,1,round),words=sentence.split(' ');
   let order=c.mixed(words);
   if(order.join(' ')===sentence)order=order.slice().reverse();
   const used=[];const answer=el('div','e-answer','');
@@ -255,7 +278,7 @@ function gameSentence(c){
 /* 6. Listening Adventure — hear the letter sound and tap every picture that starts with it. */
 function gameListening(c){
  const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=3;
- const total=lvl<=3?4:lvl<=6?6:8, need=lvl<=3?2:lvl<=6?2:3;
+ const total=ramp(lvl,4,13), need=ramp(lvl,2,3);
  instruct(c,'आवाज सुनेर सही सुरुको चित्र सबै थिच्नुहोस्। आवाज नआए पनि पाठ देखिन्छ।','Listen, then tap every picture whose word starts with the sound. The text shows even without sound.');
  const st=status(c),area=board(c);let round=0,score=0;
  const counts={};SOUNDS.forEach(s=>{counts[s.w[0]]=(counts[s.w[0]]||0)+1});
@@ -263,7 +286,7 @@ function gameListening(c){
  function draw(){
   if(round===ROUNDS){finish(score>=2,score,ROUNDS);return}
   area.replaceChildren();
-  const L=pick(c,letters,1)[0];
+  const L=pickDistinct(c,letters,1,round)[0];
   const yes=c.mixed(SOUNDS.filter(s=>s.w[0]===L)).slice(0,need);
   const no=c.mixed(SOUNDS.filter(s=>s.w[0]!==L)).slice(0,total-need);
   let found=0,wrong=0;
@@ -287,47 +310,56 @@ function gameListening(c){
  draw();
 }
 
-/* 7. Alphabet Tracing — tap the stroke cells of the letter in writing order (top→bottom, left→right). */
+/* 7. Alphabet Tracing — trace one or more letters in writing order (top→bottom, left→right).
+   Level 1 traces one letter per round; level 10 traces three letters in one round. */
 function gameTracing(c){
  const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=3;
- const group=LETTER_GROUPS[grp(lvl)];
+ const perRound=ramp(lvl,1,3), pool=LETTER_ORDER.slice(0,ramp(lvl,5,15));
  instruct(c,'अक्षरको रेखा (●) मा क्रमसँग थिच्नुहोस्: माथिबाट तल, बायाँबाट दायाँ।','Trace the letter: tap the dots in order, top to bottom and left to right.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===ROUNDS){finish(score>=2,score,ROUNDS);return}
   area.replaceChildren();
-  const L=group[(round+rint(c,0,group.length-1))%group.length],rows=LETTERS[L];
-  const order=[];
-  rows.forEach((row,r)=>row.split('').forEach((ch,col)=>{if(ch==='#')order.push({r,col})}));
-  let next=0,wrong=0;
-  area.append(el('h3','g-caption',tr('✏️ अक्षर: '+L,'✏️ Letter: '+L)));
-  const grid=el('div','e-trace-grid');
-  rows.forEach((row,r)=>row.split('').forEach((ch,col)=>{
-   const cell=btn(ch==='#'?'●':'',()=>{
-    if(cell.disabled)return;
-    if(ch!=='#'){wrong++;sfx(false);st.textContent=tr('❌ यो रेखामा छैन। ● थिच्नुहोस्।','❌ Not on the letter. Tap a ● dot.');return}
-    const want=order[next];
-    if(want.r!==r||want.col!==col){wrong++;sfx(false);st.textContent=tr('❌ क्रम मिलेन। माथिबाट सुरु गर्नुहोस्।','❌ Wrong order. Start from the top.');return}
-    next++;cell.disabled=true;setClass(cell,'g-button e-trace','e-done');sfx(true);
-    st.textContent=tr('✅ राम्रो! ','✅ Good! ')+next+' / '+order.length;
-    if(next===order.length){score+=wrong?0:1;round++;c.later(draw,800)}
-   },'g-button e-trace','Row '+(r+1)+' column '+(col+1));
-   cell.dataset.ink=ch;
-   grid.append(cell);
-  }));
-  area.append(grid);
+  const letters=c.mixed(pool).slice(0,perRound);
+  let doneLetters=0,wrong=0;
+  area.append(el('h3','g-caption',tr('✏️ अक्षर: '+letters.join(' '),'✏️ Letters: '+letters.join(' '))));
+  const row=el('div','e-trace-row');
+  letters.forEach(L=>{
+   const rows=LETTERS[L],order=[];
+   rows.forEach((r,ri)=>r.split('').forEach((ch,col)=>{if(ch==='#')order.push({r:ri,col})}));
+   let next=0,finished=false;
+   const grid=el('div','e-trace-grid');
+   rows.forEach((r,ri)=>r.split('').forEach((ch,col)=>{
+    const cell=btn(ch==='#'?'●':'',()=>{
+     if(cell.disabled||finished)return;
+     if(ch!=='#'){wrong++;sfx(false);st.textContent=tr('❌ यो रेखामा छैन। ● थिच्नुहोस्।','❌ Not on the letter. Tap a ● dot.');return}
+     const want=order[next];
+     if(want.r!==ri||want.col!==col){wrong++;sfx(false);st.textContent=tr('❌ क्रम मिलेन। माथिबाट सुरु गर्नुहोस्।','❌ Wrong order. Start from the top.');return}
+     next++;cell.disabled=true;setClass(cell,'g-button e-trace','e-done');sfx(true);
+     st.textContent=tr('✅ राम्रो! ','✅ Good! ')+next+' / '+order.length;
+     if(next===order.length){
+      finished=true;doneLetters++;
+      if(doneLetters===letters.length){score+=wrong?0:1;round++;c.later(draw,800)}
+     }
+    },'g-button e-trace','Letter '+L+' row '+(ri+1)+' column '+(col+1));
+    cell.dataset.ink=ch;
+    grid.append(cell);
+   }));
+   row.append(grid);
+  });
+  area.append(row);
   st.textContent=tr('दौर ','Round ')+(round+1)+' / '+ROUNDS;
  }
  draw();
 }
 
-/* 8. Vocabulary Memory — flip cards to find each word's picture. */
+/* 8. Vocabulary Memory — flip cards to find each word's picture. More pairs and longer words at higher levels. */
 function gameMemory(c){
  const {host,tr,stage,finish}=c,lvl=stage.level;
- const n=lvl<=3?3:lvl<=6?4:6;
+ const n=ramp(lvl,3,6);
  instruct(c,'कार्ड पल्टाउनुहोस्। शब्द र त्यसको चित्र मिलाउनुहोस्।','Flip two cards. Match each word with its picture.');
  const st=status(c),area=board(c);
- const items=pick(c,wordsFor(lvl),n);
+ const items=c.mixed(wordsFor(lvl)).slice(0,n);
  const cards=c.mixed(items.flatMap(it=>[{face:it.w,pid:it.w},{face:it.e,pid:it.w}]));
  let open=[],matched=0,moves=0,locked=false;
  const grid=el('div','e-memory-grid');
@@ -360,17 +392,17 @@ function gameMemory(c){
  st.textContent=tr('जोडी: ','Pairs: ')+'0 / '+n+' · '+tr('चाल: ','Moves: ')+moves;
 }
 
-/* 9. Reading Adventure — read a passage and tap every word in the asked group. */
+/* 9. Reading Adventure — read a passage and tap every word in the asked group. Longer passages at higher levels. */
 function gameReading(c){
  const {host,tr,stage,finish}=c,lvl=stage.level,ROUNDS=3;
- const cat=CATS[grp(lvl)];
- const pool=PASSAGES.filter(p=>Object.values(p.tags).includes(cat));
+ const cat=CATS[(lvl-1)%CATS.length];
+ const pool=passagesFor(lvl).filter(p=>Object.values(p.tags).includes(cat));
  instruct(c,'कथा पढ्नुहोस्। सोधिएको समूहका सबै शब्द थिच्नुहोस्।','Read the passage. Tap every word from the group you are asked for.');
  const st=status(c),area=board(c);let round=0,score=0;
  function draw(){
   if(round===ROUNDS){finish(score>=2,score,ROUNDS);return}
   area.replaceChildren();
-  const p=pick(c,pool,1)[0],tokens=p.text.split(' ');
+  const p=pickDistinct(c,pool,1,round),tokens=p.text.split(' ');
   const total=tokens.filter(t=>tagOf(p,t)===cat).length;
   let found=0,wrong=0;
   const para=el('div','e-passage');
@@ -391,12 +423,13 @@ function gameReading(c){
  draw();
 }
 
-/* 10. Word Catching — catch falling words that match the rule; three misses/wrong taps end the game. */
+/* 10. Word Catching — catch falling words that match the rule; three misses/wrong taps end the game.
+   Rule and catch goal grow with the level; words fall faster. */
 function gameCatch(c){
  const {host,tr,stage,finish,every}=c,lvl=stage.level;
  const rule=lvl<=3?'start':lvl<=6?'contain':'end';
- const goal=lvl<=3?5:lvl<=6?7:9, LIVES=3;
- const target=pick(c,WORDS,1)[0].w;
+ const goal=ramp(lvl,4,12), LIVES=3, pool=wordsFor(lvl);
+ const target=c.mixed(pool)[0].w;
  const L=rule==='start'?target[0]:rule==='end'?target.slice(-1):target[rint(c,1,target.length-2)]||target[1];
  const matches=w=>rule==='start'?w[0]===L:rule==='end'?w.slice(-1)===L:w.includes(L);
  const desc={start:['सुरु हुने','START with'],contain:['बीचमा भएको','CONTAIN'],end:['अन्त्य हुने','END with']}[rule];
@@ -410,8 +443,8 @@ function gameCatch(c){
  const end=(win)=>{if(finished)return;finished=true;finish(win,caught,goal)};
  const remove=it=>{items=items.filter(x=>x!==it);it.node.remove()};
  const spawn=()=>{
-  const pool=c.rand()<0.5?WORDS.filter(x=>matches(x.w)):WORDS.filter(x=>!matches(x.w));
-  const it=pick(c,pool.length?pool:WORDS,1)[0];
+  const good=pool.filter(x=>matches(x.w)),bad=pool.filter(x=>!matches(x.w));
+  const it=c.rand()<0.5&&good.length?good[rint(c,0,good.length-1)]:(bad.length?bad[rint(c,0,bad.length-1)]:pool[rint(c,0,pool.length-1)]);
   const item={it,node:null,row:0,hit:matches(it.w)};
   item.node=btn(it.e+' '+it.w,()=>{
    if(finished)return;
@@ -436,7 +469,7 @@ function gameCatch(c){
   });
  };
  show();
- every(tick,Math.max(500,1100-lvl*50));
+ every(tick,ramp(lvl,1100,450));
  tick();
 }
 

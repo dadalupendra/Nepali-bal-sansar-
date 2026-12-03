@@ -1,7 +1,7 @@
 'use strict';
-/* Gameplay test for the ten Daily Life games. Each mode is mounted at level 1 and level 10
-   and played to a win through its real controls (buttons, coin taps, step/send actions).
-   Timers are run manually: pending timeouts via flush(), intervals via tickAll(). */
+/* Daily Life games: every mode is played to a win at every internal level 1–10 through its real
+   controls (buttons, keypad-free taps, timed ticks), with one wrong action per game checked for
+   feedback, a restart (fresh mount) check, and a growth check on a size number for each level. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
 class Elem{
@@ -14,156 +14,171 @@ class Elem{
  descendants(){return this.children.flatMap(x=>[x,...x.descendants()])}
  click(){(this.events.click||[]).forEach(fn=>fn({target:this}))}
 }
-
 let timeouts=[],intervals=[];
 const document={createElement:tag=>new Elem(tag),addEventListener(){},removeEventListener(){}};
 const sandbox={window:{addEventListener(){},removeEventListener(){}},document,
  setTimeout:fn=>{timeouts.push(fn);return timeouts.length},clearTimeout(){},
  setInterval:fn=>{intervals.push(fn);return intervals.length},clearInterval(){},
- Date,Math,Number,String,Set,Array,Object};
+ Date,Math,Number,String,Set,Array,Object,Error};
 vm.createContext(sandbox);
-for(const file of ['game-kit.js','life-games.js'])
+for(const file of ['life-data.js','practice-bank.js','game-kit.js','life-games.js','arcade-modes.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
-const L=sandbox.window.BalLifeGames;
+const K=sandbox.window.BalGameKit,B=sandbox.window.BalPractice,LG=sandbox.window.BalLifeGames;
+assert.equal(LG.MODES.length,10,'ten Daily Life games');
 
 const flush=()=>{const run=timeouts;timeouts=[];run.forEach(fn=>fn())};
-const tickAll=()=>intervals.forEach(fn=>fn());
+const tick=()=>{intervals.forEach(fn=>fn())};
 const nodes=host=>host.descendants();
 const buttons=host=>nodes(host).filter(n=>n.tagName==='BUTTON');
+const byText=(host,pred)=>buttons(host).filter(b=>!b.disabled&&pred(b.textContent));
 const statusText=host=>{const s=nodes(host).find(n=>n.className==='g-status');assert(s,'status line missing');return s.textContent};
-const findBtn=(host,pred,what)=>{const b=buttons(host).find(pred);assert(b,'button not found: '+what);return b};
+const anyText=(host,re)=>nodes(host).some(n=>re.test(String(n.textContent||'')));
+const click=b=>{assert(b,'button not found');b.click()};
 
-let seedCounter=0;
-function mount(mode,level){
- intervals=[];timeouts=[];
- const host=new Elem('section');
- const state={calls:0,result:null};
- let seed=(7919*level+104729*(++seedCounter))|0||1;
- const rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296};
- const mixed=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
- const ctx={stage:{id:'life-'+level,level,subject:'life'},host,rand,mixed,tr:(ne,en)=>en,cleanups:[],mode,
-  finish(win,score,max){state.calls++;state.result={win:Boolean(win),score,max}},
-  later(fn){timeouts.push(fn)},every(fn){intervals.push(fn)}};
- L.run(mode,ctx);
- return {host,state,mode,level,get result(){return state.result}};
+function mount(mode,L){
+ const idx=LG.MODES.indexOf(mode);
+ const stage=B.STAGES.find(s=>s.subject==='life'&&s.id==='life-'+(idx+1));
+ assert(stage,'stage for '+mode);
+ const host=new Elem('section');let result=null;
+ const cleanup=sandbox.window.BalArcade.createGame(K.levelStage(stage,L),host,r=>{result=r},'en');
+ return {host,get result(){return result},cleanup};
 }
-function play(game,roundFn,limit=300){
- for(let i=0;i<limit&&!game.result;i++){roundFn(game.host);flush()}
- assert(game.result,game.mode+' L'+game.level+' did not finish');
- assert.equal(game.state.calls,1,game.mode+' must finish exactly once');
+function play(game,round,limit=400){
+ for(let i=0;i<limit&&!game.result;i++){round(game.host);flush();tick()}
+ assert(game.result,'did not finish within '+limit+' steps');
  return game.result;
 }
 
-/* Per-mode solvers: each call performs one action (or one pass) through the real controls. */
-const SOLVERS={
- 'life-teeth':host=>{
-  nodes(host).filter(n=>/^Tooth /.test(n.attributes['aria-label']||'')&&n.textContent.includes('🟫')).forEach(n=>n.click());
-  tickAll();
+// Emoji sets used by the games' own content (test-side classification).
+const HEALTHY=['🥦','🥕','🍎','🥚','🍚','🥛','🍌','🫘'];
+const SUGARY=['🍩','🍬','🥤','🍫','🍟','🍭'];
+const PRIVATE=['🏠','📞','🏫','🎂','📸'];
+const CAR_ROUTINE_TIMES={'Wake up':'6:00','Brush teeth':'6:10','Breakfast':'6:30','Pack bag':'7:00','Go to school':'7:15','Homework':'16:00','Dinner':'19:00','Go to bed':'20:30','Lunch':'12:30','Play outside':'17:00','Take a bath':'18:00'};
+const STEP_ORDER=['💧','🧼','🙌','🚰','🧻'];
+const HAZARDS=['🔌','🔪','💊','🕯️','🧴'];
+const NEEDED=['📘','📗','📙','🔬','🎨','⚽','💧'];
+const GOOD_HABIT=['🥛','📚','🧹','🙏','🛏️'];
+const SHARE_JUNK=['🧸','🎮','📺','🍭','🦖','🛏️','🪀','🚂','🧩','🪁','🎈'];
+const COINS=[50,20,10,5,2,1];
+
+/* Each solver plays one round of the given game and performs one wrong action first on level 1 or 10. */
+const solvers={
+ 'life-teeth'(host,first){
+  const zones=byText(host,t=>t.startsWith('🦷'));
+  if(first){ // wrong action: tapping a tooth after it is clean
+   const z=zones[0];for(let i=0;i<50&&/🟫/.test(z.textContent);i++)z.click();
+   z.click();assert(/already clean|पहिल्यै सफा/.test(statusText(host)),'clean-tooth tap must give feedback');
+  }
+  for(const z of byText(host,t=>/🟫/.test(t)))while(/🟫/.test(z.textContent))z.click();
  },
- 'life-eating':host=>{
-  const HEALTHY=['🥦','🥕','🍎','🥚','🍚','🥛','🍌','🫘'];
-  findBtn(host,b=>!b.disabled&&HEALTHY.some(e=>b.textContent.startsWith(e)),'healthy food').click();
+ 'life-eating'(host,first){
+  const healthy=byText(host,t=>HEALTHY.some(e=>t.startsWith(e)));
+  const sugary=byText(host,t=>SUGARY.some(e=>t.startsWith(e)));
+  if(first&&sugary.length){sugary[0].click();assert(/sugary|चिनी/.test(statusText(host)),'sugary pick must give feedback');return}
+  for(const b of byText(host,t=>HEALTHY.some(e=>t.startsWith(e))))b.click();
  },
- 'life-handwash':host=>{
-  // Expected emoji sequence derived from the step order used by the game.
-  const EMO={wet:'💧',soap:'🧼',scrub:'🙌',rinse:'🚰',dry:'🧻'};
-  const lvl=host.__level;
-  const order=lvl<=3?['wet','soap','rinse']:['wet','soap','scrub','rinse','dry'];
-  const reps=lvl>=7?8:lvl>=4?4:0,rounds=lvl>=7?2:1;
-  const seq=[];for(let r=0;r<rounds;r++)for(const k of order){if(k==='scrub')for(let i=0;i<reps;i++)seq.push(k);else seq.push(k)}
-  const idx=host.__idx||0;
-  assert(idx<seq.length,'handwash sequence exhausted');
-  findBtn(host,b=>b.textContent.startsWith(EMO[seq[idx]]),seq[idx]).click();
-  host.__idx=idx+1;
+ 'life-handwash'(host,first){
+  const pick=()=>{const bs=byText(host,()=>true);return bs.sort((a,b)=>STEP_ORDER.findIndex(e=>a.textContent.startsWith(e))-STEP_ORDER.findIndex(e=>b.textContent.startsWith(e)))};
+  const list=pick();
+  if(first&&list.length>1){
+   list[list.length-1].click();assert(/Not this step yet/.test(statusText(host)),'wrong step must give feedback');
+   return;
+  }
+  const next=pick()[0];if(next)next.click();
  },
- 'life-road':host=>{
-  const posText=nodes(host).find(n=>/Road: \d+/.test(n.textContent||'')).textContent;
-  const pos=Number(posText.match(/Road: (\d+)/)[1]);
+ 'life-road'(host,first){
+  const step=byText(host,t=>t.startsWith('👣'))[0];assert(step,'step button');
   const cars=nodes(host).filter(n=>n.className==='life-car');
-  const x=parseInt(cars[pos].style.left,10);
-  const light=nodes(host).find(n=>/🟢|🔴/.test(n.textContent||'')).textContent;
-  if(light.includes('🟢')&&!(x>35&&x<65))findBtn(host,b=>b.textContent.includes('👣'),'step').click();
-  else tickAll();
+  const pos=Number((String(nodes(host).find(n=>/🧒/.test(String(n.textContent||'')))?.textContent||'').match(/Road: (\d+)/)||[])[1]||0);
+  const green=anyText(host,/🟢/);
+  const lane=cars[pos];const x=lane?parseFloat(lane.style.left)||0:0;
+  const danger=x>35&&x<65;
+  if(first&&!green){step.click();assert(/Red light|लाल|🔴/.test(statusText(host)),'red-light step must give feedback');return}
+  if(!green||danger)return; // wait for the next tick instead of stepping into danger
+  step.click();
  },
- 'life-school':host=>{
-  const sched=nodes(host).find(n=>(n.textContent||'').startsWith('🗓')).textContent;
-  const BOOKS=['📘','📗','📙','🔬','🎨','⚽'];
-  const need=BOOKS.filter(e=>sched.includes(e)).concat(['💧']);
-  buttons(host).filter(b=>!b.disabled&&need.some(e=>b.textContent.startsWith(e))).forEach(b=>b.click());
+ 'life-school'(host){
+  const items=byText(host,t=>NEEDED.some(e=>t.startsWith(e))||SHARE_JUNK.some(e=>t.startsWith(e)));
+  const junk=byText(host,t=>SHARE_JUNK.some(e=>t.startsWith(e)));
+  if(junk.length)junk[0].click(),assert(/Not needed today/.test(statusText(host)),'junk item must give feedback');
+  for(const b of byText(host,t=>NEEDED.some(e=>t.startsWith(e))))b.click();
+  void items;
  },
- 'life-routine':host=>{
-  const TASK_TIME={'⏰':'6:00','🪥':'6:10','🍳':'6:30','🎒':'7:00','🚌':'7:15','📚':'16:00','🍲':'19:00','🌙':'20:30'};
-  const task=buttons(host).find(b=>!b.disabled&&!/\d:\d\d$/.test(b.textContent));
-  task.click();
-  const want=TASK_TIME[task.textContent.split(' ')[0]];
-  findBtn(host,b=>!b.disabled&&b.textContent==='⏰ '+want,'time '+want).click();
+ 'life-routine'(host,first){
+  const tasks=byText(host,t=>Object.keys(CAR_ROUTINE_TIMES).some(k=>t.includes(k)));
+  const times=byText(host,t=>/^⏰ \d+:\d+$/.test(t));
+  const task=tasks[0];assert(task,'a task button');
+  const right=CAR_ROUTINE_TIMES[Object.keys(CAR_ROUTINE_TIMES).find(k=>task.textContent.includes(k))];
+  const wrong=times.find(t=>t.textContent!=='⏰ '+right);
+  if(first&&wrong){task.click();wrong.click();assert(/does not match/.test(statusText(host)),'wrong time must give feedback');return}
+  task.click();click(byText(host,t=>t==='⏰ '+right)[0]);
  },
- 'life-habits':host=>{
-  const GOOD=['🥛','📚','🧹','🙏','🛏️'];
-  const good=buttons(host).find(b=>GOOD.includes(b.textContent)&&!b.disabled);
-  if(good)good.click();else tickAll();
+ 'life-habits'(host,first){
+  for(const b of nodes(host).filter(n=>n.tagName==='BUTTON'&&n.attributes['aria-label']&&n.attributes['aria-label'].startsWith('Tile ')&&n.textContent!=='·'&&!n.disabled)){
+   if(['📺','🍭','🎮'].some(e=>b.textContent.startsWith(e))){if(first){b.click();assert(/Bad habit/.test(statusText(host)),'bad habit must give feedback')}continue}
+   if(GOOD_HABIT.some(e=>b.textContent.startsWith(e)))b.click();
+  }
  },
- 'life-phone':host=>{
-  const PRIV=['🏠','📞','🏫','🎂','📸'];
-  buttons(host).filter(b=>PRIV.some(e=>b.textContent.startsWith(e))&&!b.className.includes('life-sel')).forEach(b=>b.click());
-  findBtn(host,b=>b.textContent.includes('📤'),'send').click();
+ 'life-phone'(host,first){
+  const items=byText(host,t=>t.length>0&&!t.includes('📤'))
+   .filter(b=>b.className.includes('life-food'));
+  if(first){const pub=items.find(b=>!PRIVATE.some(e=>b.textContent.startsWith(e)));pub.click();click(byText(host,()=>true).find(b=>b.attributes['aria-label']==='Send'));assert(/fine to share|सार्वजनिक/.test(statusText(host)),'sharing public info must give feedback');pub.click()}
+  for(const b of items)if(PRIVATE.some(e=>b.textContent.startsWith(e))&&b.className.indexOf('life-sel')<0)b.click();
+  click(buttons(host).find(b=>b.attributes['aria-label']==='Send'));
  },
- 'life-home':host=>{
-  buttons(host).filter(b=>b.dataset.kind==='hazard'&&!b.disabled).forEach(b=>b.click());
-  tickAll();
+ 'life-home'(host,first){
+  const items=nodes(host).filter(n=>n.tagName==='BUTTON'&&n.attributes['aria-label']==='Household item'&&!n.disabled);
+  if(first){const safe=items.find(b=>!HAZARDS.some(e=>b.textContent.startsWith(e)));safe.click();assert(/safe|सुरक्षित/.test(statusText(host)),'safe item must give feedback')}
+  for(const b of nodes(host).filter(n=>n.tagName==='BUTTON'&&n.attributes['aria-label']==='Household item'&&!n.disabled))
+   if(HAZARDS.some(e=>b.textContent.startsWith(e)))b.click();
  },
- 'life-shopping':host=>{
-  const dueText=nodes(host).find(n=>/Change due: Rs \d+/.test(n.textContent||'')).textContent;
-  const haveText=nodes(host).find(n=>/Your change: Rs \d+/.test(n.textContent||'')).textContent;
-  const due=Number(dueText.match(/Rs (\d+)/)[1]),have=Number(haveText.match(/Rs (\d+)/)[1]);
-  const v=[50,20,10,5,2,1].find(x=>x<=due-have);
-  findBtn(host,b=>b.textContent==='🪙 '+v,'coin '+v).click();
+ 'life-shopping'(host,first){
+  const change=Number(String(nodes(host).find(n=>/Change due: Rs/.test(String(n.textContent||'')))?.textContent).match(/Rs (\d+)/)[1]);
+  if(first){const big=byText(host,t=>t.startsWith('🪙 '));const over=big.map(b=>Number(b.textContent.slice(3))).find(v=>v>change);if(over!==undefined)click(byText(host,t=>t==='🪙 '+over)[0]),assert(/Too much/.test(statusText(host)),'too much must give feedback')}
+  let got=0;
+  for(const v of COINS){while(got+v<=change){click(byText(host,t=>t==='🪙 '+v)[0]);got+=v;if(got===change)break}}
+  flush();
  }
 };
+
+// Size number visible at the start of a level, used for the growth check.
+function sizeAt(mode,host){
+ const count=pred=>nodes(host).filter(n=>n.tagName==='BUTTON'&&pred(n)).length;
+ switch(mode){
+  case 'life-teeth':return count(n=>/Tooth /.test(n.attributes['aria-label']||''));
+  case 'life-eating':return count(n=>n.className.includes('life-food'));
+  case 'life-handwash':return count(n=>n.className.includes('life-step'));
+  case 'life-road':return nodes(host).filter(n=>n.className==='life-lane').length;
+  case 'life-school':return count(n=>n.className.includes('life-food'));
+  case 'life-routine':return count(n=>n.className.includes('life-food'));
+  case 'life-habits':return Number(String(nodes(host).find(n=>/⭐ 0 \//.test(String(n.textContent||'')))?.textContent).match(/\/ (\d+)/)[1]);
+  case 'life-phone':return count(n=>n.className.includes('life-food'));
+  case 'life-home':return count(n=>n.attributes['aria-label']==='Household item');
+  case 'life-shopping':return Number(String(nodes(host).find(n=>/You paid: Rs/.test(String(n.textContent||'')))?.textContent).match(/Rs (\d+)/)[1]);
+ }
+}
 
 const report=[];
-const modes=L.MODES;
-assert.equal(modes.length,10,'Ten Daily Life games required');
-for(const m of modes){
- const meta=L.META[m];
- assert(meta&&meta.nameEn&&meta.nameNe&&meta.gameEn&&meta.gameNe&&meta.color&&Array.isArray(meta.scene),'META incomplete for '+m);
-}
-for(const m of modes){
- for(const level of [1,10]){
-  const g=mount(m,level);
-  // Track level for the handwash solver (it needs the sequence length).
-  g.host.__level=level;
-  const solve=SOLVERS[m];
-  const r=play(g,host=>{host.__level=level;solve(host)});
-  assert.equal(r.win,true,m+' L'+level+' should be won by playing correctly (score '+r.score+'/'+r.max+')');
-  assert(r.score>0&&r.score<=r.max,m+' score must be within bounds');
-  report.push(m+' L'+level+' won '+r.score+'/'+r.max);
+for(const mode of LG.MODES){
+ const levels=[];
+ for(let L=1;L<=10;L++){
+  const g=mount(mode,L);
+  const size=sizeAt(mode,g.host);
+  g.cleanup();
+  // Win through the real controls; first round also gets one wrong action.
+  const game=mount(mode,L);
+  const result=play(game,(host)=>{
+   const first=!game.__done;game.__done=true;
+   solvers[mode](host,first);
+  });
+  assert.equal(result.win,true,mode+' level '+L+' must be won through its controls (score '+result.score+'/'+result.max+')');
+  game.cleanup();
+  // Restart: a fresh mount of the same level starts a new game with no result yet.
+  const again=mount(mode,L);assert.equal(again.result,null,mode+' restart must start fresh');again.cleanup();
+  levels.push({L,size,score:result.score,max:result.max});
  }
+ assert(levels[9].size>levels[0].size,mode+' must grow: level 1 size '+levels[0].size+' vs level 10 size '+levels[9].size);
+ assert(new Set(levels.map(x=>x.size)).size>=3,mode+' needs at least three distinct sizes across ten levels');
+ report.push(mode+' L1–10 won, size '+levels[0].size+'→'+levels[9].size);
 }
-
-/* Wrong actions must give visible feedback (no silent failure). */
-const WRONG={
- 'life-teeth':h=>{const z=nodes(h).find(n=>/^Tooth /.test(n.attributes['aria-label']||''));for(let i=0;i<4&&!z.textContent.includes('✨');i++){z.click();tickAll()}z.click();return /❌|already clean/},
- 'life-eating':h=>{findBtn(h,b=>['🍩','🍬','🥤','🍫','🍟','🍭'].some(e=>b.textContent.startsWith(e)),'sugary').click();return /❌/},
- 'life-handwash':h=>{findBtn(h,b=>b.textContent.startsWith('🧼'),'soap').click();return /❌/},
- 'life-road':h=>{findBtn(h,b=>b.textContent.includes('👣'),'step').click();return /❌|✅|🔴|🚗/},
- 'life-school':h=>{findBtn(h,b=>['🧸','🎮','📺','🍭','🦖','🛏️','🪀'].some(e=>b.textContent.startsWith(e)),'junk').click();return /❌/},
- 'life-routine':h=>{findBtn(h,b=>!b.disabled&&/\d:\d\d$/.test(b.textContent),'time chip').click();return /Pick an activity/},
- 'life-habits':h=>{for(let i=0;i<60;i++){const bad=buttons(h).find(b=>['📺','🍭','🎮'].includes(b.textContent));if(bad){bad.click();return /❌/}tickAll()}throw Error('no bad habit appeared')},
- 'life-phone':h=>{findBtn(h,b=>b.textContent.startsWith('🎨')||b.textContent.startsWith('🐶'),'public').click();findBtn(h,b=>b.textContent.includes('📤'),'send').click();return /❌/},
- 'life-home':h=>{findBtn(h,b=>b.dataset.kind==='safe'&&!b.disabled,'safe item').click();return /❌/},
- 'life-shopping':h=>{const due=Number(nodes(h).find(n=>/Change due: Rs \d+/.test(n.textContent||'')).textContent.match(/Rs (\d+)/)[1]);const have=Number(nodes(h).find(n=>/Your change: Rs \d+/.test(n.textContent||'')).textContent.match(/Rs (\d+)/)[1]);const rem=due-have;const big=[50,20,10,5].find(x=>x>rem);if(!big)return null;findBtn(h,b=>b.textContent==='🪙 '+big,'big coin').click();return /❌/}
-};
-for(const m of modes){
- const g=mount(m,1);
- const expect=WRONG[m](g.host);
- if(expect===null){report.push(m+' wrong-action feedback skipped (no oversized coin at this state)');continue}
- assert(expect.test(statusText(g.host)),m+' wrong action gave no feedback');
- // Restart: a fresh mount has no result carried over and is playable.
- const again=mount(m,1);
- assert.equal(again.result,null,m+' restart must start fresh');
- assert(again.host.children.length>0,m+' restart must render');
- report.push(m+' wrong action + restart OK');
-}
-
-console.log('PASS: 10 Daily Life games played through their controls at level 1 and 10:\n  '+report.join('\n  '));
+console.log('PASS: 10 Daily Life games × 10 levels played to a win through controls:\n  '+report.join('\n  '));

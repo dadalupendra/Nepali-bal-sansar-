@@ -73,12 +73,19 @@ async function main() {
       errors.length = 0;
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games.html` });
       await sleep(1200);
+      // The catalogue is paginated (12 per page); check the page size and the total count.
       const cards = await evaluate('document.querySelectorAll(".arc-game-card").length');
-      assert.equal(cards, 60, vp.name + ': expected 60 game cards');
+      assert(cards > 0 && cards <= 12, vp.name + ': expected 1–12 cards on the first page, got ' + cards);
+      const total = await evaluate('document.getElementById("result-count").textContent');
+      assert(/\b60\b/.test(total), vp.name + ': catalogue total should be 60, page says: ' + total);
       let opened = 0;
       for (const id of stageIds) {
         await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/games.html?play=${id}` });
-        await sleep(350);
+        // Poll until the game panel opens (up to ~5 s) instead of a fixed wait, which was flaky.
+        for (let i = 0; i < 40; i++) {
+          if (await evaluate(`!!document.getElementById('play') && !document.getElementById('play').hidden && document.readyState === 'complete'`)) break;
+          await sleep(125);
+        }
         const state = await evaluate(`(() => {
           const play = document.getElementById('play');
           const levels = document.querySelectorAll('#level-picker .arc-level-btn').length;
