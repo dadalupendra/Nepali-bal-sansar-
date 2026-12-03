@@ -2,6 +2,8 @@ name: Validate Nepali Bal Sansar
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +18,8 @@ jobs:
       - name: JavaScript syntax
         run: |
           node --check experience.js
+          node --check i18n.js
+          node --check app-ops.js
           node --check sw.js
           node <<'NODE'
           const fs = require('fs');
@@ -27,6 +31,8 @@ jobs:
           node --check /tmp/nepali-main.js
       - name: UI navigation smoke test
         run: node tests/smoke.cjs
+      - name: Quality, security and backup tests
+        run: node tests/quality.cjs
       - name: Static integration checks
         run: |
           node <<'NODE'
