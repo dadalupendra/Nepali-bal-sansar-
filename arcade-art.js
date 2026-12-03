@@ -72,6 +72,19 @@ const thumb={
   return s+T(129,132,'LIVING',19)+T(350,132,'NONLIVING',18)+T(129,205,'🌳',66)+T(350,205,'🚲',66)+T(241,92,'🦋',40);
  }
 };
-function art(mode){return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280">'+(thumb[mode]||thumb.coding)()+'</svg>'}
-root.BalArcadeArt={art,uri:mode=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(mode))};
+const escapeXML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
+function art(mode,stage){
+ const graphic=(thumb[mode]||thumb.coding)();
+ if(!stage)return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280">'+graphic+'</svg>';
+ const level=Math.max(1,Math.min(10,Number(stage.level)||1));
+ const palette=['#5146b5','#235f89','#8b4267','#26644b','#996326','#6b529b'];
+ const tint=palette[(level-1)%palette.length];
+ const title=escapeXML((stage.nameEn||'Learning Game').slice(0,32));
+ const banner=R(0,239,480,41,'#fefefe')+R(0,239,9,41,tint)+
+  '<text x="23" y="266" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#263249">'+title+'</text>'+
+  R(371,14,96,34,tint,9)+
+  '<text x="419" y="37" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#ffffff">LEVEL '+level+'</text>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" role="img" aria-label="'+title+'">'+graphic+banner+'</svg>';
+}
+root.BalArcadeArt={art,uri:(mode,stage)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(mode,stage))};
 })(window);
