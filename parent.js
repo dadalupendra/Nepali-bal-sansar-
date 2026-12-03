@@ -84,3 +84,5 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 $('install').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true});
 $('install-note').textContent=/iPhone|iPad|iPod/i.test(navigator.userAgent)?'iOS: Safari → Share → Add to Home Screen.':'Android/PC: Browser menu → Install app (if offered).';
 screen();
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
