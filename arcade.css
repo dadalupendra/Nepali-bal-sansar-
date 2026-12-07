@@ -160,3 +160,16 @@ footer{text-align:center;font-size:13px;color:#666379;line-height:1.7;margin-top
 .arc-learning-path{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f5f8ff;border:1px solid #d9e1f5;border-radius:12px;padding:10px 14px;margin:10px 0 17px;color:#354977;font-size:13px;font-weight:700}
 #start-first-level{background:#4a3fb5;border:1px solid #4a3fb5;color:#fff;border-radius:10px;padding:9px 14px;min-height:44px;font-weight:850}
 #start-first-level:hover{background:#352c92}
+/* Progress visualization: bars, per-subject rows and stage level counts. */
+.arc-progress{background:#fff;border:1px solid #e5e5ef;border-radius:18px;padding:16px 18px;margin-bottom:20px;box-shadow:0 5px 22px #2c245a0b}
+.arc-progress h2{font-size:20px;margin:0 0 12px}
+.arc-progress-total{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:14px}
+.arc-progress-total p{margin:0;font-weight:800;color:#3b2fa4;white-space:nowrap}
+.arc-bar{height:14px;border-radius:999px;background:#e9e7f6;overflow:hidden}
+.arc-bar-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#7c6cf0,#2bb8a8);transition:width .6s ease}
+.arc-progress-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.arc-progress-row{display:grid;grid-template-columns:auto;gap:6px;border:1px solid #e8e6f4;border-radius:12px;padding:10px 12px;background:#fbfbff}
+.arc-progress-name{margin:0;font-weight:800;font-size:14px;color:#2b2750}
+.arc-progress-count{margin:0;font-size:13px;font-weight:800;color:#3b2fa4}
+.arc-card-levels{margin:4px 0 0;font-size:13px;font-weight:800;color:#6a4a00}
+@media (prefers-reduced-motion:reduce){.arc-bar-fill{transition:none}}

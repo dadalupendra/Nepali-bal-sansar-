@@ -87,3 +87,14 @@ assert.equal(entry.won,true,'a win is kept');
 assert.equal(entry.bestPct,80,'zero max does not reduce the best percentage');
 
 console.log('PASS: Level 10 win or 80%+ score unlocks the next stage; counter counts only Level 10 wins; levels inside a stage still need wins.');
+
+// 12. Progress visualization helpers: levels won per stage and completed stages per subject.
+const progress={};
+for(let L of [1,2,3,10])progress[kit.levelKey(e1.id,L)]={won:true,best:1,plays:1};
+assert.equal(P.levelsWon(progress,e1),4,'stage 1 has 4 won levels');
+assert.equal(P.levelsWon(progress,e2),0);
+assert.equal(P.levelsWon(progress,null),0);
+const summary=P.subjectSummary(progress,stages,['english','math']);
+assert.deepEqual(JSON.parse(JSON.stringify(summary)),[{subject:'english',done:1,total:10},{subject:'math',done:0,total:10}]);
+assert.equal(summary[0].done,1,'Level 10 win counts a completed stage in its subject');
+console.log('PASS: progress helpers count levels per stage and completed stages per subject.');

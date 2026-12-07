@@ -81,8 +81,32 @@
     $('game-sort').value='level';$('search-games').value='';
     syncURL();updateHeader();selectFilters();renderCards();
   }
+  /* Progress bars: overall completed stages (out of 60) and one bar per subject (out of 10). */
+  function renderProgress(){
+    const s=scores(),summary=P.subjectSummary(s,B.STAGES,Object.keys(labels));
+    const done=P.completedCount(s,B.STAGES),total=B.STAGES.length;
+    const bar=$('progress-total-fill');
+    bar.style.width=Math.round(done/total*100)+'%';
+    $('progress-total-track').setAttribute('aria-valuenow',String(done));
+    $('progress-total-label').textContent=tr('कुल: ','Total: ')+done+' / '+total+' '+tr('खेल जितियो','games won');
+    const host=$('progress-subjects');host.replaceChildren();
+    for(const item of summary){
+      const row=document.createElement('div');row.className='arc-progress-row';
+      const name=document.createElement('p');name.className='arc-progress-name';
+      name.textContent=labels[item.subject][2]+' '+tr(labels[item.subject][0],labels[item.subject][1]);
+      const track=document.createElement('div');track.className='arc-bar';
+      track.setAttribute('role','progressbar');track.setAttribute('aria-label',tr(labels[item.subject][0],labels[item.subject][1]));
+      track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(item.total));track.setAttribute('aria-valuenow',String(item.done));
+      const fill=document.createElement('span');fill.className='arc-bar-fill';fill.style.width=Math.round(item.done/item.total*100)+'%';
+      track.append(fill);
+      const count=document.createElement('p');count.className='arc-progress-count';
+      count.textContent=item.done+' / '+item.total+(item.done===item.total?' 🏅 '+tr('पूरा','Complete'):'');
+      row.append(name,track,count);host.append(row);
+    }
+  }
   function updateHeader(){
     document.documentElement.lang=lang;
+    renderProgress();
     $('game-lang').value=lang;
     $('game-title').textContent=tr('🎮 ६० रमाइला शैक्षिक खेल','🎮 60 Educational Arcade Games');
     $('game-desc').textContent=tr(
@@ -212,9 +236,11 @@
       const title=document.createElement('h3');title.textContent=tr(stage.nameNe,stage.nameEn);
       const method=document.createElement('p');method.textContent=tr(gameNames[mode][0],gameNames[mode][1])+
         ' · '+(stage.minAge===4?'4–6':stage.minAge===7?'7–9':'10–12')+'+';
+      const levels=document.createElement('p');levels.className='arc-card-levels';
+      levels.textContent='⭐ '+P.levelsWon(scores(),stage)+' / '+P.LEVELS+' '+tr('लेभल','levels');
       const footer=document.createElement('div');footer.className='arc-card-bottom';
       footer.textContent=win?'🏆 '+tr('फेरि खेल्नुहोस्','Replay'):open?'▶ '+tr('खेल सुरु गर्नुहोस्','Play game'):'▶ '+tr('अभ्यास खेल्नुहोस्','Play demo');
-      info.append(level,title,method,footer);b.append(image,info);
+      info.append(level,title,method,levels,footer);b.append(image,info);
       b.addEventListener('click',()=>start(stage));host.append(b);
     });
     renderPagination(data);

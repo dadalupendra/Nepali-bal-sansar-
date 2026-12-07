@@ -82,4 +82,9 @@ assert.strictEqual(saved('bal-sansar-game-results-v1').local['english-2'].won,tr
   'Second stage result must be saved even while it is locked');
 assert.strictEqual($('next-stage').hidden,true,
   'A locked stage must not open its next level until the previous stage is complete (Level 10 won)');
-console.log('PASS: one Games page, 60 clickable cards, guest access, direct playable stage, demo, scored win, next-level unlock.');
+for(const id of ['progress-title','progress-total-track','progress-total-fill','progress-total-label','progress-subjects'])
+  assert(html.includes('id="'+id+'"'),'Progress panel missing element '+id);
+assert(src.includes('function renderProgress()')&&src.includes('P.subjectSummary')&&src.includes('P.levelsWon'),
+  'Progress bars and stage level counts must come from game-progress.js helpers');
+assert($('progress-subjects').children.length>=6,'One progress row per subject expected');
+console.log('PASS: one Games page, 60 clickable cards, guest access, direct playable stage, demo, scored win, next-level unlock, progress bars.');

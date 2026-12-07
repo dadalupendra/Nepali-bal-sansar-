@@ -33,6 +33,20 @@ function levelPlayable(scores,stages,stage,L){
  return levelWon(scores,stage.id,L-1);
 }
 function completedCount(scores,stages){return stages.filter(s=>stageComplete(scores,s)).length}
+/* How many of a stage's 10 internal levels are won (for the stage card and progress bars). */
+function levelsWon(scores,stage){
+ if(!stage)return 0;
+ let n=0;
+ for(let L=1;L<=LEVELS;L++)if(levelWon(scores,stage.id,L))n++;
+ return n;
+}
+/* Per-subject completed-stage counts, in the order given: [{subject,done,total}]. */
+function subjectSummary(scores,stages,subjects){
+ return subjects.map(subject=>{
+  const list=stages.filter(s=>s.subject===subject);
+  return {subject,done:completedCount(scores,list),total:list.length};
+ });
+}
 /* Merge one finished game into the saved entry for that level. Pure: returns a new object. */
 function mergeResult(old,result,date){
  const o=old||{},max=Number(result.max)||0,score=Number(result.score)||0;
@@ -46,5 +60,5 @@ function mergeResult(old,result,date){
   mode:result.type
  };
 }
-root.BalGameProgress={LEVELS,PASS_PCT,levelWon,levelPassed,stageComplete,stagePassed,stageUnlocked,levelPlayable,completedCount,mergeResult};
+root.BalGameProgress={LEVELS,PASS_PCT,levelWon,levelPassed,stageComplete,stagePassed,stageUnlocked,levelPlayable,completedCount,levelsWon,subjectSummary,mergeResult};
 })(window);
