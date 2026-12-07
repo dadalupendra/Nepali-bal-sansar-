@@ -89,6 +89,7 @@
     layer.replaceChildren();
     $('end-mascots').className='arc-finish-mascots';
     if(!win)return;
+    window.BalGameKit.fanfare();
     badge.className='arc-finish-icon fx-celebrate';
     if(reducedMotion())return;
     $('end-mascots').className='arc-finish-mascots fx-celebrate';
@@ -102,6 +103,7 @@
     }
   }
   window.addEventListener('bal:answer',e=>flashAnswer(Boolean(e.detail&&e.detail.ok)));
+  $('sound-toggle').addEventListener('click',()=>{window.BalGameKit.setSound(!window.BalGameKit.soundOn());updateHeader()});
   function stop(){if(cleanGame){cleanGame();cleanGame=null}}
   function syncURL(){
     const query=C.params({grade,subject,q:searchText,sort,page});
@@ -140,6 +142,9 @@
     document.documentElement.lang=lang;
     renderProgress();
     $('game-lang').value=lang;
+    const soundIsOn=window.BalGameKit.soundOn();
+    $('sound-toggle').textContent=(soundIsOn?'🔊 ':'🔇 ')+tr(soundIsOn?'आवाज खुला':'आवाज बन्द',soundIsOn?'Sound on':'Sound off');
+    $('sound-toggle').setAttribute('aria-pressed',String(soundIsOn));
     $('game-title').textContent=tr('🎮 ६० रमाइला शैक्षिक खेल','🎮 60 Educational Arcade Games');
     $('game-desc').textContent=tr(
       'नेपाली अक्षर लेख्ने, मात्रा मिलाउने, चित्र किन्नेजस्ता आफ्नै नेपाली खेल, साथै अंग्रेजी, गणित, विज्ञान, जीवन र Coding। १७ किसिमका खेल।',

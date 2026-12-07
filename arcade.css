@@ -194,3 +194,6 @@ footer{text-align:center;font-size:13px;color:#666379;line-height:1.7;margin-top
 .arc-finish-mascots{display:flex;justify-content:center;gap:24px;margin:6px 0 4px}
 .arc-finish-mascots svg{width:104px;height:130px;filter:drop-shadow(0 6px 10px #2c245a22)}
 @media (max-width:520px){.arc-mascot{width:86px;height:108px}.arc-finish-mascots svg{width:84px;height:106px}}
+/* Sound on/off toggle in the games header; the pressed state is also shown with a border. */
+.arc-sound{min-height:44px;border:1px solid #b9b5d5;border-radius:10px;background:#fff;color:#2f2a59;padding:7px 12px;font-weight:750}
+.arc-sound[aria-pressed="false"]{background:#f1f0f6;color:#5b5878;border-style:dashed}
