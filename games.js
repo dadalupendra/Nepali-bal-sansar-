@@ -70,6 +70,36 @@
       x[child]=data;localStorage.setItem(KEY,JSON.stringify(x));
     }catch{}
   }
+  /* Visual cues: a short flash on the game board for each answer, and a celebration on level win.
+     Motion is only added under prefers-reduced-motion: no-preference (see arcade.css); the static outline still shows. */
+  const reducedMotion=()=>Boolean(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function flashAnswer(ok){
+    const board=$('arcade-board');if(!board)return;
+    const cls=ok?'fx-hit-ok':'fx-hit-no';
+    if(board.fxTimer)clearTimeout(board.fxTimer);
+    board.classList.remove('fx-hit-ok','fx-hit-no');
+    void board.offsetWidth;
+    board.classList.add(cls);
+    if(window.setTimeout)board.fxTimer=window.setTimeout(()=>board.classList.remove(cls),700);
+  }
+  function celebrate(win){
+    const badge=$('end-badge'),layer=$('celebrate-layer');
+    badge.className='arc-finish-icon';
+    void badge.offsetWidth;
+    layer.replaceChildren();
+    if(!win)return;
+    badge.className='arc-finish-icon fx-celebrate';
+    if(reducedMotion())return;
+    const pieces=['⭐','🎉','🌟','✨','🏅'];
+    for(let i=0;i<18;i++){
+      const p=document.createElement('span');p.className='fx-piece';p.textContent=pieces[i%pieces.length];
+      p.style.setProperty('--x',Math.round(Math.random()*96)+'%');
+      p.style.setProperty('--d',(i*0.06).toFixed(2)+'s');
+      p.style.setProperty('--r',(Math.round(Math.random()*360)-180)+'deg');
+      layer.append(p);
+    }
+  }
+  window.addEventListener('bal:answer',e=>flashAnswer(Boolean(e.detail&&e.detail.ok)));
   function stop(){if(cleanGame){cleanGame();cleanGame=null}}
   function syncURL(){
     const query=C.params({grade,subject,q:searchText,sort,page});
@@ -295,6 +325,7 @@
     record(levelStage(stage,levelNo),result);
     $('play').hidden=true;$('end').hidden=false;
     $('end-badge').textContent=result.win?'🏆':'💪';
+    celebrate(Boolean(result.win));
     $('end-title').textContent=result.win?tr('वाह! जित्नुभयो! 🎉','You won! 🎉'):
       tr('राम्रो प्रयास! फेरि खेलौँ।','Good try! Play again.');
     $('end-score').textContent=tr('तपाईंको अंक: ','Your score: ')+result.score+'/'+result.max+

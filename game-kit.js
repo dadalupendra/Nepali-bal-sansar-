@@ -9,8 +9,10 @@ const board=c=>{const b=el('div','g-play-board');c.host.append(b);return b};
 const status=c=>{const p=el('p','g-status','');p.setAttribute('role','status');p.setAttribute('aria-live','polite');c.host.append(p);return p};
 const instruct=(c,ne,en)=>c.host.append(el('p','g-instruction',c.tr(ne,en)));
 
-/* Short Web Audio tone; silently skipped where audio is unavailable or blocked. */
+/* Short Web Audio tone; silently skipped where audio is unavailable or blocked.
+   Every call also announces the answer as a "bal:answer" event so the page can show a visual cue. */
 function sfx(ok){
+ try{window.dispatchEvent(new CustomEvent('bal:answer',{detail:{ok:Boolean(ok)}}))}catch{}
  try{
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return;

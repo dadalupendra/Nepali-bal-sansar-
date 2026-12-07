@@ -173,3 +173,18 @@ footer{text-align:center;font-size:13px;color:#666379;line-height:1.7;margin-top
 .arc-progress-count{margin:0;font-size:13px;font-weight:800;color:#3b2fa4}
 .arc-card-levels{margin:4px 0 0;font-size:13px;font-weight:800;color:#6a4a00}
 @media (prefers-reduced-motion:reduce){.arc-bar-fill{transition:none}}
+/* Feedback and celebration. The static outline shows for everyone; movement is added only when motion is allowed. */
+.arc-game-host.fx-hit-ok{outline:4px solid #2bb8a8;outline-offset:8px;border-radius:16px}
+.arc-game-host.fx-hit-no{outline:4px solid #e0605a;outline-offset:8px;border-radius:16px}
+.arc-finish{position:relative;overflow:hidden}
+.arc-confetti-layer{position:absolute;inset:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ .arc-game-host.fx-hit-ok{animation:fx-pulse-ok .5s ease-out}
+ .arc-game-host.fx-hit-no{animation:fx-shake .45s ease-in-out}
+ .fx-celebrate{animation:fx-bounce .9s ease-out 2}
+ .fx-piece{position:absolute;top:-8%;left:var(--x);font-size:24px;opacity:0;animation:fx-fall 2.4s ease-in var(--d) forwards}
+}
+@keyframes fx-pulse-ok{0%{box-shadow:0 0 0 0 #2bb8a880}100%{box-shadow:0 0 0 24px #2bb8a800}}
+@keyframes fx-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes fx-bounce{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes fx-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(460px) rotate(var(--r))}}
