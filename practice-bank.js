@@ -247,6 +247,8 @@
     life:['dino','food','himal','jungle','treasure','space','himal','space','food','treasure'],
     logic:['space','jungle','himal','dino','treasure','space','jungle','dino','treasure','himal']
   };
+  /* Game type for each Math level (same order as MAP.math in arcade-modes.js). Other subjects: not set yet. */
+  const MATH_GAME_TYPE=['quiz','typing','typing','typing','drag-drop','quiz','matching','matching','drag-drop','quiz'];
   const STAGES=['english','nepali','math','science','life','logic'].flatMap((subject,index)=>
     Array.from({length:10},(_,i)=>({
       id:subject+'-'+(i+1),subject,level:i+1,category:index,
@@ -268,7 +270,8 @@
         ['रोबोट कोडिङ','भूलभुलैयाबाट भाग','ढाँचा पहिचान','स्मृति चुनौती','तर्क पजल','ब्लक प्रोग्रामिङ','ट्राफिक नियन्त्रण','पजल निर्माण','खजाना यात्रा','समस्या समाधान यात्रा']
       ][index][i],
       minAge:i<3?4:i<7?7:10,
-      theme:THEMES[subject][i]
+      theme:THEMES[subject][i],
+      gameType:subject==='math'?MATH_GAME_TYPE[i]:null
     }))
   );
   function stageQuestions(stage,age,day=''){

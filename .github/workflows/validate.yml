@@ -59,6 +59,7 @@ jobs:
           node tests/age-filter.cjs
           node tests/theme-filter.cjs
           node tests/card-design.cjs
+          node tests/math-game-variety.cjs
           node tests/level-distinct.cjs
       - name: Real Games navigation and level progression UI test
         run: node tests/games-ui.cjs
