@@ -188,3 +188,9 @@ footer{text-align:center;font-size:13px;color:#666379;line-height:1.7;margin-top
 @keyframes fx-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 @keyframes fx-bounce{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 @keyframes fx-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(460px) rotate(var(--r))}}
+/* Mascots: Ram and Sita in the games hero and on the finish screen. */
+.arc-mascot{width:112px;height:140px;display:block;filter:drop-shadow(0 6px 10px #2c245a22)}
+.arc-hero-art{align-items:end}
+.arc-finish-mascots{display:flex;justify-content:center;gap:24px;margin:6px 0 4px}
+.arc-finish-mascots svg{width:104px;height:130px;filter:drop-shadow(0 6px 10px #2c245a22)}
+@media (max-width:520px){.arc-mascot{width:86px;height:108px}.arc-finish-mascots svg{width:84px;height:106px}}

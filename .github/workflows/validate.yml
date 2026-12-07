@@ -54,6 +54,7 @@ jobs:
           node tests/level-progression.cjs
           node tests/game-progress.cjs
           node tests/feedback-motion.cjs
+          node tests/mascots.cjs
           node tests/level-distinct.cjs
       - name: Real Games navigation and level progression UI test
         run: node tests/games-ui.cjs

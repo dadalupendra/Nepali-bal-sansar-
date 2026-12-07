@@ -87,9 +87,11 @@
     badge.className='arc-finish-icon';
     void badge.offsetWidth;
     layer.replaceChildren();
+    $('end-mascots').className='arc-finish-mascots';
     if(!win)return;
     badge.className='arc-finish-icon fx-celebrate';
     if(reducedMotion())return;
+    $('end-mascots').className='arc-finish-mascots fx-celebrate';
     const pieces=['⭐','🎉','🌟','✨','🏅'];
     for(let i=0;i<18;i++){
       const p=document.createElement('span');p.className='fx-piece';p.textContent=pieces[i%pieces.length];
