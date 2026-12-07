@@ -39,35 +39,11 @@ jobs:
           node --input-type=module --check < life-demo-3d.js
           node --input-type=module --check < life-demo.js
           node tests/life-demo.cjs
-      - name: Playable arcade interaction smoke tests
-        run: node tests/arcade-smoke.cjs
-      - name: Six-subject gameplay tests (60 games played through controls)
+      - name: 3D math adventure suite (60 games, bilingual, progress and win/lose paths)
         run: |
-          node --check game-kit.js
-          for f in math english nepali science life logic; do node --check $f-games.js; done
-          node tests/math-games.cjs
-          node tests/english-games.cjs
-          node tests/nepali-games.cjs
-          node tests/science-games.cjs
-          node tests/life-games.cjs
-          node tests/logic-games.cjs
-          node tests/level-progression.cjs
-          node tests/game-progress.cjs
-          node tests/feedback-motion.cjs
-          node tests/mascots.cjs
-          node tests/sound-settings.cjs
-          node tests/age-filter.cjs
-          node tests/theme-filter.cjs
-          node tests/card-design.cjs
-          node tests/math-game-variety.cjs
-          node tests/english-game-variety.cjs
-          node tests/nepali-game-variety.cjs
-          node tests/science-game-variety.cjs
-          node tests/life-game-variety.cjs
-          node tests/logic-game-variety.cjs
-          node tests/level-distinct.cjs
-      - name: Real Games navigation and level progression UI test
-        run: node tests/games-ui.cjs
+          node tests/math-adventure.cjs
+      - name: Local links, assets and offline cache exist
+        run: node tests/links.cjs
       - name: Static integration checks
         run: |
           node <<'NODE'

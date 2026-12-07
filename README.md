@@ -8,39 +8,17 @@
 - All story scripts, CSS and procedural 3D geometry are original; the 3D viewer uses Three.js through the existing import map when online, with 3D-style illustration fallback without WebGL. Animated scenes are not downloadable MP4 files.
 - Validation: `node tests/life-demo.cjs` and ES-module syntax checks in CI.
 
-## 🧭 Grade-specific games library and page-two deep link
+## 🎮 3D सिकाइ खेल · 3D Learning Games (ages 4–12)
 
-- [Open 4th grade games, page 2](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html?grade=4&page=2) to browse a **custom, original illustrated** library with the same general navigation pattern as popular educational resource sites (not an Education.com copy).
-- Left filters: subject (English, Nepali, Math, Science, Life, Logic), suggested grade (Pre-K, KG, Grades 1–8), interactive game resource type. Search game titles and topics, sort by level, title or not yet won.
-- Each catalogue page shows **up to 12 cards**, with a four-column layout on wide screens and 2 columns on smaller ones. Pagination, filter chips, clear filters and page links work together; query parameters preserve grade and page.
-- All 60 thumbnails are labeled with their level and title using SVG backgrounds drawn from 12 **original illustration compositions**, stored inside the app with no third-party thumbnails copied.
-- “Start/Continue level” guides children to their next unlocked game even when they opened a later gallery page. Winning a level unlocks its next level.
-- Grade associations are **age/level-based suggestions**, not claims that every game precisely matches an official Grade 4 curriculum.
+Single game entry point: [math-adventure-3d.html](https://dadalupendra.github.io/Nepali-bal-sansar-/math-adventure-3d.html). It is one static, dependency-free page (HTML, CSS, JavaScript, canvas 3D).
 
-## 🎮 60 original educational arcade stages (ages 4–12)
-
-- **[Play 60 Games](https://dadalupendra.github.io/Nepali-bal-sansar-/games.html)** — interactive gallery inspired by the general concept of educational games, but with original art, CSS scenes and mechanics; nothing copied from Education.com.
-- **Six subjects × ten levels:** Nepali, English, Math, Science, Daily Life and Logic/Coding. Filter games by subject and recommended age (4–6, 7–9, 10–12).
-- **Twelve distinct play mechanics**, repeated with age/subject-specific scenarios across the sixty levels:
-  1. Build words using letter tiles.
-  2. Flip cards and match Nepali/English pairs.
-  3. Type answers from picture clues.
-  4. Arrange words into sentences.
-  5. Catch moving falling vocabulary cards.
-  6. Move a frog across a number line.
-  7. Select correct illustrated pizza fractions.
-  8. Pay exact prices with coin buttons.
-  9. Guide a dinosaur between moving answer lanes.
-  10. Navigate a grid maze and collect stars.
-  11. Program a robot through a grid using arrow commands.
-  12. Sort safety/habit or living/nonliving cards into baskets.
-- **Progress and unlocks.** Each game has 10 levels; level N+1 opens after level N is won. A game is complete when its Level 10 is won, and the next game of the *same* subject unlocks after that, or after scoring 80%+ on Level 10. Locked games can still be played and their results are saved. Progress bars show completed games per subject and overall, and each card shows its levels won. Best score, best percentage, win state and replay counts are stored per child in this browser (`game-progress.js` holds the rules).
-- **Game variety.** Each of the 60 games has a theme (dinosaurs, treasure, cooking, space, jungle, Himalaya), an age group (4–6, 7–9, 10–12) and a game type (matching, quiz, drag-drop, typing, adjust). Filters for grade, age, theme and subject combine, and the age and theme choices are remembered on the device. "Drag-drop" in this app means placing, ordering or moving items by tapping.
-- **Feedback and sound.** Correct and wrong answers flash the board green or red; a level win shows a celebration and a short fanfare. Sound is on by default and can be turned off with the Sound button (saved on the device). Motion respects `prefers-reduced-motion`. Ram and Sita are the original mascots.
-- **[Interactive Daily Homework](https://dadalupendra.github.io/Nepali-bal-sansar-/homework.html)** uses the separate original practice-question bank based on parent-supplied age, class and subjects: 4, 6 or 8 questions by age range, with local progress.
-- The practice generator offers 1000+ **question variations per subject**, **not** 1000 validated unique textbook questions or a complete official curriculum. Real school textbooks require authorized book content.
-- Child data stays in browser local storage (not a cloud account), and the parent-configured learning time gate also runs on the games page.
-- Tests: `npm test` runs the full suite, including `node tests/quality.cjs` (game count, question banks, solvable mazes), `node tests/arcade-smoke.cjs` (all 60 playable scenes create controls and handle input), and the progress, filter, feedback, sound, mascot, card-design and game-type checks.
+- **60 games:** 6 subjects (English, Nepali, Math, Science, Daily Life, Logic & Coding) × 10 levels. Eight game types: Gem Catch, Bubble Sum, Memory Tiles, Sky Typing, Sort Crates, Robot Path, Count & Pick, Odd One Out.
+- **Age groups:** levels 1–3 for ages 4–6, levels 4–6 for ages 7–9, levels 7–10 for ages 10–12. Filter by subject and age group.
+- **Clear rules:** each game shows its goal, what wins, what loses, and lives/time on screen. Retry or go to the next level from the result screen.
+- **Progress:** winning a level unlocks the next level of the same subject. Stars are saved only in this browser (localStorage key `bal-sansar-3d-suite-v1`); no account or data upload.
+- **Language:** Nepali (default) and English; the choice is saved in `bal-sansar-language`.
+- **Controls:** tap or drag on the board; keyboard arrows for Gem Catch; on-screen keys for typing and arrow buttons for Robot Path. Buttons are at least 44 px tall.
+- Tests: `npm test` runs smoke, quality, link/offline-cache checks and `tests/math-adventure.cjs` (60 games, age bands, bilingual rules, every stage running in a stubbed DOM, unlock and save rules, win/lose paths).
 
 ## 👨‍👩‍👧 Parent Center · Child Profiles · Daily Homework
 

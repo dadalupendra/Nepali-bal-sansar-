@@ -74,8 +74,8 @@ assert(fakeElement('root').innerHTML.includes('exp-writing'),'free-writing board
 sb.expStage('mission');
 assert(fakeElement('root').innerHTML.includes('exp-choice'),'letter mission not rendered');
 sb.go('games');
-assert(navigations.at(-1)==='./games.html','Game button must open one canonical game library');
-assert(fakeElement('nav').innerHTML.includes('href="./games.html"'),'Main Games tab must link to the single game library');
+assert(navigations.at(-1)==='./math-adventure-3d.html','Game button must open the one 3D game suite');
+assert(fakeElement('nav').innerHTML.includes('href="./math-adventure-3d.html"'),'Main Games tab must link to the 3D game suite');
 assert(!html.includes('aria-label="60 new learning game challenges"'),'Duplicate top 60 Games link should be removed');
 assert(!html.includes('function drawGame(')&&!html.includes('const kinds='),'Obsolete duplicate home games engine should be removed');
 sb.go('stories');

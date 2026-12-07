@@ -80,103 +80,14 @@ const todayQuestions=practice.dayHomework(profile,'2026-12-03');
 assert(todayQuestions.length===6,'Daily homework should use the child age');
 assert(todayQuestions.every(q=>q.options.includes(q.answer)),'Daily homework must be answerable');
 assert(JSON.stringify(todayQuestions)!==JSON.stringify(practice.dayHomework(profile,'2026-12-04')),'Homework must change daily');
-for(const f of ['games.js','homework.js'])new vm.Script(read(f),{filename:f});
-
-const catalogSource=read('game-catalog.js');
-const thumbnailsSource=read('arcade-art.js');
-new vm.Script(catalogSource,{filename:'game-catalog.js'});
-new vm.Script(thumbnailsSource,{filename:'arcade-art.js'});
-lessonSandbox.URLSearchParams=URLSearchParams;
-vm.runInContext(catalogSource,lessonSandbox,{filename:'game-catalog.js'});
-vm.runInContext(thumbnailsSource,lessonSandbox,{filename:'arcade-art.js'});
-const catalog=lessonSandbox.window.BalCatalog;
-const illustrations=lessonSandbox.window.BalArcadeArt;
-assert(catalog.GRADE_LEVELS.some(g=>g.id==='4'),'Grade 4 filter missing');
-assert(catalog.GRADE_LEVELS.length>=11,'Pre-K through Grade 8 choices missing');
-const grade4Results=catalog.filter(practice.STAGES,{grade:'4'});
-const grade4Page2=catalog.paginate(grade4Results,2);
-assert(grade4Results.length>=24,'Grade 4 must have enough recommendations for a page two');
-assert(grade4Page2.page===2 && grade4Page2.items.length===12,'Grade 4 page two needs twelve playable card previews');
-assert(new Set(grade4Page2.items.map(s=>s.id)).size===12,'Duplicate cards in page two');
-assert(catalog.params({grade:'4',page:2})==='grade=4&page=2','Deep link should preserve grade 4 page two');
-assert(catalog.filter(practice.STAGES,{subject:'math',grade:'4'}).every(s=>s.subject==='math'),'Math subject filter broken');
-assert(catalog.filter(practice.STAGES,{grade:'4',q:'Math'}).length>=1,'Game search should match subject names');
-const gameSource=read('games.js');
-const gamePage=read('games.html');
-/* Six subject modules, each with ten games, loaded through the shared kit. */
-const moduleFiles=['game-kit.js','math-games.js','english-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
-for(const file of moduleFiles){
- const source=read(file);
- new vm.Script(source,{filename:file});
- vm.runInContext(source,lessonSandbox,{filename:file});
-}
-const kit=lessonSandbox.window.BalGameKit;
-const subjectModules=kit.modules();
-assert.equal(subjectModules.length,6,'Six subject modules must be registered');
-for(const mod of subjectModules)assert.equal(mod.MODES.length,10,'Each subject module needs exactly ten games');
-const allModes=kit.modes();
-assert.equal(new Set(allModes).size,60,'Exactly 60 unique game ids required');
-const arcadeSource=read('arcade-modes.js');
-new vm.Script(arcadeSource,{filename:'arcade-modes.js'});
-vm.runInContext(arcadeSource,lessonSandbox,{filename:'arcade-modes.js'});
-const arcade=lessonSandbox.window.BalArcade;
-for(const type of arcade.TYPES){
- const svg=illustrations.art(type,{nameEn:'Learning Game',level:4});
- assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
- assert(kit.meta(type)&&kit.meta(type).nameEn,'Catalogue metadata missing for '+type);
-}
-assert.equal(new Set(arcade.TYPES).size,60,'Catalogue must expose 60 unique games');
-assert(typeof arcade.createGame==='function','Arcade engine missing');
-for(const subject of practice.SUBJECTS){
- assert(arcade.MAP[subject]?.length===10,'Each subject needs ten themed educational levels: '+subject);
-}
-assert.equal(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size,60,
-  'All 60 games should appear once across the sixty stages');
-for(const stage of practice.STAGES){
- assert(arcade.TYPES.includes(arcade.typeFor(stage)),'Missing mini-game type: '+stage.id);
-}
-for(const rows of arcade.MAZES){
- assert(rows.length===5 && rows.every(line=>line.length===5),'Maze must be a 5x5 grid');
- const visited=new Set(['0,0']),stack=[[0,0]];
- for(let i=0;i<stack.length;i++){
-  const [x,y]=stack[i];
-  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
-   const nx=x+dx,ny=y+dy,key=nx+','+ny;
-   if(nx>=0&&nx<5&&ny>=0&&ny<5&&!visited.has(key)&&rows[ny][nx]!=='#'){
-    visited.add(key);stack.push([nx,ny]);
-   }
-  }
- }
- assert(visited.has('4,4'),'Unsolvable maze path');
-}
-assert(gameSource.includes('function unlocked(stage)'),'Only won stages may unlock next levels');
-assert(gameSource.includes('result.win'),'Game victory must control progress');
-assert(gameSource.includes("b.onclick=()=>start(stage,nextLevel)")&&gameSource.includes("b.onclick=()=>start(nextGame,1)"),'Next Level must open the next internal level, then the next game');
-for(const id of ['next-stage','arcade-board','grade-filters','game-cards','game-tabs','stage-chooser'])
- assert(gamePage.includes('id="'+id+'"'),'Missing arcade UI element '+id);
-assert(gamePage.includes('src="./arcade-modes.js"'),'Play mechanics not loaded');
-assert(gamePage.includes('src="./game-catalog.js"'),'Grade filter engine not loaded');
-assert(gamePage.includes('src="./arcade-art.js"'),'Original illustrated preview engine not loaded');
-for(const id of ['search-games','game-pagination','active-filters','clear-filters','start-first-level'])
- assert(gamePage.includes('id="'+id+'"'),'Game library browser missing '+id);
-assert(gameSource.includes('C.paginate(results,page)'),'Real pagination missing from game library');
-
-assert(read('arcade.css').includes('.g-runner-world') &&
-       read('arcade.css').includes('.g-memory-grid') &&
-       read('arcade.css').includes('.g-maze-grid'),
-  'Distinct mini-game boards not styled');
-assert(read('sw.js').includes("'./arcade-modes.js'") &&
-       read('sw.js').includes("'./arcade.css'"),
-  'Arcade must be offline cacheable');
-for(const page of ['index.html','english.html','3d-world.html','life.html','parent.html']){
- const source=read(page);
- assert(source.includes('href="./games.html"')&&source.includes('href="./homework.html"'),'Games/homework links missing in '+page);
-}
-const gamesHtml=read('games.html'),homeworkHtml=read('homework.html');
-assert(gamesHtml.includes('src="./practice-bank.js"')&&gamesHtml.includes('src="./games.js"'),'Interactive games page incomplete');
+for(const f of ['homework.js'])new vm.Script(read(f),{filename:f});
+const practiceSrc=read('practice-bank.js');
+const homeworkHtml=read('homework.html');
 assert(homeworkHtml.includes('src="./practice-bank.js"')&&homeworkHtml.includes('src="./homework.js"'),'Interactive homework page incomplete');
-assert(gamesHtml.includes('parent-guard.js')&&homeworkHtml.includes('parent-guard.js'),'Screen time guard required for new pages');
-for(const asset of ['games.html','games.js','homework.html','homework.js','practice-bank.js','practice.css'])
+assert(homeworkHtml.includes('parent-guard.js'),'Screen time guard required for homework page');
+const suiteHtml=read('math-adventure-3d.html');
+assert(suiteHtml.includes('src="./parent-core.js"')&&suiteHtml.includes('src="./parent-guard.js"'),'Screen time guard required for the game suite');
+for(const asset of ['homework.html','homework.js','practice-bank.js','practice.css','math-adventure-3d.html'])
  assert(read('sw.js').includes("'./"+asset+"'"),'Missing app offline asset '+asset);
 console.log('Question pools:',poolCounts,'60 working stages, per-child homework.');
 
@@ -211,7 +122,7 @@ new vm.Script(englishInline[1],{filename:'english.html inline'});
 const world = read('3d-world.html');
 const worldJS = read('world3d.js');
 new vm.Script(worldJS,{filename:'world3d.js'});
-assert(html.includes('href="./3d-world.html"'), 'Main app missing 3D world link');
+assert(html.includes('href="./math-adventure-3d.html"'), 'Main app missing 3D game link');
 assert(english.includes('href="./3d-world.html"'), 'English app missing 3D world link');
 assert(english.includes("model.href='./3d-world.html?letter='"), 'Alphabet cards missing individual 3D links');
 assert(world.includes('id="model-viewport"') && world.includes('id="game-options"'), '3D viewer or game missing');
