@@ -1,7 +1,7 @@
 'use strict';
 /* Math game variety: the 10 Math levels use 3–4 game types (matching, quiz, drag-drop, typing).
    Each type is taken from a Math mechanic that already exists in math-games.js; no new game logic.
-   Other subjects are not changed yet and keep gameType null. */
+   Other subjects have their own test file. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
 const sandbox={window:{},console};
@@ -37,7 +37,5 @@ const used=new Set(math.map(s=>s.gameType));
 assert(used.size>=3&&used.size<=4,'Math must use 3–4 game types, uses '+used.size);
 for(const t of ALLOWED)assert(used.has(t),'Math should include type '+t);
 
-for(const s of B.STAGES.filter(s=>s.subject!=='math'))
-  assert.equal(s.gameType,null,'non-Math stage '+s.id+' keeps gameType null until its subject is done');
 
-console.log('PASS: 10 Math levels use 4 existing game types (quiz 3, typing 3, drag-drop 2, matching 2); other subjects unchanged.');
+console.log('PASS: 10 Math levels use 4 existing game types (quiz 3, typing 3, drag-drop 2, matching 2); other subjects have their own tests.');

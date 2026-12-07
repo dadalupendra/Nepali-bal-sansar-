@@ -247,8 +247,11 @@
     life:['dino','food','himal','jungle','treasure','space','himal','space','food','treasure'],
     logic:['space','jungle','himal','dino','treasure','space','jungle','dino','treasure','himal']
   };
-  /* Game type for each Math level (same order as MAP.math in arcade-modes.js). Other subjects: not set yet. */
-  const MATH_GAME_TYPE=['quiz','typing','typing','typing','drag-drop','quiz','matching','matching','drag-drop','quiz'];
+  /* Game type per level (same order as MAP.<subject> in arcade-modes.js). Types reuse the existing mechanics. */
+  const GAME_TYPE={
+    math:['quiz','typing','typing','typing','drag-drop','quiz','matching','matching','drag-drop','quiz'],
+    english:['drag-drop','drag-drop','matching','typing','drag-drop','quiz','drag-drop','matching','quiz','quiz']
+  };
   const STAGES=['english','nepali','math','science','life','logic'].flatMap((subject,index)=>
     Array.from({length:10},(_,i)=>({
       id:subject+'-'+(i+1),subject,level:i+1,category:index,
@@ -271,7 +274,7 @@
       ][index][i],
       minAge:i<3?4:i<7?7:10,
       theme:THEMES[subject][i],
-      gameType:subject==='math'?MATH_GAME_TYPE[i]:null
+      gameType:GAME_TYPE[subject]?GAME_TYPE[subject][i]:null
     }))
   );
   function stageQuestions(stage,age,day=''){
