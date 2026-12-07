@@ -238,6 +238,24 @@
     }
     return out;
   }
+  /* Theme tag for each of the 10 levels of a subject (ids used by the theme filter in game-catalog.js). */
+  const THEMES={
+    english:['jungle','treasure','food','dino','space','himal','jungle','food','treasure','dino'],
+    nepali:['jungle','himal','food','dino','space','himal','food','jungle','treasure','dino'],
+    math:['jungle','treasure','himal','dino','space','food','treasure','space','jungle','treasure'],
+    science:['space','space','jungle','jungle','himal','himal','food','dino','jungle','space'],
+    life:['dino','food','himal','jungle','treasure','space','himal','space','food','treasure'],
+    logic:['space','jungle','himal','dino','treasure','space','jungle','dino','treasure','himal']
+  };
+  /* Game type per level (same order as MAP.<subject> in arcade-modes.js). Types reuse the existing mechanics. */
+  const GAME_TYPE={
+    logic:['drag-drop','drag-drop','typing','quiz','drag-drop','drag-drop','adjust','drag-drop','drag-drop','typing'],
+    life:['drag-drop','drag-drop','drag-drop','drag-drop','drag-drop','matching','quiz','quiz','quiz','matching'],
+    science:['matching','drag-drop','matching','quiz','drag-drop','adjust','drag-drop','quiz','quiz','adjust'],
+    nepali:['quiz','drag-drop','drag-drop','quiz','drag-drop','typing','matching','drag-drop','quiz','quiz'],
+    math:['quiz','typing','typing','typing','drag-drop','quiz','matching','matching','drag-drop','quiz'],
+    english:['drag-drop','drag-drop','matching','typing','drag-drop','quiz','drag-drop','matching','quiz','quiz']
+  };
   const STAGES=['english','nepali','math','science','life','logic'].flatMap((subject,index)=>
     Array.from({length:10},(_,i)=>({
       id:subject+'-'+(i+1),subject,level:i+1,category:index,
@@ -258,7 +276,9 @@
         ['दाँत माझौँ','स्वस्थ खानपान','हात धुने','बाटो पार','विद्यालय तयारी','दैनिक दिनचर्या','राम्रा बानी','मोबाइल सुरक्षा','घर सुरक्षा','किनमेल साहसिक'],
         ['रोबोट कोडिङ','भूलभुलैयाबाट भाग','ढाँचा पहिचान','स्मृति चुनौती','तर्क पजल','ब्लक प्रोग्रामिङ','ट्राफिक नियन्त्रण','पजल निर्माण','खजाना यात्रा','समस्या समाधान यात्रा']
       ][index][i],
-      minAge:i<3?4:i<7?7:10
+      minAge:i<3?4:i<7?7:10,
+      theme:THEMES[subject][i],
+      gameType:GAME_TYPE[subject]?GAME_TYPE[subject][i]:null
     }))
   );
   function stageQuestions(stage,age,day=''){

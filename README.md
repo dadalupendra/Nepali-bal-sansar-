@@ -34,11 +34,13 @@
   10. Navigate a grid maze and collect stars.
   11. Program a robot through a grid using arrow commands.
   12. Sort safety/habit or living/nonliving cards into baskets.
-- **Win → unlock the next level** of the *same* subject. Each mode has an objective (e.g. match all cards with limited mistakes, solve 3/4 sentences, catch five vocabulary targets, complete the maze, pay exact prices). A **Next Level** button appears only on a win. Best score, win state and replay counts are stored per-child in this browser. The first level in each subject starts unlocked.
+- **Progress and unlocks.** Each game has 10 levels; level N+1 opens after level N is won. A game is complete when its Level 10 is won, and the next game of the *same* subject unlocks after that, or after scoring 80%+ on Level 10. Locked games can still be played and their results are saved. Progress bars show completed games per subject and overall, and each card shows its levels won. Best score, best percentage, win state and replay counts are stored per child in this browser (`game-progress.js` holds the rules).
+- **Game variety.** Each of the 60 games has a theme (dinosaurs, treasure, cooking, space, jungle, Himalaya), an age group (4–6, 7–9, 10–12) and a game type (matching, quiz, drag-drop, typing, adjust). Filters for grade, age, theme and subject combine, and the age and theme choices are remembered on the device. "Drag-drop" in this app means placing, ordering or moving items by tapping.
+- **Feedback and sound.** Correct and wrong answers flash the board green or red; a level win shows a celebration and a short fanfare. Sound is on by default and can be turned off with the Sound button (saved on the device). Motion respects `prefers-reduced-motion`. Ram and Sita are the original mascots.
 - **[Interactive Daily Homework](https://dadalupendra.github.io/Nepali-bal-sansar-/homework.html)** uses the separate original practice-question bank based on parent-supplied age, class and subjects: 4, 6 or 8 questions by age range, with local progress.
 - The practice generator offers 1000+ **question variations per subject**, **not** 1000 validated unique textbook questions or a complete official curriculum. Real school textbooks require authorized book content.
 - Child data stays in browser local storage (not a cloud account), and the parent-configured learning time gate also runs on the games page.
-- Tests: `node tests/quality.cjs` (game count, question banks, safe unlock logic, solvable mazes), `node tests/arcade-smoke.cjs` (all 60 playable scenes create controls and handle input), plus other validation.
+- Tests: `npm test` runs the full suite, including `node tests/quality.cjs` (game count, question banks, solvable mazes), `node tests/arcade-smoke.cjs` (all 60 playable scenes create controls and handle input), and the progress, filter, feedback, sound, mascot, card-design and game-type checks.
 
 ## 👨‍👩‍👧 Parent Center · Child Profiles · Daily Homework
 

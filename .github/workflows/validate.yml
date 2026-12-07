@@ -52,6 +52,19 @@ jobs:
           node tests/life-games.cjs
           node tests/logic-games.cjs
           node tests/level-progression.cjs
+          node tests/game-progress.cjs
+          node tests/feedback-motion.cjs
+          node tests/mascots.cjs
+          node tests/sound-settings.cjs
+          node tests/age-filter.cjs
+          node tests/theme-filter.cjs
+          node tests/card-design.cjs
+          node tests/math-game-variety.cjs
+          node tests/english-game-variety.cjs
+          node tests/nepali-game-variety.cjs
+          node tests/science-game-variety.cjs
+          node tests/life-game-variety.cjs
+          node tests/logic-game-variety.cjs
           node tests/level-distinct.cjs
       - name: Real Games navigation and level progression UI test
         run: node tests/games-ui.cjs

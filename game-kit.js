@@ -9,17 +9,42 @@ const board=c=>{const b=el('div','g-play-board');c.host.append(b);return b};
 const status=c=>{const p=el('p','g-status','');p.setAttribute('role','status');p.setAttribute('aria-live','polite');c.host.append(p);return p};
 const instruct=(c,ne,en)=>c.host.append(el('p','g-instruction',c.tr(ne,en)));
 
-/* Short Web Audio tone; silently skipped where audio is unavailable or blocked. */
+/* Sound setting: on by default; the child or parent can turn it off. Stored locally only. */
+const SOUND_KEY='bal-sansar-sound';
+function soundOn(){try{return localStorage.getItem(SOUND_KEY)!=='off'}catch{return true}}
+function setSound(on){try{localStorage.setItem(SOUND_KEY,on?'on':'off')}catch{}}
+function audioContext(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return null;
+ return sfx.ctx||(sfx.ctx=new AC());
+}
+function tone(ctx,freq,start,dur,peak){
+ const osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type='sine';osc.frequency.value=freq;
+ gain.gain.setValueAtTime(peak,ctx.currentTime+start);
+ gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+start+dur);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+start);osc.stop(ctx.currentTime+start+dur+0.02);
+}
+
+/* Short Web Audio tone; silently skipped where audio is unavailable, blocked, or turned off.
+   Every call also announces the answer as a "bal:answer" event so the page can show a visual cue. */
 function sfx(ok){
+ try{window.dispatchEvent(new CustomEvent('bal:answer',{detail:{ok:Boolean(ok)}}))}catch{}
  try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return;
-  const ctx=sfx.ctx||(sfx.ctx=new AC());
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='sine';osc.frequency.value=ok?660:170;
-  gain.gain.setValueAtTime(0.15,ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.25);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.26);
+  if(!soundOn())return;
+  const ctx=audioContext();
+  if(!ctx)return;
+  tone(ctx,ok?660:170,0,0.25,0.15);
+ }catch{}
+}
+
+/* Level-complete fanfare: a short rising arpeggio. Same on/off setting as sfx(). */
+function fanfare(){
+ try{
+  if(!soundOn())return;
+  const ctx=audioContext();
+  if(!ctx)return;
+  [523,659,784,1047].forEach((f,i)=>tone(ctx,f,i*0.12,0.3,0.14));
  }catch{}
 }
 
@@ -74,5 +99,5 @@ const LEVEL_GRADES=[
  {ne:'कक्षा ४',en:'Grade 4'},{ne:'कक्षा ५',en:'Grade 5'},{ne:'कक्षा ६–७',en:'Grades 6–7'},{ne:'कक्षा ८',en:'Grade 8'}
 ];
 
-root.BalGameKit={el,btn,rint,board,status,instruct,sfx,speak,keypad,modules,modes,meta,moduleFor,levelKey,levelStage,levelOpen,ramp,LEVEL_GRADES};
+root.BalGameKit={el,btn,rint,board,status,instruct,sfx,fanfare,soundOn,setSound,speak,keypad,modules,modes,meta,moduleFor,levelKey,levelStage,levelOpen,ramp,LEVEL_GRADES};
 })(window);
