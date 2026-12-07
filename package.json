@@ -4,7 +4,7 @@
   "private": true,
   "description": "Free Nepali/English offline-first learning app for children",
   "scripts": {
-    "test": "node tests/smoke.cjs && node tests/quality.cjs && node tests/math-games.cjs && node tests/english-games.cjs && node tests/nepali-games.cjs && node tests/science-games.cjs && node tests/life-games.cjs && node tests/logic-games.cjs && node tests/level-progression.cjs && node tests/game-progress.cjs && node tests/feedback-motion.cjs && node tests/mascots.cjs && node tests/sound-settings.cjs && node tests/age-filter.cjs && node tests/arcade-smoke.cjs && node tests/games-ui.cjs && node tests/level-distinct.cjs && node tests/links.cjs",
+    "test": "node tests/smoke.cjs && node tests/quality.cjs && node tests/math-games.cjs && node tests/english-games.cjs && node tests/nepali-games.cjs && node tests/science-games.cjs && node tests/life-games.cjs && node tests/logic-games.cjs && node tests/level-progression.cjs && node tests/game-progress.cjs && node tests/feedback-motion.cjs && node tests/mascots.cjs && node tests/sound-settings.cjs && node tests/age-filter.cjs && node tests/theme-filter.cjs && node tests/arcade-smoke.cjs && node tests/games-ui.cjs && node tests/level-distinct.cjs && node tests/links.cjs",
     "check": "node --check experience.js && node --check i18n.js && node --check app-ops.js && node --check sw.js && node --check math-games.js && node --check arcade-modes.js && node --check arcade-art.js && node --check games.js && npm test",
     "dev": "node scripts/dev-server.cjs"
   },

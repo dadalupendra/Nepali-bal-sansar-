@@ -10,8 +10,14 @@
   const validAges=new Set(C.AGE_BANDS.map(a=>a.id));
   function loadAge(){try{const v=localStorage.getItem(AGE_KEY);return validAges.has(v)?v:'all'}catch{return 'all'}}
   function saveAge(v){try{localStorage.setItem(AGE_KEY,v)}catch{}}
+  /* Theme filter (dinosaurs, treasure, cooking, space, jungle, Himalaya), remembered like the age filter. */
+  const THEME_KEY='bal-sansar-theme-filter';
+  const validThemes=new Set(C.THEME_LIST.map(t=>t.id));
+  function loadTheme(){try{const v=localStorage.getItem(THEME_KEY);return validThemes.has(v)?v:'all'}catch{return 'all'}}
+  function saveTheme(v){try{localStorage.setItem(THEME_KEY,v)}catch{}}
   let profile=F.current(F.read()),lang='ne',
     age=loadAge(),
+    theme=loadTheme(),
     subject=validSubjects.has(initialQuery.get('subject'))?initialQuery.get('subject'):'all',
     grade=validGrades.has(initialQuery.get('grade'))?initialQuery.get('grade'):'all',
     sort=['level','az','won'].includes(initialQuery.get('sort'))?initialQuery.get('sort'):'level',
@@ -117,7 +123,7 @@
     if(window.history?.replaceState)window.history.replaceState(null,'',url);
   }
   function clearAll(){
-    subject='all';grade='all';age='all';saveAge('all');sort='level';searchText='';page=1;
+    subject='all';grade='all';age='all';saveAge('all');theme='all';saveTheme('all');sort='level';searchText='';page=1;
     $('game-sort').value='level';$('search-games').value='';
     syncURL();updateHeader();selectFilters();renderCards();
   }
@@ -160,6 +166,7 @@
     $('game-total').textContent='🎮 60 '+tr('लेभल · १७ खेल शैली','levels · 17 game mechanics');
     $('filter-heading').textContent=tr('विषय','Subjects');
     $('age-title').textContent=tr('उमेर अनुसार','Age group');
+    $('theme-title').textContent=tr('थीम अनुसार','Theme');
     $('grade-title').textContent=tr('कक्षा अनुसार','Grade level');
     $('filter-note').textContent=tr('सबै खेल खेल्न र अभ्यास गर्न सकिन्छ। जितेर मात्र अर्को Level को उपलब्धि खुल्छ।',
       'All games can be played in practice mode. Win earlier levels to unlock next-level progress.');
@@ -214,6 +221,15 @@
       b.addEventListener('click',()=>{age=item.id;saveAge(age);page=1;syncURL();selectFilters();renderCards()});
       ag.append(b);
     }
+    const th=$('theme-filters');th.replaceChildren();
+    for(const item of C.THEME_LIST){
+      const b=document.createElement('button');b.type='button';
+      b.className='arc-age-button'+(theme===item.id?' active':'');
+      b.textContent=(item.icon?item.icon+' ':'')+tr(item.ne,item.en);
+      b.setAttribute('aria-pressed',String(theme===item.id));
+      b.addEventListener('click',()=>{theme=item.id;saveTheme(theme);page=1;syncURL();selectFilters();renderCards()});
+      th.append(b);
+    }
   }
   function renderActiveFilters(){
     const node=$('active-filters');node.replaceChildren();
@@ -224,10 +240,11 @@
     const g=C.GRADE_LEVELS.find(x=>x.id===grade);
     if(grade!=='all')chip('🎓 '+tr(g.ne,g.en),()=>{grade='all';page=1;syncURL();selectFilters();renderCards()});
     if(age!=='all'){const ab=C.AGE_BANDS.find(x=>x.id===age);chip('🧒 '+tr(ab.ne,ab.en),()=>{age='all';saveAge('all');page=1;syncURL();selectFilters();renderCards()})}
+    if(theme!=='all'){const tt=C.THEME_LIST.find(x=>x.id===theme);chip(tt.icon+' '+tr(tt.ne,tt.en),()=>{theme='all';saveTheme('all');page=1;syncURL();selectFilters();renderCards()})}
     if(subject!=='all')chip(labels[subject][2]+' '+tr(labels[subject][0],labels[subject][1]),()=>{subject='all';page=1;syncURL();selectFilters();renderCards()});
     if(searchText)chip('🔎 '+searchText,()=>{searchText='';$('search-games').value='';page=1;syncURL();renderCards()});
     if(!node.children.length){const span=document.createElement('span');span.className='arc-filter-default';span.textContent=tr('🎮 सबै खेल','🎮 Games');node.append(span)}
-    $('clear-filters').hidden=grade==='all'&&age==='all'&&subject==='all'&&!searchText&&sort==='level';
+    $('clear-filters').hidden=grade==='all'&&age==='all'&&theme==='all'&&subject==='all'&&!searchText&&sort==='level';
   }
   function renderPagination(data){
     const nav=$('game-pagination');nav.replaceChildren();
@@ -246,7 +263,7 @@
   }
   function renderCards(){
     const host=$('game-cards');host.replaceChildren();
-    const results=C.filter(B.STAGES,{subject,grade,age,q:searchText,sort},won,A.typeFor,labels);
+    const results=C.filter(B.STAGES,{subject,grade,age,theme,q:searchText,sort},won,A.typeFor,labels);
     const data=C.paginate(results,page);page=data.page;
     const gradeInfo=C.GRADE_LEVELS.find(g=>g.id===grade);
     $('catalog-title').textContent=grade==='all'?tr('शैक्षिक खेलहरू','Educational Games'):

@@ -24,12 +24,24 @@ const AGE_BANDS=[
  {id:'10-12',ne:'१०–१२ वर्ष',en:'Ages 10–12',min:10}
 ];
 const ageMatches=(stage,age)=>{const band=AGE_BANDS.find(b=>b.id===age);return !band||band.id==='all'||Number(stage.minAge)===band.min};
-function filter(stages,{subject='all',grade='all',age='all',q='',sort='level'}={},won=()=>false,mode=()=>'',labels={}){
+/* Theme tags (stage.theme is set in practice-bank.js). 'all' turns the theme filter off. */
+const THEME_LIST=[
+ {id:'all',ne:'सबै थीम',en:'All themes',icon:''},
+ {id:'dino',ne:'डायनासोर',en:'Dinosaurs',icon:'🦖'},
+ {id:'treasure',ne:'खजाना',en:'Treasure',icon:'💎'},
+ {id:'food',ne:'खाना',en:'Cooking',icon:'🍳'},
+ {id:'space',ne:'अन्तरिक्ष',en:'Space',icon:'🚀'},
+ {id:'jungle',ne:'जङ्गल',en:'Jungle',icon:'🌳'},
+ {id:'himal',ne:'हिमाल',en:'Himalaya',icon:'🏔️'}
+];
+const themeMatches=(stage,theme)=>{const known=THEME_LIST.some(t=>t.id!=='all'&&t.id===theme);return !known||stage.theme===theme};
+function filter(stages,{subject='all',grade='all',age='all',theme='all',q='',sort='level'}={},won=()=>false,mode=()=>'',labels={}){
  const query=String(q).toLocaleLowerCase().trim();
  let out=stages.filter(s=>{
    if(subject!=='all'&&s.subject!==subject)return false;
    if(!hasGrade(s.level,grade))return false;
    if(!ageMatches(s,age))return false;
+   if(!themeMatches(s,theme))return false;
    if(!query)return true;
    const name=(labels[s.subject]||[]).join(' ');
    return [s.nameEn,s.nameNe,s.id,s.subject,name,mode(s)].join(' ').toLocaleLowerCase().includes(query);
@@ -53,5 +65,5 @@ function params({grade='all',subject='all',q='',sort='level',page=1}={}){
  if(Number(page)>1)p.set('page',String(page));
  return p.toString();
 }
-root.BalCatalog={GRADE_LEVELS,AGE_BANDS,ageMatches,PAGE_SIZE,hasGrade,filter,paginate,params};
+root.BalCatalog={GRADE_LEVELS,AGE_BANDS,ageMatches,THEME_LIST,themeMatches,PAGE_SIZE,hasGrade,filter,paginate,params};
 })(window);
