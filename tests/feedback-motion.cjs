@@ -10,6 +10,12 @@ const html=fs.readFileSync('games.html','utf8'),css=fs.readFileSync('arcade.css'
 assert(kit.includes("dispatchEvent(new CustomEvent('bal:answer'"),'sfx() must announce each answer');
 assert(games.includes("addEventListener('bal:answer'")&&games.includes('function flashAnswer(ok)'),
   'games.js must flash the board on each answer');
+// Arcade-mode games (12 mechanics) have their own cue(); each correct and wrong branch must call it.
+const arcade=fs.readFileSync('arcade-modes.js','utf8');
+assert(arcade.includes("dispatchEvent(new CustomEvent('bal:answer'")&&arcade.includes('function cue(ok)'),
+  'arcade-modes.js must announce answers through cue()');
+const cueCalls=(arcade.match(/cue\((true|false)\)/g)||[]).length;
+assert(cueCalls>=20,'expected at least 20 answer cues in arcade-modes.js, found '+cueCalls);
 assert(games.includes('celebrate(Boolean(result.win))')&&games.includes('function celebrate(win)'),
   'a level win must run the celebration');
 assert(games.includes("prefers-reduced-motion: reduce")&&games.includes('if(reducedMotion())return;'),

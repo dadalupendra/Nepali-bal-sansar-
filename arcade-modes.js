@@ -30,6 +30,7 @@ function button(txt,fn,cls='g-button'){const b=elem('button',cls,txt);b.type='bu
 function show(parent,...nodes){parent.append(...nodes);return parent}
 function clear(node){node.replaceChildren()}
 function badge(parent,text){const p=elem('p','g-instruction',text);parent.append(p);return p}
+function cue(ok){try{window.dispatchEvent(new CustomEvent('bal:answer',{detail:{ok:Boolean(ok)}}))}catch{}}
 function feedback(parent,lang){const p=elem('p','g-status','');p.setAttribute('role','status');p.setAttribute('aria-live','polite');parent.append(p);return p}
 function language(ne,en,lang){return lang==='en'?en:ne}
 function createGame(stage,host,done,lang='ne'){
@@ -81,8 +82,8 @@ function gameWord(c){
    // After undo, rebuild selection visually. This keeps repeated letters selectable.
    const pending=[...typed];for(const letter of pending){const b=[...tiles.children].find(x=>!x.disabled&&x.textContent===letter);if(b)b.disabled=true}
   }),button(tr('✓ जाँच','✓ Check'),()=>{
-   if(typed.join('')===target){score++;status.textContent=tr('🌟 सही शब्द!','🌟 Correct word!');round++;next()}
-   else {status.textContent=tr('फेरि प्रयास गरौँ। अक्षरहरू फेरि मिलाउनुहोस्।','Try again. Reorder the letters.');typed=[];line.textContent='_ '.repeat(letters.length);[...tiles.children].forEach(b=>b.disabled=false)}
+   if(typed.join('')===target){cue(true);score++;status.textContent=tr('🌟 सही शब्द!','🌟 Correct word!');round++;next()}
+   else {cue(false);status.textContent=tr('फेरि प्रयास गरौँ। अक्षरहरू फेरि मिलाउनुहोस्।','Try again. Reorder the letters.');typed=[];line.textContent='_ '.repeat(letters.length);[...tiles.children].forEach(b=>b.disabled=false)}
   }));
   board.append(art,hint,line,tiles,controls);status.textContent=(round+1)+' / '+words.length;
  }
@@ -107,10 +108,10 @@ function gameMemory(c){
   if(first===null){first=i;return}
   const j=first;first=null;
   if(cards[j].id===card.id){
-   found++;board.children[i].disabled=true;board.children[j].disabled=true;
+   cue(true);found++;board.children[i].disabled=true;board.children[j].disabled=true;
    board.children[i].classList.add('g-matched');board.children[j].classList.add('g-matched');update();
    if(found===size)finish(mistakes<=size+3,Math.max(0,size+3-mistakes),size+3);
-  }else{mistakes++;busy=true;update();
+  }else{cue(false);mistakes++;busy=true;update();
    later(()=>{for(const k of [i,j]){const node=board.children[k];if(node){node.textContent='❔';node.dataset.open='';node.classList.remove('g-flipped')}}busy=false;},600);
   }
  }
@@ -136,8 +137,8 @@ function gameTyping(c){
   label.append(input);const send=elem('button','g-button',tr('जाँच्नुहोस् →','Check →'));send.type='submit';
   form.append(label,send);form.addEventListener('submit',e=>{e.preventDefault();
    if(input.value.trim().toLocaleLowerCase()===answer.toLocaleLowerCase()){
-    score++;pos++;status.textContent=tr('🌟 ठीक छ!','🌟 Great!');next();
-   }else{miss++;status.textContent=tr('गलत अक्षर। संकेत: ','Check spelling. Hint: ')+Array.from(answer)[0]+'...';
+    cue(true);score++;pos++;status.textContent=tr('🌟 ठीक छ!','🌟 Great!');next();
+   }else{cue(false);miss++;status.textContent=tr('गलत अक्षर। संकेत: ','Check spelling. Hint: ')+Array.from(answer)[0]+'...';
     input.select();if(miss>=8)finish(false,score,words.length)}
   });
   board.append(iconNode,question,form);status.textContent=(pos+1)+' / '+words.length+' · ⭐ '+score;
@@ -184,8 +185,8 @@ function gameSentence(c){
    selected.pop();for(const b of source.children)b.disabled=false;
    for(const t of selected){const b=source.querySelector('[data-token="'+t.i+'"]');if(b)b.disabled=true}update();
   }),button(tr('✓ जाँच','✓ Check'),()=>{
-   if(selected.map(x=>x.word).join(' ')===line){score++;round++;draw()}
-   else {status.textContent=tr('शब्दको क्रम मिलेन। फेरि प्रयास गर्नुहोस्।','Not in the right order. Try again.');selected.length=0;for(const b of source.children)b.disabled=false;update()}
+   if(selected.map(x=>x.word).join(' ')===line){cue(true);score++;round++;draw()}
+   else {cue(false);status.textContent=tr('शब्दको क्रम मिलेन। फेरि प्रयास गर्नुहोस्।','Not in the right order. Try again.');selected.length=0;for(const b of source.children)b.disabled=false;update()}
   }));
   board.append(elem('div','g-big-icon','💬'),elem('h3','g-caption',translation),target,source,controls);
   status.textContent=(round+1)+' / '+sentences.length;
@@ -212,8 +213,8 @@ function gameCatch(c){
   const isTarget=item[0]===target[0];
   const drop=button(item[2]+'\n'+(nepali?item[1]:item[0]),()=>{
    if(drop.disabled)return;drop.disabled=true;drop.remove();falling--;
-   if(isTarget){score++;status.textContent=tr('🌟 राम्रो! ','🌟 Nice! ')+score+'/5';if(score>=5)finish(true,score,5)}
-   else {miss++;status.textContent=tr('यो मिलेन।','Not the target.');if(miss>=7)finish(false,score,5)}
+   if(isTarget){cue(true);score++;status.textContent=tr('🌟 राम्रो! ','🌟 Nice! ')+score+'/5';if(score>=5)finish(true,score,5)}
+   else {cue(false);miss++;status.textContent=tr('यो मिलेन।','Not the target.');if(miss>=7)finish(false,score,5)}
   },'g-falling');
   drop.style.left=(5+Math.floor(c.rand()*78))+'%';
   drop.style.animationDuration=(3+Math.floor(c.rand()*2))+'s';
@@ -238,8 +239,8 @@ function gameNumberline(c){
   const path=elem('div','g-number-stones');
   const candidates=c.mixed([goal,goal+1,Math.max(0,goal-1),goal+2]);
   candidates.forEach(n=>path.append(button('🪨\n'+n,()=>{
-   if(n===goal){score++;status.textContent=tr('🐸 सही ढुङ्गा!','🐸 Great jump!');round++;draw()}
-   else{status.textContent=tr('यो ढुङ्गा होइन। फेरि रोज्नुहोस्।','Try another stone.')}
+   if(n===goal){cue(true);score++;status.textContent=tr('🐸 सही ढुङ्गा!','🐸 Great jump!');round++;draw()}
+   else{cue(false);status.textContent=tr('यो ढुङ्गा होइन। फेरि रोज्नुहोस्।','Try another stone.')}
   },'g-stone')));
   board.append(elem('div','g-big-icon','🐸'),title,path);
   status.textContent='⭐ '+score+' / 5';
@@ -262,7 +263,7 @@ function gameFraction(c){
   const nums=c.mixed([...new Set([numerator,Math.max(0,numerator-1),Math.min(denominator,numerator+1),0,denominator])]).slice(0,4);
   if(!nums.includes(numerator))nums[0]=numerator;
   nums.forEach(k=>{
-   const opt=button('',()=>{if(k===numerator){score++;round++;draw()}else status.textContent=tr('फेरि खोजौँ।','Not quite. Try again.')},'g-fraction-card');
+   const opt=button('',()=>{if(k===numerator){cue(true);score++;round++;draw()}else{cue(false);status.textContent=tr('फेरि खोजौँ।','Not quite. Try again.')}},'g-fraction-card');
    const art=elem('div','g-pizza','🍕');
    art.style.background='conic-gradient(#f59b42 0 '+(k/denominator*100)+'%,#f6e8c7 '+(k/denominator*100)+'% 100%)';
    const label=elem('span','',k+'/'+denominator);
@@ -290,8 +291,8 @@ function gameShop(c){
   const controls=elem('div','g-tools');
   controls.append(button(tr('↺ फेरि','↺ Reset'),()=>{total=0;amount.textContent=tr('तपाईंले तिरेको: ','You paid: ')+currency+' 0'}),
   button(tr('🛒 किन्ने','🛒 Buy'),()=>{
-   if(total===price){score++;round++;draw()}
-   else{status.textContent=total>price?tr('अलि धेरै पैसा भयो।','You paid too much.'):tr('अझै पैसा पुगेन।','Not enough coins yet.')}
+   if(total===price){cue(true);score++;round++;draw()}
+   else{cue(false);status.textContent=total>price?tr('अलि धेरै पैसा भयो।','You paid too much.'):tr('अझै पैसा पुगेन।','Not enough coins yet.')}
   }));
   board.append(elem('div','g-big-icon','🏪'),title,amount,wallet,controls);
   status.textContent=tr('ठ्याक्कै रकम पुर्‍याउनुहोस्।','Make the exact amount.');
@@ -337,8 +338,8 @@ function gameRunner(c){
  }
  function hit(){
   if(!round)return;
-  if(round.choices[lane]===round.answer){score++;status.textContent='⭐ '+score+'/5'}
-  else status.textContent=tr('गलत बाटो! सही उत्तर: ','Wrong lane! Answer: ')+round.answer;
+  if(round.choices[lane]===round.answer){cue(true);score++;status.textContent='⭐ '+score+'/5'}
+  else{cue(false);status.textContent=tr('गलत बाटो! सही उत्तर: ','Wrong lane! Answer: ')+round.answer;}
   waves++;
   if(waves===5){finish(score>=4,score,5);return}
   newWave();
@@ -408,7 +409,7 @@ function gameCoding(c){
   running=true;const list=[...queue];let i=0;
   function step(){
    if(i===list.length){running=false;attempts++;if(map[y][x]==='G')finish(true,Math.max(1,20-attempts),20);
-    else{status.textContent=tr('अझै पुगेन। मार्ग सुधार्नुहोस्।','Not there yet. Change your program.');x=0;y=0;draw()}
+    else{cue(false);status.textContent=tr('अझै पुगेन। मार्ग सुधार्नुहोस्।','Not there yet. Change your program.');x=0;y=0;draw()}
     return}
    const ins=list[i++],nx=x+ins[1],ny=y+ins[2];
    if(nx>=0&&ny>=0&&nx<5&&ny<5&&map[ny][nx]!=='#'){x=nx;y=ny}
@@ -466,8 +467,8 @@ function gameSorting(c){
   if(index===cards.length){finish(score>=6,score,cards.length);return}
   const item=cards[index];card.textContent=item[0];clear(bins);
   cats.forEach(([en,ne],choice)=>bins.append(button('🧺 '+tr(ne,en),()=>{
-    if(choice===item[1]){score++;status.textContent=tr('✅ सही टोकरी!','✅ Correct basket!')}
-    else status.textContent=tr('सही वर्ग: ','Correct category: ')+tr(cats[item[1]][1],cats[item[1]][0]);
+    if(choice===item[1]){cue(true);score++;status.textContent=tr('✅ सही टोकरी!','✅ Correct basket!')}
+    else{cue(false);status.textContent=tr('सही वर्ग: ','Correct category: ')+tr(cats[item[1]][1],cats[item[1]][0]);}
     index++;draw();
   },'g-basket')));
  }
