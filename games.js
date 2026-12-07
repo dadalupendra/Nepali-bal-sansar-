@@ -285,7 +285,8 @@
     stages.forEach((stage,i)=>{
       const mode=A.typeFor(stage),colors=artColors[mode],open=unlocked(stage),win=won(stage);
       const b=document.createElement('button');b.type='button';
-      b.className='arc-game-card';
+      b.className='arc-game-card arc-theme-'+stage.theme;
+      const themeInfo=C.THEME_LIST.find(t=>t.id===stage.theme)||{ne:'',en:'',icon:''};
       // Every stage is a playable demo; completed progress still unlocks in sequence.
       b.disabled=false;
       b.setAttribute('aria-label',tr(stage.nameNe,stage.nameEn)+' '+(open?'':'Practice demo'));
@@ -298,6 +299,11 @@
       preview.loading=i<8?'eager':'lazy';
       preview.decoding='async';
       image.append(preview);
+      const tint=document.createElement('div');tint.className='arc-theme-tint';tint.setAttribute('aria-hidden','true');
+      const icon=document.createElement('span');icon.className='arc-theme-icon';icon.setAttribute('aria-hidden','true');icon.textContent=themeInfo.icon;
+      image.append(tint,icon);
+      const themeChip=document.createElement('span');themeChip.className='arc-theme-chip';
+      themeChip.textContent=themeInfo.icon+' '+tr(themeInfo.ne,themeInfo.en);
       if(win){const stamp=document.createElement('div');stamp.className='arc-art-badge';stamp.textContent='🏆 '+tr('WIN','WON');image.append(stamp)}
       if(!open){const shade=document.createElement('div');shade.className='arc-lock-screen';shade.textContent='🎮';shade.setAttribute('aria-hidden','true');image.append(shade)}
       const info=document.createElement('div');info.className='arc-card-info';
@@ -311,7 +317,7 @@
       levels.textContent='⭐ '+P.levelsWon(scores(),stage)+' / '+P.LEVELS+' '+tr('लेभल','levels');
       const footer=document.createElement('div');footer.className='arc-card-bottom';
       footer.textContent=win?'🏆 '+tr('फेरि खेल्नुहोस्','Replay'):open?'▶ '+tr('खेल सुरु गर्नुहोस्','Play game'):'▶ '+tr('अभ्यास खेल्नुहोस्','Play demo');
-      info.append(level,title,method,levels,footer);b.append(image,info);
+      info.append(level,themeChip,title,method,levels,footer);b.append(image,info);
       b.addEventListener('click',()=>start(stage));host.append(b);
     });
     renderPagination(data);
