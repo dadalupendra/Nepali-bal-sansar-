@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Math Adventure 3D · गणित साहसिक</title>
+<!--
+  MATH ADVENTURE 3D — single-file educational game (ages 2–12), English + नेपाली.
+
+  HOW TO CUSTOMISE
+  1. CONFIG block (below): ROUNDS, difficulty ranges per mode and level, colours.
+  2. I18N block: every visible word, in English (en) and Nepali (ne). Add new keys to BOTH.
+  3. PALETTE / PINK: object colours. KINDS: which 3D object types appear (block, fruit, animal).
+  4. Three.js loads from a CDN (importmap below). To work offline, download
+     three.module.js into the same folder and change the URL to "./three.module.js".
+  5. Scenery (mountains, temple, trees, clouds) is in buildWorld(). Remove or move freely.
+
+  HOW IT WORKS
+  - Menu → pick a level (Easy/Medium/Hard) and a mode → 10 questions per round.
+  - Questions build a 3D scene; tap objects to pop them (counting helps!).
+  - Pick one of four answers. Wrong answers can be retried; first-try correct = 10 pts, retry = 5 pts.
+  - Stars (1–3) are saved in localStorage per mode and level. No accounts, no data sent anywhere.
+-->
+<style>
+  :root { --ink:#243047; --panel:rgba(255,255,255,.95); --accent:#ff7a59; --good:#2ec27e; --bad:#e5484d; --blue:#3a86ff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; color:var(--ink); background:#bfe9ff;
+    font-family:"Noto Sans Devanagari","Nirmala UI","Segoe UI",system-ui,sans-serif; }
+  #scene { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:manipulation; }
+  .hidden { display:none !important; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:14px; min-height:48px; padding:10px 16px;
+    font-weight:700; color:var(--ink); background:#fff; box-shadow:0 4px 0 rgba(0,0,0,.12); transition:transform .08s; }
+  button:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.12); }
+  button:focus-visible { outline:4px solid #ffbe0b; outline-offset:2px; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .top { position:fixed; top:0; left:0; right:0; z-index:2; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    justify-content:space-between; padding:8px 12px; background:var(--panel); border-radius:0 0 22px 22px;
+    box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  .brand { font-size:clamp(18px,3vw,26px); font-weight:900; color:var(--accent); }
+  .stats { display:flex; gap:14px; font-size:18px; font-weight:700; }
+  .stats b { font-size:22px; color:var(--blue); }
+  .btns { display:flex; gap:6px; flex-wrap:wrap; }
+  .btns button { min-height:44px; padding:8px 12px; font-size:15px; }
+  .panel { position:fixed; left:50%; z-index:3; width:min(680px,94vw); background:var(--panel); border-radius:26px;
+    padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.18); text-align:center; }
+  #menu { top:50%; transform:translate(-50%,-50%); max-height:90vh; overflow:auto; padding-top:24px; }
+  #result { top:50%; transform:translate(-50%,-50%); }
+  h1 { margin:4px 0 14px; font-size:clamp(22px,4vw,32px); }
+  .levels { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .levels button.sel { background:var(--blue); color:#fff; }
+  .modes { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .mode { display:flex; flex-direction:column; align-items:center; gap:4px; padding:16px 10px; min-height:150px; border-radius:20px; }
+  .mode .ico { font-size:40px; }
+  .mode .name { font-size:20px; font-weight:900; }
+  .mode small { font-weight:600; color:#4f5970; }
+  .m-counting { background:#ffe8a3; } .m-addition { background:#c8f7dc; } .m-subtraction { background:#ffd1d1; }
+  .m-multiplication { background:#cfe3ff; } .m-division { background:#e9d5ff; }
+  #noGL { color:var(--bad); font-weight:700; }
+  #play { position:fixed; left:50%; transform:translateX(-50%); bottom:10px; z-index:2; width:min(640px,96vw);
+    background:var(--panel); border-radius:24px; padding:14px; box-shadow:0 10px 30px rgba(0,0,0,.2); text-align:center; }
+  #roundTxt { font-weight:700; font-size:15px; }
+  .bar { height:10px; background:#e6ebf5; border-radius:99px; overflow:hidden; margin:6px 0; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#06d6a0,#3a86ff); transition:width .4s; }
+  #prompt { font-size:clamp(20px,4vw,30px); font-weight:900; min-height:1.4em; }
+  #msg { min-height:1.6em; font-size:clamp(18px,3.5vw,24px); font-weight:900; margin:4px 0; }
+  #msg.good { color:var(--good); } #msg.bad { color:var(--bad); }
+  .answers { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .opt { min-height:76px; font-size:clamp(26px,5vw,36px); font-weight:900; color:#fff; border-radius:20px;
+    box-shadow:0 6px 0 rgba(0,0,0,.18); }
+  .opt:nth-child(1) { background:#ff6b6b; } .opt:nth-child(2) { background:#ffb03b; }
+  .opt:nth-child(3) { background:#3ec9a7; } .opt:nth-child(4) { background:#5c7cfa; }
+  .opt.wrong { background:#9aa3b5 !important; animation:shake .4s; }
+  .opt.right { background:var(--good) !important; opacity:1 !important; }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+  .big { min-height:56px; font-size:20px; padding:12px 22px; }
+  .primary { background:var(--good); color:#fff; }
+  #hint { margin-top:8px; font-size:16px; font-weight:700; color:#7a4b00; min-height:1.2em; }
+  #tapped { margin-top:4px; font-size:16px; font-weight:700; color:#4f5970; min-height:1.2em; }
+  #resStars { font-size:44px; letter-spacing:4px; }
+  @keyframes shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-8px); } 75% { transform:translateX(8px); } }
+  @media (max-width:600px) {
+    .answers { grid-template-columns:repeat(2,1fr); }
+    .stats { font-size:15px; } .stats b { font-size:18px; }
+    .btns button { padding:6px 8px; font-size:13px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .opt.wrong { animation:none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D scene with objects for the math question"></canvas>
+
+<header class="top">
+  <div class="brand" data-i18n="title"></div>
+  <div class="stats">
+    <span><span data-i18n="stars"></span> ⭐ <b id="starsTotal">0</b></span>
+    <span><span data-i18n="score"></span> <b id="score">0</b></span>
+  </div>
+  <div class="btns">
+    <button id="musicBtn" type="button"></button>
+    <button id="langBtn" type="button"></button>
+    <button id="menuBtn" type="button" data-i18n="menu"></button>
+  </div>
+</header>
+
+<!-- Main menu: choose level and game mode -->
+<section id="menu" class="panel" aria-labelledby="menuTitle">
+  <h1 id="menuTitle" data-i18n="chooseMode"></h1>
+  <div class="levels" id="levelBtns" role="group" aria-label="Level"></div>
+  <div class="modes" id="modeBtns"></div>
+  <p id="noGL" class="hidden"></p>
+</section>
+
+<!-- Play screen: question, answers, feedback -->
+<section id="play" class="hidden" aria-live="polite">
+  <div id="roundTxt"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="prompt"></div>
+  <div id="msg"></div>
+  <div class="answers" id="answers"></div>
+  <div class="actions">
+    <button id="retryBtn" class="big" type="button" data-i18n="retry"></button>
+    <button id="nextBtn" class="big primary" type="button" data-i18n="next" disabled></button>
+  </div>
+  <div id="hint"></div>
+  <div id="tapped"></div>
+</section>
+
+<!-- End-of-round summary -->
+<section id="result" class="panel hidden" aria-live="polite">
+  <h1 data-i18n="done"></h1>
+  <div id="resStars"></div>
+  <p id="resText"></p>
+  <div class="actions">
+    <button id="againBtn" class="big primary" type="button" data-i18n="playAgain"></button>
+    <button id="resMenu" class="big" type="button" data-i18n="backMenu"></button>
+  </div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   1. CONFIG — change difficulty, rounds and colours here
+   ============================================================ */
+const ROUNDS = 10;                  // questions per round
+const STORAGE_KEY = 'math3d:v1';    // localStorage key for progress
+
+// Each mode has three levels: 0 = Easy, 1 = Medium, 2 = Hard.
+//  counting:       max = largest number to count
+//  addition:       sum = largest possible answer
+//  subtraction:    max = largest starting number
+//  multiplication: g = [min, max] number of groups, p = [min, max] objects per group
+//  division:       g = [min, max] number of plates, p = [min, max] objects per plate
+const MODES = {
+  counting:       { icon:'🔢', ages:'2–5',  levels:[{ max:5 }, { max:8 }, { max:10 }] },
+  addition:       { icon:'➕', ages:'6–8',  levels:[{ sum:10 }, { sum:15 }, { sum:20 }] },
+  subtraction:    { icon:'➖', ages:'6–8',  levels:[{ max:5 }, { max:10 }, { max:20 }] },
+  multiplication: { icon:'✖️', ages:'9–12', levels:[{ g:[2,3], p:[2,5] }, { g:[2,5], p:[2,6] }, { g:[3,6], p:[4,10] }] },
+  division:       { icon:'➗', ages:'9–12', levels:[{ g:[2,3], p:[2,5] }, { g:[2,4], p:[2,8] }, { g:[3,5], p:[3,10] }] },
+};
+
+// Which 3D object shapes can appear: 'block' (cube), 'fruit' (ball with stem), 'animal' (little bunny)
+const KINDS = ['block', 'fruit', 'animal'];
+// Group colours (cycled). Edit freely.
+const PALETTE = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#8338ec', '#fb8500', '#ff006e'];
+const PINK = '#ffb3c6';             // bunny ears
+const DEV_DIGITS = ['०','१','२','३','४','५','६','७','८','९'];
+
+/* ============================================================
+   2. TEXT — English (en) and Nepali (ne). Add keys to BOTH.
+   ============================================================ */
+const I18N = {
+  en: {
+    title: 'Math Adventure 3D', stars: 'Stars', score: 'Score', menu: 'Menu', lang: 'नेपाली',
+    musicOn: '♪ Music: On', musicOff: '♪ Music: Off',
+    chooseMode: 'Choose a game', levels: ['Easy', 'Medium', 'Hard'], ages: 'Ages',
+    modes: { counting: 'Counting', addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division' },
+    modeDesc: { counting: 'Count the objects', addition: 'Put two groups together', subtraction: 'Take some away', multiplication: 'Equal groups', division: 'Share equally' },
+    prompts: { counting: 'How many are there?', addition: 'How many in all?', subtraction: 'How many are left?', multiplication: 'How many in total?', division: 'How many in each group?' },
+    round: 'Question {n} of {total}', tapped: 'Tapped', retry: '🔁 Retry', retryMsg: 'Let’s look again!', next: 'Next ▶',
+    correct: ['Great!', 'Wonderful!', 'Super!', 'Amazing!', 'Well done!'],
+    wrong: ['Not quite — try again!', 'Almost! Look again.', 'Oops, try another!'],
+    hint: { counting: 'Tap each object to count it!', addition: 'Count the left group, then the right group, then add them.',
+            subtraction: 'Start with all of them, then count the ones that are left.', multiplication: 'Count one tray, then multiply by the number of trays.',
+            division: 'Share the objects one at a time, equally, until every plate is the same.' },
+    done: 'Round complete!', resText: 'You got {n} of {total} right on the first try!', playAgain: 'Play again', backMenu: 'Back to menu',
+    noWebGL: '3D graphics are not available in this browser. Try a newer browser.',
+  },
+  ne: {
+    title: 'गणित साहसिक ३D', stars: 'ताराहरू', score: 'स्कोर', menu: 'मेनु', lang: 'English',
+    musicOn: '♪ सङ्गीत: खुला', musicOff: '♪ सङ्गीत: बन्द',
+    chooseMode: 'खेल छान्नुहोस्', levels: ['सजिलो', 'मध्यम', 'कठिन'], ages: 'उमेर',
+    modes: { counting: 'गन्ती', addition: 'जोड', subtraction: 'घटाउ', multiplication: 'गुणन', division: 'भाग' },
+    modeDesc: { counting: 'वस्तुहरू गन्नुहोस्', addition: 'दुई समूह मिलाउनुहोस्', subtraction: 'केही हटाएर बाँकी गन्नुहोस्', multiplication: 'बराबर समूहहरू', division: 'बराबर बाँडनुहोस्' },
+    prompts: { counting: 'कति वटा छन्?', addition: 'जम्मा कति?', subtraction: 'कति बाँकी छन्?', multiplication: 'कुल कति?', division: 'प्रत्येक समूहमा कति?' },
+    round: 'प्रश्न {n} / {total}', tapped: 'छोइएको', retry: '🔁 फेरि प्रयास', retryMsg: 'फेरि हेरौं!', next: 'अर्को ▶',
+    correct: ['शाबास!', 'अद्भुत!', 'बढिया!', 'कमाल!', 'राम्रो!'],
+    wrong: ['अहँ, फेरि प्रयास गर्नुहोस्!', 'अलिकति बाँकी छ। फेरि हेर्नुहोस्।', 'ओहो, अर्को छान्नुहोस्!'],
+    hint: { counting: 'हरेक वस्तुमा छोएर गन्नुहोस्!', addition: 'बायाँ समूह गन्नुहोस्, त्यसपछि दायाँ, अनि जोड्नुहोस्।',
+            subtraction: 'सबै वस्तु हेर्नुहोस्, त्यसपछि बाँकी भएका वस्तु गन्नुहोस्।', multiplication: 'एउटा ट्रे गन्नुहोस्, त्यसपछि ट्रेको सङ्ख्याले गुणा गर्नुहोस्।',
+            division: 'वस्तुहरू एक-एक गरी बराबर बाँडनुहोस्।' },
+    done: 'खेल सकियो!', resText: 'पहिलो प्रयासमा {total} मध्ये {n} सही भयो!', playAgain: 'फेरि खेल्नुहोस्', backMenu: 'मेनुमा फर्कनुहोस्',
+    noWebGL: 'यो ब्राउजरमा 3D देखाउन सकिएन। नयाँ ब्राउजर प्रयास गर्नुहोस्।',
+  },
+};
+
+/* ============================================================
+   3. HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));          // inclusive integer
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const toDev = s => String(s).replace(/\d/g, d => DEV_DIGITS[+d]);
+const fmt = n => (state.lang === 'ne' ? toDev(n) : String(n));
+// Look up a dotted key ("prompts.counting") in the current language, falling back to English.
+function t(path, vars = {}) {
+  const get = lang => path.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), I18N[lang]);
+  let v = get(state.lang);
+  if (v === undefined) v = get('en');
+  if (v === undefined) return path;
+  if (typeof v === 'string') for (const [k, val] of Object.entries(vars)) v = v.replace(`{${k}}`, val);
+  return v;
+}
+function btn(label, cls, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label; if (cls) b.className = cls;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+/* ============================================================
+   4. PROGRESS (localStorage — stays on this device)
+   ============================================================ */
+function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function loadData() {
+  try {
+    const d = JSON.parse(safeGet(STORAGE_KEY));
+    return d && typeof d.best === 'object' ? d : { best: {} };
+  } catch (e) { return { best: {} }; }
+}
+function saveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (e) { /* storage may be blocked */ } }
+function totalStars() { return Object.values(state.data.best).reduce((s, b) => s + (b.stars || 0), 0); }
+
+/* ============================================================
+   5. GAME STATE
+   ============================================================ */
+const state = {
+  lang: safeGet('math3d:lang') === 'ne' ? 'ne' : 'en',
+  screen: 'menu',       // 'menu' | 'play' | 'result'
+  mode: null,
+  level: 0,
+  round: 0,
+  score: 0,
+  firstTry: 0,          // questions answered correctly on the first attempt
+  q: null,              // current question
+  attempts: 0,          // wrong answers on the current question
+  locked: false,        // true once the current question is answered correctly
+  tapCount: 0,          // objects tapped in counting mode
+  musicOn: false,
+  data: loadData(),
+};
+
+/* ============================================================
+   6. SOUND — small Web Audio tones (no audio files needed)
+   ============================================================ */
+let audioCtx = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) { /* audio is optional */ }
+}
+function tone(freq, dur = 0.2, type = 'sine', vol = 0.15, when = 0) {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime + when;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const sfx = {
+  correct: () => { tone(660, 0.15, 'sine', 0.2); tone(990, 0.25, 'sine', 0.18, 0.12); },
+  wrong: () => tone(180, 0.3, 'sawtooth', 0.07),
+  pop: n => tone(500 + n * 60, 0.1, 'sine', 0.12),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.15, i * 0.15)),
+};
+// Background music: a gentle repeating phrase. Off by default; toggled with the ♪ button.
+const MELODY = [262, 330, 392, 523, 392, 330, 294, 349];
+let musicTimer = null, melodyStep = 0;
+function setMusic(on) {
+  state.musicOn = on;
+  clearInterval(musicTimer); musicTimer = null;
+  if (on) {
+    ensureAudio();
+    musicTimer = setInterval(() => {
+      tone(MELODY[melodyStep % MELODY.length], 0.35, 'triangle', 0.05);
+      if (melodyStep % 4 === 0) tone(MELODY[0] / 2, 0.6, 'sine', 0.04);
+      melodyStep++;
+    }, 400);
+  }
+  $('musicBtn').textContent = on ? t('musicOn') : t('musicOff');
+}
+// Speak a short word aloud when the browser supports speech synthesis.
+function say(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = state.lang === 'ne' ? 'ne-NP' : 'en-US'; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  } catch (e) { /* speech is optional */ }
+}
+
+/* ============================================================
+   7. QUESTION GENERATOR
+   Returns: { mode, kind, groups, plates, perPlate, eq, answer, options }
+   eq = [left, operator, right] shown as text, e.g. [3, '+', 4]
+   ============================================================ */
+function makeQuestion(mode, level) {
+  const L = MODES[mode].levels[level];
+  const kind = pick(KINDS);
+  const colors = shuffle([...PALETTE]);
+  const q = { mode, kind, groups: [], plates: 0, perPlate: 0, eq: null, answer: 0, options: [] };
+  switch (mode) {
+    case 'counting': {
+      const n = rand(1, L.max);
+      q.groups = [{ n, color: colors[0] }];
+      q.answer = n;
+      break;
+    }
+    case 'addition': {
+      const a = rand(1, L.sum - 2), b = rand(1, L.sum - a);
+      q.groups = [{ n: a, color: colors[0] }, { n: b, color: colors[1] }];
+      q.answer = a + b; q.eq = [a, '+', b];
+      break;
+    }
+    case 'subtraction': {
+      const total = rand(2, L.max), take = rand(1, total - 1);
+      // The taken-away objects are drawn as faint "ghosts" so children can see what was removed.
+      q.groups = [{ n: total - take, color: colors[0] }, { n: take, color: colors[0], ghost: true }];
+      q.answer = total - take; q.eq = [total, '−', take];
+      break;
+    }
+    case 'multiplication': {
+      const g = rand(...L.g), p = rand(...L.p);
+      q.groups = Array.from({ length: g }, (_, i) => ({ n: p, color: colors[i % colors.length] }));
+      q.answer = g * p; q.eq = [g, '×', p];
+      break;
+    }
+    case 'division': {
+      const g = rand(...L.g), p = rand(...L.p);
+      q.plates = g; q.perPlate = p;
+      q.answer = p; q.eq = [g * p, '÷', g];
+      break;
+    }
+  }
+  q.options = makeOptions(q.answer);
+  return q;
+}
+// One correct answer plus three distinct nearby distractors, shuffled.
+function makeOptions(ans) {
+  const set = new Set([ans]);
+  let guard = 0;
+  while (set.size < 4 && guard++ < 100) {
+    const d = ans + rand(-4, 4);
+    if (d >= 1 && d !== ans) set.add(d);
+  }
+  for (let k = 1; set.size < 4; k++) set.add(ans + k);   // fallback for tiny answers
+  return shuffle([...set]);
+}
+
+/* ============================================================
+   8. 3D OBJECTS — shared geometry and cached materials
+   Each object is a "root" (positioned on the ground) with a "body" child
+   that bobs and pops. Roots carry userData: spin, phase, pop, ghost.
+   ============================================================ */
+const GEO = {
+  block: new THREE.BoxGeometry(0.7, 0.7, 0.7),
+  ball: new THREE.SphereGeometry(0.38, 24, 16),
+  head: new THREE.SphereGeometry(0.22, 20, 14),
+  stem: new THREE.CylinderGeometry(0.035, 0.035, 0.2, 6),
+  ear: new THREE.ConeGeometry(0.09, 0.34, 8),
+  eye: new THREE.SphereGeometry(0.045, 8, 6),
+  shadow: new THREE.CircleGeometry(0.4, 20),
+};
+const MAT_CACHE = new Map();
+function mat(color, ghost = false) {
+  const key = color + (ghost ? 'g' : '');
+  if (!MAT_CACHE.has(key)) {
+    MAT_CACHE.set(key, ghost
+      ? new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.9 })
+      : new THREE.MeshStandardMaterial({ color, roughness: 0.55 }));
+  }
+  return MAT_CACHE.get(key);
+}
+const SHADOW_MAT = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.18, depthWrite: false });
+const SYM_MAT = new THREE.MeshStandardMaterial({ color: '#243047', roughness: 0.5 });
+
+function makeObject(kind, color, ghost) {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  root.userData = { isRoot: true, ghost, body, spin: 0.4 + Math.random() * 0.6, phase: Math.random() * Math.PI * 2, pop: 0 };
+  if (!ghost) {
+    const sh = new THREE.Mesh(GEO.shadow, SHADOW_MAT);
+    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.01;
+    root.add(sh);
+  }
+  if (kind === 'block') {
+    const m = new THREE.Mesh(GEO.block, mat(color, ghost));
+    m.position.y = 0.35;
+    body.add(m);
+  } else if (kind === 'fruit') {
+    const m = new THREE.Mesh(GEO.ball, mat(color, ghost)); m.position.y = 0.38;
+    const stem = new THREE.Mesh(GEO.stem, mat('#6b4f2a', ghost)); stem.position.y = 0.8;
+    body.add(m, stem);
+  } else { // animal: body, head, ears, eyes
+    const b = new THREE.Mesh(GEO.ball, mat(color, ghost)); b.position.y = 0.36; b.scale.set(1, 0.9, 1);
+    const h = new THREE.Mesh(GEO.head, mat(color, ghost)); h.position.set(0, 0.78, 0.02);
+    const e1 = new THREE.Mesh(GEO.ear, mat(PINK, ghost)); e1.position.set(-0.12, 1.05, 0); e1.rotation.z = 0.25;
+    const e2 = new THREE.Mesh(GEO.ear, mat(PINK, ghost)); e2.position.set(0.12, 1.05, 0); e2.rotation.z = -0.25;
+    const y1 = new THREE.Mesh(GEO.eye, mat('#222222', ghost)); y1.position.set(-0.08, 0.84, 0.19);
+    const y2 = new THREE.Mesh(GEO.eye, mat('#222222', ghost)); y2.position.set(0.08, 0.84, 0.19);
+    body.add(b, h, e1, e2, y1, y2);
+  }
+  return root;
+}
+// Little "+", "−", "×" or "÷" sign floating between groups.
+function makeSymbol(sym) {
+  const g = new THREE.Group();
+  const bar = (w, h, rz = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), SYM_MAT);
+    m.rotation.z = rz; g.add(m);
+  };
+  if (sym === '+') { bar(0.9, 0.22); bar(0.22, 0.9); }
+  else if (sym === '−') { bar(0.9, 0.22); }
+  else if (sym === '×') { bar(0.9, 0.2, Math.PI / 4); bar(0.9, 0.2, -Math.PI / 4); }
+  else if (sym === '÷') {
+    bar(0.9, 0.2);
+    [0.35, -0.35].forEach(y => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), SYM_MAT); d.position.y = y; g.add(d); });
+  }
+  g.position.set(0, 1.3, 0);
+  return g;
+}
+
+/* ============================================================
+   9. SCENE BUILDING
+   ============================================================ */
+let renderer = null, scene = null, camera = null, sceneGroup = null;
+const tweens = [];                  // simple position tweens { vec, from, to, t, dur }
+const clouds = [];
+let shakeAmt = 0;
+const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function tweenVec(vec, to, dur, delay = 0) {
+  tweens.push({ vec, from: vec.clone(), to: to.clone(), t: -delay, dur });
+}
+function updateTweens(dt) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i];
+    tw.t += dt;
+    if (tw.t < 0) continue;
+    const k = Math.min(tw.t / tw.dur, 1);
+    tw.vec.lerpVectors(tw.from, tw.to, 1 - Math.pow(1 - k, 3));   // ease-out
+    if (k >= 1) tweens.splice(i, 1);
+  }
+}
+
+function clearScene() {
+  tweens.length = 0;
+  while (sceneGroup.children.length) sceneGroup.remove(sceneGroup.children[0]);
+}
+
+// Place n objects in a grid centred on (cx, cz).
+function addRow(g, cx, cz, cols, kind, opts = {}) {
+  const n = g.n, sp = opts.sp ?? 0.95, scale = opts.scale ?? 1, baseY = opts.baseY ?? 0;
+  const cu = Math.min(n, cols), rows = Math.ceil(n / cols);
+  for (let i = 0; i < n; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    const root = makeObject(kind, g.color, !!g.ghost);
+    root.position.set(cx + (c - (cu - 1) / 2) * sp, baseY, cz + (r - (rows - 1) / 2) * sp);
+    root.scale.setScalar(scale);
+    sceneGroup.add(root);
+  }
+}
+
+// Multiplication: several flat trays, each holding one equal group.
+function buildTrays(q) {
+  const g = q.groups.length, p = q.groups[0].n;
+  const SP = 0.85, cu = Math.min(p, 5), trayRows = Math.ceil(p / 5);
+  const trayW = cu * SP + 0.6, trayD = trayRows * SP + 0.6;
+  const perRow = g <= 4 ? g : Math.ceil(g / 2);
+  const rowsN = Math.ceil(g / perRow);
+  q.groups.forEach((grp, i) => {
+    const c = i % perRow, r = Math.floor(i / perRow);
+    const rowCount = r === rowsN - 1 ? g - r * perRow : perRow;
+    const tx = (c - (rowCount - 1) / 2) * (trayW + 0.5);
+    const tz = (r - (rowsN - 1) / 2) * (trayD + 0.5);
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(trayW, 0.15, trayD), mat('#c68b59'));
+    tray.position.set(tx, 0.075, tz);
+    sceneGroup.add(tray);
+    addRow(grp, tx, tz, cu, q.kind, { sp: SP, scale: 0.85, baseY: 0.15 });
+  });
+}
+
+// Division: a pile of objects that drops onto equal plates.
+function buildPlates(q) {
+  const g = q.plates, p = q.perPlate, total = g * p;
+  const gap = 2.6, SP = 0.55, cu = Math.min(p, 3), rowsN = Math.ceil(p / 3);
+  for (let k = 0; k < g; k++) {
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 28), mat('#fff4d6'));
+    plate.position.set((k - (g - 1) / 2) * gap, 0.06, 0);
+    sceneGroup.add(plate);
+  }
+  for (let i = 0; i < total; i++) {
+    const k = Math.floor(i / p), slot = i % p;
+    const px = (k - (g - 1) / 2) * gap;
+    const c = slot % 3, r = Math.floor(slot / 3);
+    const target = new THREE.Vector3(px + (c - (cu - 1) / 2) * SP, 0.12, (r - (rowsN - 1) / 2) * SP);
+    const root = makeObject(q.kind, PALETTE[k % PALETTE.length], false);
+    root.scale.setScalar(0.8);
+    root.position.set((Math.random() - 0.5) * 2, 3 + Math.random() * 2, (Math.random() - 0.5) * 1.5);
+    sceneGroup.add(root);
+    tweenVec(root.position, target, 0.8, i * 0.05);
+  }
+}
+
+function buildScene(q) {
+  if (!sceneGroup) return;            // WebGL unavailable: the 2D UI still works
+  clearScene();
+  let fitWidth = null;
+  if (!q) { sceneGroup.userData.fitWidth = null; return; }
+  switch (q.mode) {
+    case 'counting':
+      addRow(q.groups[0], 0, 0, 5, q.kind);
+      break;
+    case 'addition':
+      addRow(q.groups[0], -2.6, 0, 4, q.kind);
+      addRow(q.groups[1], 2.6, 0, 4, q.kind);
+      sceneGroup.add(makeSymbol('+'));
+      break;
+    case 'subtraction':
+      addRow(q.groups[0], -2.6, 0, 4, q.kind);
+      addRow(q.groups[1], 2.6, 0, 4, q.kind);
+      sceneGroup.add(makeSymbol('−'));
+      break;
+    case 'multiplication':
+      buildTrays(q);
+      break;
+    case 'division':
+      buildPlates(q);
+      fitWidth = (q.plates - 1) * 2.6 + 2.4;   // fit to the plates, not the moving pile
+      break;
+  }
+  sceneGroup.userData.fitWidth = fitWidth;
+  fitScene();
+}
+
+// Scale and centre the question so it fits the screen width at any aspect ratio.
+function fitScene() {
+  if (!renderer) return;
+  sceneGroup.scale.setScalar(1); sceneGroup.position.set(0, 0, 0);
+  sceneGroup.updateMatrixWorld(true);
+  let width = sceneGroup.userData.fitWidth, cx = 0;
+  if (!width) {
+    const box = new THREE.Box3().setFromObject(sceneGroup);
+    if (box.isEmpty()) return;
+    width = box.max.x - box.min.x + 1.0;
+    cx = (box.max.x + box.min.x) / 2;
+  }
+  const visW = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.userData.dist * camera.aspect;
+  const s = Math.min(1.1, (visW * 0.9) / width);
+  sceneGroup.scale.setScalar(s);
+  sceneGroup.position.x = -cx * s;
+}
+
+/* ---------- Nepal-inspired backdrop (built once) ---------- */
+function skyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 2; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#5ec8ff'); gr.addColorStop(0.7, '#d7f3ff'); gr.addColorStop(1, '#fff6d6');
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+// Snow-capped Himalaya-style peak.
+function mountain(x, z, r, h, color) {
+  const m = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7),
+    new THREE.MeshStandardMaterial({ color, flatShading: true }));
+  body.position.y = h / 2;
+  const sh = h * 0.3;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.3, sh, 7),
+    new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true }));
+  cap.position.y = h - sh / 2;
+  m.add(body, cap);
+  m.position.set(x, 0, z);
+  return m;
+}
+// Pagoda-style temple (three tiers with curved-looking roofs and a spire).
+function temple(x, z, s = 1) {
+  const g = new THREE.Group();
+  const wall = mat('#c0553a'), roof = mat('#7a2e22'), gold = mat('#ffc43d');
+  let y = 0;
+  for (const [w, h] of [[3.6, 0.9], [2.8, 0.9], [2.0, 0.8]]) {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), wall);
+    base.position.y = y + h / 2;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 0.8, 4), roof);
+    cap.rotation.y = Math.PI / 4; cap.position.y = y + h + 0.4;
+    g.add(base, cap);
+    y += h + 0.8;
+  }
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.7, 8), gold);
+  spire.position.y = y + 0.35;
+  g.add(spire);
+  g.position.set(x, 0, z); g.scale.setScalar(s);
+  return g;
+}
+function tree(x, z, s = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.9, 8), mat('#8b5a2b'));
+  trunk.position.y = 0.45;
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 10), mat('#2f9e5b'));
+  crown.position.y = 1.7;
+  g.add(trunk, crown);
+  g.position.set(x, 0, z); g.scale.setScalar(s);
+  return g;
+}
+function cloud(x, y, z, s) {
+  const g = new THREE.Group();
+  const m = mat('#ffffff');
+  [[0, 0, 0, 0.9], [1, 0.2, 0, 1.1], [-1, 0.1, 0, 0.8]].forEach(([dx, dy, dz, r]) => {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m);
+    b.position.set(dx, dy, dz); g.add(b);
+  });
+  g.position.set(x, y, z); g.scale.setScalar(s);
+  scene.add(g); clouds.push(g);
+}
+function buildWorld() {
+  scene.background = skyTexture();
+  scene.fog = new THREE.Fog('#cfeeff', 28, 70);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#7fae6a', 1.0));
+  const sun = new THREE.DirectionalLight('#ffffff', 1.1);
+  sun.position.set(5, 10, 8);
+  scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), mat('#9be58f'));
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+  [[-16, -24, 8, 16, '#7d9cc4'], [-6, -30, 10, 20, '#6b8cba'], [6, -28, 9, 18, '#86a7d0'],
+   [17, -26, 8, 15, '#7d9cc4'], [-27, -18, 7, 12, '#6b8cba'], [28, -20, 7, 13, '#86a7d0']]
+    .forEach(([x, z, r, h, c]) => scene.add(mountain(x, z, r, h, c)));
+  scene.add(temple(-11, -14), temple(12, -16, 0.8));
+  [[-13, -8], [-9, -9], [-5, -10], [-1, -11], [3, -10], [7, -9], [11, -8], [15, -10], [-16, 2], [16, 3]]
+    .forEach(([x, z], i) => scene.add(tree(x, z, 0.8 + (i % 3) * 0.2)));
+  const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(1.4, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffe066' }));
+  sunDisc.position.set(-10, 9, -26);
+  scene.add(sunDisc);
+  cloud(-9, 8, -8, 1.0); cloud(6, 9.5, -12, 1.3); cloud(14, 7, -6, 0.9);
+  scene.add(particles);
+}
+
+/* ---------- Celebration particles (pooled) ---------- */
+const MAX_P = 240;
+const pPos = new Float32Array(MAX_P * 3), pCol = new Float32Array(MAX_P * 3), pVel = new Float32Array(MAX_P * 3);
+const pLife = new Float32Array(MAX_P);
+let pNext = 0;
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.18, vertexColors: true, transparent: true, depthWrite: false }));
+particles.frustumCulled = false;
+function burst(x, y, z, count = 40) {
+  const c = new THREE.Color();
+  if (REDUCED_MOTION) count = Math.ceil(count * 0.3);
+  for (let k = 0; k < count; k++) {
+    const i = pNext; pNext = (pNext + 1) % MAX_P;
+    pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
+    const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 4;
+    pVel[i * 3] = Math.cos(a) * s; pVel[i * 3 + 1] = 3 + Math.random() * 4; pVel[i * 3 + 2] = Math.sin(a) * s * 0.5;
+    c.set(pick(PALETTE));
+    pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+    pLife[i] = 1;
+  }
+}
+function updateParticles(dt) {
+  let dirty = false;
+  for (let i = 0; i < MAX_P; i++) {
+    if (pLife[i] <= 0) continue;
+    pLife[i] -= dt * 0.8;
+    pVel[i * 3 + 1] -= 9 * dt;
+    pPos[i * 3] += pVel[i * 3] * dt;
+    pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt;
+    pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
+    if (pLife[i] <= 0) pPos[i * 3 + 1] = -100;   // hide dead particles
+    dirty = true;
+  }
+  if (dirty) pGeo.attributes.position.needsUpdate = true;
+}
+
+/* ============================================================
+   10. ANIMATION LOOP
+   ============================================================ */
+const clock = new THREE.Clock();
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (!REDUCED_MOTION) sceneGroup.rotation.y = Math.sin(t * 0.4) * 0.25;   // gentle sway
+  for (const root of sceneGroup.children) {
+    const u = root.userData;
+    if (!u || !u.isRoot) continue;
+    if (!REDUCED_MOTION) root.rotation.y += u.spin * dt;                  // objects slowly turn
+    u.pop = Math.max(0, u.pop - dt * 2.5);
+    u.body.position.y = REDUCED_MOTION ? 0 : Math.sin(t * 2 + u.phase) * 0.05;
+    u.body.scale.setScalar(1 + Math.sin((1 - u.pop) * Math.PI) * 0.35);
+  }
+  updateTweens(dt);
+  updateParticles(dt);
+  for (const c of clouds) { c.position.x += dt * 0.25; if (c.position.x > 20) c.position.x = -20; }
+  shakeAmt *= Math.exp(-dt * 12);
+  camera.position.x = shakeAmt > 0.001 ? Math.sin(t * 60) * shakeAmt : 0;
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  if (!renderer) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.userData.dist = camera.aspect < 1 ? 16 : 12;   // pull back on portrait phones
+  camera.position.set(0, 6.5, camera.userData.dist);
+  camera.lookAt(0, 1, 0);
+  camera.updateProjectionMatrix();
+  fitScene();
+}
+
+/* ============================================================
+   11. GAME FLOW AND UI
+   ============================================================ */
+function show(screen) {
+  state.screen = screen;
+  for (const id of ['menu', 'play', 'result']) $(id).classList.toggle('hidden', id !== screen);
+}
+
+function renderMenu() {
+  const lv = $('levelBtns');
+  lv.innerHTML = '';
+  t('levels').forEach((name, i) => {
+    const b = btn(name, '', () => { state.level = i; renderMenu(); });
+    if (i === state.level) b.classList.add('sel');
+    b.setAttribute('aria-pressed', String(i === state.level));
+    lv.appendChild(b);
+  });
+  const mb = $('modeBtns');
+  mb.innerHTML = '';
+  Object.keys(MODES).forEach(key => {
+    const m = MODES[key];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = `mode m-${key}`;
+    const ages = state.lang === 'ne' ? toDev(m.ages) : m.ages;
+    b.innerHTML = `<span class="ico">${m.icon}</span><span class="name">${t('modes.' + key)}</span>` +
+      `<small>${t('modeDesc.' + key)}</small><small>${t('ages')} ${ages}</small>`;
+    b.addEventListener('click', () => startGame(key));
+    mb.appendChild(b);
+  });
+}
+
+function applyLang() {
+  document.documentElement.lang = state.lang === 'ne' ? 'ne' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $('langBtn').textContent = t('lang');
+  $('musicBtn').textContent = state.musicOn ? t('musicOn') : t('musicOff');
+  $('score').textContent = fmt(state.score);
+  $('starsTotal').textContent = fmt(totalStars());
+  renderMenu();
+  if (state.screen === 'play' && state.q) updateQuestionText();
+}
+
+function startGame(mode) {
+  ensureAudio();
+  Object.assign(state, { mode, round: 0, score: 0, firstTry: 0 });
+  $('score').textContent = fmt(0);
+  nextQuestion();
+}
+
+function showMenu() {
+  state.mode = null; state.q = null;
+  show('menu');
+  renderMenu();
+  buildScene(makeQuestion('counting', 1));   // decorative scene behind the menu
+}
+
+function nextQuestion() {
+  state.round++;
+  if (state.round > ROUNDS) return finish();
+  state.q = makeQuestion(state.mode, state.level);
+  state.attempts = 0; state.locked = false; state.tapCount = 0;
+  show('play');
+  buildScene(state.q);
+  renderQuestion();
+}
+
+// Draws the text and answer buttons for the current question.
+function renderQuestion() {
+  const q = state.q;
+  const box = $('answers');
+  box.innerHTML = '';
+  q.options.forEach((v, i) => {
+    const b = btn(fmt(v), 'opt', () => answer(v, b));
+    b.dataset.v = String(v);
+    b.setAttribute('aria-keyshortcuts', String(i + 1));
+    box.appendChild(b);
+  });
+  updateQuestionText();
+  $('msg').textContent = ''; $('msg').className = '';
+  $('hint').textContent = state.attempts >= 2 ? t('hint.' + q.mode) : '';
+  $('nextBtn').disabled = true;
+  $('retryBtn').disabled = false;
+}
+
+// Updates text only (used on language switch and by renderQuestion).
+function updateQuestionText() {
+  const q = state.q;
+  if (!q) return;
+  $('roundTxt').textContent = t('round', { n: fmt(state.round), total: fmt(ROUNDS) });
+  $('bar').style.width = `${((state.round - (state.locked ? 0 : 1)) / ROUNDS) * 100}%`;
+  const eq = q.eq ? ` ${fmt(q.eq[0])} ${q.eq[1]} ${fmt(q.eq[2])} = ?` : '';
+  $('prompt').textContent = t('prompts.' + q.mode) + eq;
+  [...$('answers').children].forEach(b => { b.textContent = fmt(+b.dataset.v); });
+  $('tapped').textContent = (state.mode === 'counting' && state.screen === 'play')
+    ? `${t('tapped')}: ${fmt(state.tapCount)}` : '';
+}
+
+function answer(v, b) {
+  if (state.locked || b.disabled) return;
+  ensureAudio();
+  if (v === state.q.answer) correct(b);
+  else wrong(b);
+}
+
+function correct(b) {
+  state.locked = true;
+  const first = state.attempts === 0;
+  if (first) state.firstTry++;
+  state.score += first ? 10 : 5;
+  $('score').textContent = fmt(state.score);
+  [...$('answers').children].forEach(x => { x.disabled = true; });
+  b.classList.add('right');
+  $('msg').textContent = pick(t('correct')); $('msg').className = 'good';
+  $('retryBtn').disabled = true;
+  $('nextBtn').disabled = false;
+  $('bar').style.width = `${(state.round / ROUNDS) * 100}%`;
+  sfx.correct();
+  say($('msg').textContent);
+  sceneGroup.children.forEach(r => { if (r.userData && r.userData.isRoot) r.userData.pop = 1; });
+  const p = new THREE.Vector3();
+  sceneGroup.getWorldPosition(p);
+  burst(p.x, p.y + 2.5, p.z, 60);
+}
+
+function wrong(b) {
+  state.attempts++;
+  b.disabled = true;
+  b.classList.add('wrong');
+  $('msg').textContent = pick(t('wrong')); $('msg').className = 'bad';
+  shakeAmt = 0.3;
+  sfx.wrong();
+  if (state.attempts >= 2) $('hint').textContent = t('hint.' + state.q.mode);
+}
+
+// Retry: rebuild the same question (objects replay their entrance) and re-enable the answers.
+function retry() {
+  if (!state.q || state.locked) return;
+  state.tapCount = 0;
+  buildScene(state.q);
+  renderQuestion();
+  $('msg').textContent = t('retryMsg'); $('msg').className = '';
+}
+
+function tapRoot(root) {
+  const u = root.userData;
+  u.pop = 1;
+  if (state.screen === 'play' && !u.tapped && !u.ghost) {
+    u.tapped = true;
+    state.tapCount++;
+    updateQuestionText();
+    say(fmt(state.tapCount));
+    sfx.pop(state.tapCount);
+  } else {
+    sfx.pop(1);
+  }
+  const p = new THREE.Vector3();
+  root.getWorldPosition(p);
+  burst(p.x, p.y + 0.8, p.z, 12);
+}
+
+function finish() {
+  const ratio = state.firstTry / ROUNDS;
+  const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1;
+  const key = `${state.mode}-${state.level}`;
+  const prev = state.data.best[key] || { stars: 0, score: 0 };
+  state.data.best[key] = { stars: Math.max(prev.stars, stars), score: Math.max(prev.score, state.score) };
+  saveData();
+  show('result');
+  $('resStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('resText').textContent = t('resText', { n: fmt(state.firstTry), total: fmt(ROUNDS) });
+  $('starsTotal').textContent = fmt(totalStars());
+  sfx.win();
+  if (stars === 3) burst(0, 3, 0, 80);
+}
+
+/* ============================================================
+   12. EVENTS
+   ============================================================ */
+$('menuBtn').addEventListener('click', showMenu);
+$('resMenu').addEventListener('click', showMenu);
+$('againBtn').addEventListener('click', () => startGame(state.mode));
+$('nextBtn').addEventListener('click', nextQuestion);
+$('retryBtn').addEventListener('click', retry);
+$('musicBtn').addEventListener('click', () => setMusic(!state.musicOn));
+$('langBtn').addEventListener('click', () => {
+  state.lang = state.lang === 'en' ? 'ne' : 'en';
+  try { localStorage.setItem('math3d:lang', state.lang); } catch (e) { /* ignore */ }
+  applyLang();
+});
+window.addEventListener('resize', resize);
+window.addEventListener('keydown', e => {                 // keys 1–4 pick answers
+  if (state.screen !== 'play') return;
+  if (e.key >= '1' && e.key <= '4') {
+    const b = $('answers').children[+e.key - 1];
+    if (b && !b.disabled) b.click();
+  }
+});
+// Tap or click an object in the 3D scene.
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+function onCanvasPress(e) {
+  if (!sceneGroup) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  for (const hit of raycaster.intersectObjects(sceneGroup.children, true)) {
+    let o = hit.object;
+    while (o && !(o.userData && o.userData.isRoot)) o = o.parent;
+    if (o) { tapRoot(o); break; }
+  }
+}
+
+/* ============================================================
+   13. START UP
+   ============================================================ */
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+  sceneGroup = new THREE.Group();
+  scene.add(sceneGroup);
+  buildWorld();
+  resize();
+  renderer.domElement.addEventListener('pointerdown', onCanvasPress);
+  renderer.setAnimationLoop(loop);
+} catch (err) {
+  console.warn('3D unavailable:', err);
+  $('noGL').textContent = t('noWebGL');
+  $('noGL').classList.remove('hidden');
+}
+applyLang();
+showMenu();
+</script>
+</body>
+</html>
