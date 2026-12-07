@@ -63,6 +63,7 @@ jobs:
           node tests/english-game-variety.cjs
           node tests/nepali-game-variety.cjs
           node tests/science-game-variety.cjs
+          node tests/life-game-variety.cjs
           node tests/level-distinct.cjs
       - name: Real Games navigation and level progression UI test
         run: node tests/games-ui.cjs

@@ -249,6 +249,7 @@
   };
   /* Game type per level (same order as MAP.<subject> in arcade-modes.js). Types reuse the existing mechanics. */
   const GAME_TYPE={
+    life:['drag-drop','drag-drop','drag-drop','drag-drop','drag-drop','matching','quiz','quiz','quiz','matching'],
     science:['matching','drag-drop','matching','quiz','drag-drop','adjust','drag-drop','quiz','quiz','adjust'],
     nepali:['quiz','drag-drop','drag-drop','quiz','drag-drop','typing','matching','drag-drop','quiz','quiz'],
     math:['quiz','typing','typing','typing','drag-drop','quiz','matching','matching','drag-drop','quiz'],
