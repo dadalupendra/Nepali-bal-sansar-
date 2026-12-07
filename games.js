@@ -11,9 +11,9 @@
     sort=['level','az','won'].includes(initialQuery.get('sort'))?initialQuery.get('sort'):'level',
     searchText=(initialQuery.get('q')||'').slice(0,70),
     page=Number.isInteger(Number(initialQuery.get('page')))&&Number(initialQuery.get('page'))>0?Math.min(Number(initialQuery.get('page')),99):1;
-  let current=null,cleanGame=null,practiceOnly=false,levelNo=1;
-  const {levelKey,levelStage,levelOpen}=window.BalGameKit;
-  const levelWon=(stage,L)=>won(levelStage(stage,L));
+  let current=null,cleanGame=null,levelNo=1;
+  const {levelStage}=window.BalGameKit,P=window.BalGameProgress;
+  const levelWon=(stage,L)=>P.levelWon(scores(),stage.id,L);
   try{lang=localStorage.getItem('bal-sansar-language')==='en'?'en':'ne'}catch{}
   const tr=(ne,en)=>lang==='en'?en:ne;
   const labels={
@@ -60,17 +60,13 @@
   }
   const childKey=()=>profile?.id||'local';
   const scores=()=>readScores()[childKey()]||{};
-  function won(stage){if(!stage)return false;const d=scores()[stage.id];return Boolean(d&&d.won===true)}
-  function unlocked(stage){return stage.level===1||won(B.STAGES.find(x=>x.subject===stage.subject&&x.level===stage.level-1))}
+  /* A stage counts as won when its Level 10 is won; unlock rules live in game-progress.js. */
+  function won(stage){return P.stageComplete(scores(),stage)}
+  function unlocked(stage){return P.stageUnlocked(scores(),B.STAGES,stage)}
   function record(stage,result){
     try{
       const x=readScores(),child=childKey(),data=x[child]||{},old=data[stage.id]||{};
-      data[stage.id]={
-        best:Math.max(old.best||0,result.score),
-        won:Boolean(old.won||result.win),
-        plays:(old.plays||old.played||0)+1,
-        lastPlayed:F.dateKey(),mode:result.type
-      };
+      data[stage.id]=P.mergeResult(old,result,F.dateKey());
       x[child]=data;localStorage.setItem(KEY,JSON.stringify(x));
     }catch{}
   }
@@ -225,10 +221,9 @@
   }
   function start(stage,L=1){
     if(!stage)return;
-    stop();current=stage;practiceOnly=!unlocked(stage);
-    // Internal level 1–10 of this game; a locked level falls back to level 1.
-    const isWon=id=>won({id});
-    levelNo=levelOpen(isWon,stage.id,L)?L:1;
+    stop();current=stage;
+    // Internal level 1–10 of this game; a level that is not playable yet falls back to level 1.
+    levelNo=P.levelPlayable(scores(),B.STAGES,stage,L)?L:1;
     const play=levelStage(stage,levelNo);
     // A direct link to a stage opens a working game, not just its picture card.
     const direct=new URLSearchParams(window.location.search);
@@ -241,9 +236,9 @@
     $('playing-number').textContent='Level '+levelNo+' / 10';
     renderLevels();
     $('playing-type').textContent=tr(gameNames[mode][0],gameNames[mode][1]);
-    $('stage-instruction').textContent=practiceOnly
-      ?tr('🎮 अभ्यास खेल — अघिल्लो लेभल जितेपछि यस लेभलको उपलब्धि सुरक्षित हुन्छ।',
-        '🎮 Practice game — win earlier levels to save this stage as completed.')
+    $('stage-instruction').textContent=!unlocked(stage)
+      ?tr('🔒 यो खेल खेल्न मिल्छ र नतिजा सुरक्षित हुन्छ। अर्को खेल खोल्न अघिल्लो खेलको Level 10 जित्नुहोस् वा ८०% अंक ल्याउनुहोस्।',
+        '🔒 You can play this game and its result is saved. To unlock the next game, win Level 10 of the previous game or score 80% on it.')
       :tr('🎮 खेल सुरु! बटन, अक्षर वा दिशा प्रयोग गरी लक्ष्य पूरा गर्नुहोस्।',
         '🎮 Real interactive play — use buttons, typing or movement controls to win.');
     cleanGame=A.createGame(play,$('arcade-board'),result=>end(stage,result),lang);
@@ -254,7 +249,7 @@
     const box=$('level-picker');if(!box||!current)return;
     box.replaceChildren();
     for(let L=1;L<=10;L++){
-      const open=levelOpen(id=>won({id}),current.id,L),done=levelWon(current,L),active=L===levelNo;
+      const open=P.levelPlayable(scores(),B.STAGES,current,L),done=levelWon(current,L),active=L===levelNo;
       const b=document.createElement('button');b.type='button';
       b.className='arc-level-btn'+(done?' is-won':'')+(active?' is-current':'');
       b.disabled=!open;
@@ -271,31 +266,29 @@
   function end(stage,result){
     if(current!==stage)return;
     stop();
-    if(!practiceOnly)record(levelStage(stage,levelNo),result);
+    record(levelStage(stage,levelNo),result);
     $('play').hidden=true;$('end').hidden=false;
     $('end-badge').textContent=result.win?'🏆':'💪';
     $('end-title').textContent=result.win?tr('वाह! जित्नुभयो! 🎉','You won! 🎉'):
       tr('राम्रो प्रयास! फेरि खेलौँ।','Good try! Play again.');
     $('end-score').textContent=tr('तपाईंको अंक: ','Your score: ')+result.score+'/'+result.max+
-      (practiceOnly?tr(' · अभ्यास सकियो। प्रगति खोल्न अघिल्लो लेभल जित्नुहोस्।',
-        ' · Practice complete. Win previous stages to unlock saved progression.'):
-       result.win?tr(' · अर्को चरण अब खुला छ।',' · The next stage is now unlocked.'):
+      (result.win?tr(' · नतिजा सुरक्षित भयो।',' · Result saved.'):
        tr(' · फेरि खेल्दा जित्न सक्नुहुन्छ।',' · Replay to win this level.'));
     $('play-again').textContent=tr('↻ फेरि खेलौँ','↻ Retry');
     $('choose-again').textContent=tr('सबै खेल हेर्नुहोस्','View all games');
     const nextGame=B.STAGES.find(s=>s.subject===stage.subject&&s.level===stage.level+1);
     const nextLevel=levelNo<10?levelNo+1:0;
-    const b=$('next-stage');
-    if(result.win&&!practiceOnly&&nextLevel){
+    const b=$('next-stage'),now=scores();
+    if(result.win&&nextLevel&&P.levelPlayable(now,B.STAGES,stage,nextLevel)){
       b.hidden=false;b.textContent=tr('अर्को लेभल '+nextLevel+' →','Next Level '+nextLevel+' →');b.onclick=()=>start(stage,nextLevel);
-    }else if(result.win&&!practiceOnly&&nextGame){
+    }else if(result.win&&nextGame&&P.stageUnlocked(now,B.STAGES,nextGame)){
       b.hidden=false;b.textContent=tr('अर्को खेल →','Next game →');b.onclick=()=>start(nextGame,1);
     }else b.hidden=true;
     updateHeader();
     window.scrollTo({top:0,behavior:'instant'});
   }
   function back(){
-    stop();current=null;practiceOnly=false;$('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;
+    stop();current=null;$('play').hidden=true;$('end').hidden=true;$('stage-chooser').hidden=false;
     syncURL();updateHeader();selectFilters();renderCards();
     window.scrollTo({top:0,behavior:'instant'});
   }

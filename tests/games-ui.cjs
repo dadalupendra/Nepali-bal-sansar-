@@ -14,8 +14,8 @@ assert(!fs.readFileSync('index.html','utf8').includes('onclick="go(\\\'games\\\'
 assert(html.includes('src="./games.js"')&&html.includes('id="arcade-board"'),
   'Game library must load playable engine');
 assert(src.includes('b.disabled=false'), 'Every game preview card needs a playable click action');
-assert(src.includes("if(!practiceOnly)record(levelStage(stage,levelNo),result)"),
-  'Trying an advanced stage must not silently unlock progression');
+assert(src.includes("record(levelStage(stage,levelNo),result)")&&!src.includes('practiceOnly'),
+  'Locked stages must save their results; unlocking is decided only by game-progress.js rules');
 assert(!guard.includes("replace('./parent.html')"),
   'A guest must be able to open and play games without any setup or login');
 
@@ -56,14 +56,15 @@ sb.BalArcadeArt={uri:()=> 'data:image/svg+xml,preview'};
 vm.createContext(sb);
 vm.runInContext(fs.readFileSync('game-catalog.js','utf8'),sb,{filename:'game-catalog.js'});
 vm.runInContext(fs.readFileSync('game-kit.js','utf8'),sb,{filename:'game-kit.js'});
+vm.runInContext(fs.readFileSync('game-progress.js','utf8'),sb,{filename:'game-progress.js'});
 vm.runInContext(src,sb,{filename:'games.js'});
 assert.strictEqual($('play').hidden,false,'A ?play= subject-level deep link must immediately open an interactive game');
 assert($('arcade-board').children.some(n=>n.events.click?.length),
   'Direct stage must present a playable game control');
 $('arcade-board').children[0].click();
 assert.strictEqual($('end').hidden,false,'Clicking gameplay controls should lead to a real completed game result');
-assert.strictEqual(saved('bal-sansar-game-results-v1').local?.['english-2'],undefined,
-  'Advanced game practice cannot bypass winning the previous stage');
+assert.strictEqual(saved('bal-sansar-game-results-v1').local?.['english-2']?.won,true,
+  'Locked stage results must be saved (Level 1 only, no unlock of the next stage)');
 $('choose-again').click();
 const gameCards=()=>nodes['game-cards'].children;
 const findCard=id=>gameCards().find(el=>el.attributes['aria-label']?.includes(id));
@@ -78,7 +79,7 @@ const next=findCard('english 2');assert(next&&!next.disabled,'Unlocked second ga
 next.click();
 $('arcade-board').children[0].click();
 assert.strictEqual(saved('bal-sansar-game-results-v1').local['english-2'].won,true,
-  'Second stage progress must save only after winning stage 1');
-assert.strictEqual($('next-stage').hidden,false,
-  'Winning second stage should reveal Next Level action');
+  'Second stage result must be saved even while it is locked');
+assert.strictEqual($('next-stage').hidden,true,
+  'A locked stage must not open its next level until the previous stage is complete (Level 10 won)');
 console.log('PASS: one Games page, 60 clickable cards, guest access, direct playable stage, demo, scored win, next-level unlock.');
