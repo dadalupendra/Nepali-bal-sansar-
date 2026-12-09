@@ -13,7 +13,7 @@ function toAsciiDigits(s){ return String(s).replace(/[०-९]/g, c => String(DE
 function normalizeMath(s){
   let t = toAsciiDigits(s);
   t = t.replace(/[–—−]/g, '-').replace(/[×✕]/g, '*').replace(/÷/g, '/');
-  t = t.replace(/([\d)])\s*[xX]\s*([\d(])/g, '$1 * $2');
+  t = t.replace(/([\d)])\s*[xX]{1,2}\s*([\d(])/g, '$1 * $2');
   t = t.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');
   return t.replace(/\s+/g, ' ').trim();
 }
@@ -158,6 +158,8 @@ function findExpression(line){
 
 /* ---------- splitting the scanned text into questions ---------- */
 const Q_START = /^\s*(?:Q\.?\s*)?([0-9०-९]{1,3})\s*[.)।:]\s*(.*)$/;
+/* OCR often reads a question marker as a symbol or letter, e.g. "¥." for "4.". Only at the start of a line, only before a dot-like mark. */
+const Q_START_MISREAD = /^\s*([¥¢§€£$%&*|!RrgSOIlBZ])\s*[.)।]\s*(.*)$/;
 const OPT_LINE = /^\s*\(?([a-dA-D]|[कखगघकख])\)\s*(.+)$/;
 const OPT_INLINE = /\(([a-dA-D]|[कखगघ])\)\s*([^()]+?)(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g;
 
@@ -173,6 +175,12 @@ function splitQuestions(text){
       out.push(cur);
       return;
     }
+    const mm = Q_START_MISREAD.exec(line);
+    if (mm && cur !== undefined){
+      cur = { no: null, misread: true, lines: [mm[2]], raw: [line], low };
+      out.push(cur);
+      return;
+    }
     if (!cur){
       cur = { no: null, lines: [line], raw: [line], low };
       out.push(cur);
@@ -180,7 +188,8 @@ function splitQuestions(text){
     }
     cur.lines.push(line); cur.raw.push(line); cur.low = cur.low || low;
   });
-  return out.map(q => {
+  numberQuestions(out);
+  return out.filter(q => !q.header).map(q => {
     const body = q.lines.join(' ').replace(/\s+/g, ' ').trim();
     /* options inline, e.g. (a) cat (b) pen (c) dog; otherwise one option per line */
     const inline = [];
@@ -193,7 +202,21 @@ function splitQuestions(text){
     });
     const options = inline.length >= 2 ? inline : lineOpts;
     const stem = options.length ? body.replace(/\s*\([a-dA-D कखगघ]\)\s*[^()]+?(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g, ' ').replace(/\s+/g, ' ').trim() : body;
-    return { no: q.no, text: stem || body, options, raw: q.raw.join('\n'), lowConfidence: Boolean(q.low) };
+    return { no: q.no, printedNo: q.printedNo, numberCheck: Boolean(q.numberCheck), text: stem || body, options, raw: q.raw.join('\n'), lowConfidence: Boolean(q.low) };
+  });
+}
+
+/* Question numbers follow the order on the paper. The printed number is kept; a different one is flagged. */
+function numberQuestions(list){
+  const anyPrinted = list.some(q => q.no !== null);
+  let seq = 0;
+  list.forEach(q => {
+    /* text before the first numbered question (titles, instructions) is not a question */
+    if (anyPrinted && q.no === null && !q.misread){ q.header = true; return; }
+    seq++;
+    q.printedNo = q.no;
+    q.no = seq;
+    q.numberCheck = q.printedNo !== null && q.printedNo !== undefined && q.printedNo !== seq;
   });
 }
 
@@ -218,6 +241,7 @@ const MSG = {
     divZero: 'शून्यले भाग गर्न मिल्दैन।',
     checkRhs: 'स्क्यानमा "= {x}" देखियो, तर गणनाको नतिजा {y} हो। कृपया प्रश्न जाँच्नुहोस्।',
     digitsWarn: 'यो लाइनमा नेपाली अङ्क छन्। OCR ले अङ्क वा चिह्न गलत पढ्न सक्छ। कृपया पाठ सच्याउनुहोस्।',
+    numberCheck: 'स्क्यानमा प्रश्न नम्बर {p} देखियो, तर यो प्रश्नलाई {s} नम्बर दिइएको छ। कृपया जाँच गर्नुहोस्।',
     concepts: {
       '+': 'जोड: दुई वा दुईभन्दा बढी सङ्ख्या मिलाएर कुल सङ्ख्या निकाल्नु।',
       '-': 'घटाउ: ठूलो सङ्ख्याबाट सानो सङ्ख्या हटाएर बाँकी निकाल्नु।',
@@ -237,6 +261,7 @@ const MSG = {
     divZero: 'Division by zero is not possible.',
     checkRhs: 'The scan shows "= {x}", but the calculation gives {y}. Please check the question.',
     digitsWarn: 'This line has Nepali digits. OCR can misread digits or signs, so please correct the text.',
+    numberCheck: 'The scan shows question number {p}, but this question is numbered {s} here. Please check the order.',
     concepts: {
       '+': 'Addition: combine two or more numbers to get the total.',
       '-': 'Subtraction: take a smaller number away from a bigger one to find what is left.',
@@ -310,6 +335,9 @@ function inverseRight(op, b, c){ /* X op b = c */
 function solveQuestion(q, lang){
   lang = langOk(lang) ? lang : 'ne';
   const r = solveRaw(q, lang);
+  if (q.numberCheck && r.status === 'solved'){
+    return Object.assign(r, { status: 'check', note: (r.note ? r.note + ' ' : '') + MSG[lang].numberCheck.replace('{p}', q.printedNo).replace('{s}', q.no) });
+  }
   if (/[०-९]/.test(q.text) && r.status === 'solved'){
     return Object.assign(r, { status: 'check', note: (r.note ? r.note + ' ' : '') + MSG[lang].digitsWarn });
   }

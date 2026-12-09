@@ -10,6 +10,7 @@ const path = require('node:path');
 const { createCanvas, GlobalFonts } = require('@napi-rs/canvas');
 const { createWorker } = require('tesseract.js');
 const core = require('../smart-ocr-core.js');
+const BalSmartSolve = require('../smart-solve.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FONT = process.argv[2] || process.env.NOTO_DEVA_FONT || '/tmp/ocr-fixtures/NotoSansDevanagari.ttf';
@@ -19,9 +20,18 @@ GlobalFonts.registerFromPath(FONT, 'NotoDeva');
 const CASES = [
   { id: 'eng-mcq', truth: ['1. What is 25 + 38?', '2. Which is an animal? (a) cat (b) pen'] },
   { id: 'ne-text', truth: ['रामले एउटा किताब किने।', 'सीता विद्यालय जान्छिन्।', '१. किताब भनेको के हो?'] },
+  { id: 'ne-sentences', truth: ['नेपाल हाम्रो प्यारो देश हो।', 'विद्यालयमा शिक्षकले पढाउनुहुन्छ।', 'हामी रोज बिहान खेल्छौं।', 'आमाले भात पकाउनुभयो।'] },
   { id: 'ascii-math', truth: ['1. 25 + 38 = ?', '2. 7 x 6 = ?', '3. 90 - 27 = ?', '4. 2 + 3 x 4 = ?'] },
   { id: 'deva-math', truth: ['१. २५ + ३८ = ?', '२. ७ × ६ = ?'] },
-  { id: 'mixed', truth: ['१. किताब: 25 + 38 = ?', '२. रामसँग 7 x 6 वटा कलम छन्।'] }
+  { id: 'mixed', truth: ['१. किताब: 25 + 38 = ?', '२. रामसँग 7 x 6 वटा कलम छन्।'] },
+  { id: 'ne-paper', truth: [
+    'प्रश्न १. तलको गणित हल गर्नुहोस्।',
+    '१. (25 + 38) × 2 = ?',
+    '२. ९० - २७ = ?',
+    '३. (a) 63 (b) 53 (c) 73',
+    '४. 2 + 3 x 4 = ?',
+    '५. नेपालको राजधानी काठमाडौं हो। (सही / गलत)'
+  ], expected: { '१': '126', '२': '63', '४': '14' } }
 ];
 
 function render(lines, file){
@@ -69,12 +79,19 @@ async function main(){
       combined: combined[i] || ''
     }));
     const avg = key => rows.reduce((s, r) => s + similarity(r.truth, r[key]), 0) / rows.length;
-    report.push({ id: c.id, rows, nepEng: avg('nepEng'), engOnly: avg('engOnly'), combined: avg('combined') });
+    const text = combined.join('\n');
+    const solved = c.expected ? BalSmartSolve.solveAll(BalSmartSolve.splitQuestions(text), 'ne') : null;
+    const e2e = c.expected ? Object.keys(c.expected).map(no => {
+      const r = solved.find(q => String(q.no) === String(BalSmartSolve.toAsciiDigits(no)));
+      return { no, expected: c.expected[no], got: r ? r.finalAnswer : null, ok: Boolean(r && String(r.finalAnswer) === c.expected[no]) };
+    }) : null;
+    report.push({ id: c.id, rows, nepEng: avg('nepEng'), engOnly: avg('engOnly'), combined: avg('combined'), e2e });
   }
   await pairA.terminate(); await pairB.terminate();
   for (const r of report){
     console.log('\n== ' + r.id + '  similarity: nep+eng ' + r.nepEng.toFixed(2) + ' | eng ' + r.engOnly.toFixed(2) + ' | combined ' + r.combined.toFixed(2));
     r.rows.forEach(row => console.log('  truth:    ' + row.truth + '\n  nep+eng:  ' + row.nepEng + '\n  eng:      ' + row.engOnly + '\n  combined: ' + row.combined));
+    if (r.e2e) r.e2e.forEach(x => console.log('  answer Q' + x.no + ': expected ' + x.expected + ', got ' + x.got + (x.ok ? '  OK' : '  WRONG')));
   }
   fs.writeFileSync(path.join(OUT, 'ocr-report.json'), JSON.stringify(report, null, 2));
   console.log('\nreport written to ' + path.join(OUT, 'ocr-report.json'));

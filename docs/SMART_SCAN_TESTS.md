@@ -66,3 +66,38 @@ Hindi (printed, rendered with Noto Sans Devanagari) was read correctly in the br
 - AI answer quality and speed on real GPUs; AI offline reuse after a browser restart.
 - Very large PDFs and long sessions with 40 pages.
 - Safari and Firefox.
+
+## 6. Round 3 results (Nepali OCR, paper solving, AI measurements)
+
+Date: 2026-12-09. Scripts: `scripts/smart-scan-ocr-test.cjs` (now includes Nepali sentences, Devanagari and English maths, a numbered Nepali-instruction paper, and an end-to-end answer check), `scripts/smart-scan-browser-test.cjs` (42/42), `npm run check` (exit 0).
+
+### Nepali and English OCR (tesseract.js 7, `nep`+`eng`, rendered fixtures)
+| Fixture | Similarity (nep+eng) | Note |
+| --- | --- | --- |
+| Nepali sentences (4 lines) | 1.00 | Exact. |
+| Nepali text with question number | 0.98 | `ँ/‌` marks may differ. |
+| English printed MCQ | 1.00 | Exact. |
+| English-digit maths (`25 + 38 = ?`) | 0.89 | `?` read as `7`. |
+| Devanagari-digit maths (`२५ + ३८ = ?`) | 0.64 | Unreliable: `+` lost, digits garbled. |
+| Mixed Nepali + maths | 0.84 | Maths digits and operators corrupted. |
+
+Paper test (Nepali instructions, 5 questions incl. brackets, Devanagari numbers, MCQ and a true/false line): answers for Q1 (126) and Q2 (63) were correct; Q4 (`2 + 3 x 4`) was read as `3Xx4` and solved wrongly before the fix; after the fix it is read as multiplication. Re-run of the OCR script after the fix: see the note at the end of this section.
+
+Conclusion: Nepali sentences are read well. Devanagari-digit maths is not reliable, so such answers are shown as "check". Question numbers are now renumbered in paper order and misread numbers are flagged.
+
+### AI answers (Qwen2.5-0.5B-Instruct, q4f16 ONNX, transformers.js 4.3.2)
+Node, CPU, 12 questions (script `/tmp/ai-tools/suite.mjs`, not in repo):
+- Maths: 5 of 5 correct (addition 63, word problem Rs 84, brackets 5, linear x = 6, precedence 14). MCQ `6 × 7`: self-contradictory ("(c) 48" and then "42 matches (a)") — counted as wrong.
+- Science: 2 of 2 correct (carbon dioxide, 100 °C).
+- English: 2 of 2 correct answers (goes; "I ate rice"), explanations are short.
+- Nepali: 0 of 2 correct (capital; subject of a sentence). Output degenerates into unrelated sentences.
+- Total: 9 of 12. Speed about 11–12 tokens/second on CPU; 1–16 s per answer.
+
+Browser WASM (CPU, single thread, no GPU, this sandbox): model load about 48 s, one 120-token answer about 145 s. Answer was correct in its first lines but not usable interactively here.
+
+Not verified: WebGPU speed on real devices; Nepali answers at any speed.
+
+### Status of this round
+- Implemented: numbering fixes, misread markers, `X`/`x` handling, header filtering, OCR accuracy script extended.
+- Not integrated into the page: transformers.js browser runtime (about 45 MB of WASM, removed from the repo; kept outside the repo), WebLLM (kept as optional; not verifiable here).
+- Not done: answer language display for Japanese/Hindi/Korean/Chinese beyond English-with-note; full paper solving with the AI for all question types; PDF and multi-page tests beyond the existing 42 checks.

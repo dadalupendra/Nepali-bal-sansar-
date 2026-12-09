@@ -101,3 +101,9 @@ Do not claim perfect recognition for any language. Print quality, fonts and phot
 - No network request contains a child's image, PDF or text.
 - Network use: first-time downloads of OCR data, the PDF reader, the WebLLM library (this site), and, only when the user presses the AI button, model weights from Hugging Face.
 - No analytics, no account, no advertisements, no payment.
+
+## 10. Round 3 status (AI and paper solving)
+- AI: measured, not integrated into the page. The Qwen2.5-0.5B ONNX model answers maths and science well on CPU (9 of 12 test questions) but fails on Nepali questions. In a browser on CPU it is too slow (about 145 s for one answer here). WebLLM (WebGPU) remains optional and was not verifiable in this sandbox.
+- Nepali OCR: sentences read well; Devanagari-digit maths is unreliable and flagged for checking.
+- Question numbering: renumbered in paper order with printed numbers kept; disagreements flagged.
+- Remaining work: display of answers in Japanese/Hindi/Korean/Chinese (beyond English with a note), AI integration with a verified speed target, full-paper tests with PDFs and multiple pages beyond the current checks.
