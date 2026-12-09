@@ -101,3 +101,6 @@ Not verified: WebGPU speed on real devices; Nepali answers at any speed.
 - Implemented: numbering fixes, misread markers, `X`/`x` handling, header filtering, OCR accuracy script extended.
 - Not integrated into the page: transformers.js browser runtime (about 45 MB of WASM, removed from the repo; kept outside the repo), WebLLM (kept as optional; not verifiable here).
 - Not done: answer language display for Japanese/Hindi/Korean/Chinese beyond English-with-note; full paper solving with the AI for all question types; PDF and multi-page tests beyond the existing 42 checks.
+
+### Browser regression run (after the numbering and maths fixes)
+`node scripts/smart-scan-browser-test.cjs` (headless Chromium 1255): **42/42 checks passed**, log at `/tmp/sst-final.log`. Covers the same flows as section 2 (upload, crop, OCR, solve, Hindi OCR, PDF pages, camera, denial message, offline reload, existing pages, console errors).
