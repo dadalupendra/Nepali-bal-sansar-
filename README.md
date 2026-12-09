@@ -1,3 +1,9 @@
+## 📝 Class 2 exam practice (M1: engine and content, no page yet)
+
+- Maths (10 types, 50 marks) and English (9 types, 50 marks) practice built from the **pattern** of a school exam, with original, freshly generated questions and computed answer keys. Not an official exam or curriculum.
+- Files: `exam-class2-data.js` (content bank), `exam-pattern.js` (seeded generator, marking, progress), `tests/exam-pattern.cjs` (independent key checks). Pattern notes: [docs/EXAM_PATTERN.md](docs/EXAM_PATTERN.md).
+- The practice and mock-paper pages are the next milestone (M2).
+
 ## 🎬 Eight animated 3D Kids Daily Life stories
 
 - **[Open Daily Life 3D Story Theater](https://dadalupendra.github.io/Nepali-bal-sansar-/life.html#life-cinema)** — prominent video-style, interactive stories with an original, procedurally modeled **3D child character** and 3D objects/animations. The child handles sweets and a phone, a tooth slowly develops a visible dark spot as an illustration of long-term cavity risk, hands wash with bubbles, a bedtime scene and a crossing scene animate; these are educational simulations, **not prerecorded video files or clinical demonstrations**.
