@@ -81,7 +81,7 @@ Date: 2026-12-09. Scripts: `scripts/smart-scan-ocr-test.cjs` (now includes Nepal
 | Devanagari-digit maths (`२५ + ३८ = ?`) | 0.64 | Unreliable: `+` lost, digits garbled. |
 | Mixed Nepali + maths | 0.84 | Maths digits and operators corrupted. |
 
-Paper test (Nepali instructions, 5 questions incl. brackets, Devanagari numbers, MCQ and a true/false line): answers for Q1 (126) and Q2 (63) were correct; Q4 (`2 + 3 x 4`) was read as `3Xx4` and solved wrongly before the fix; after the fix it is read as multiplication. Re-run of the OCR script after the fix: see the note at the end of this section.
+Paper test (Nepali instructions, 5 questions incl. brackets, Devanagari numbers, MCQ and a true/false line): answers for Q1 (126) and Q2 (63) were correct; Q4 (`2 + 3 x 4`) was read as `3Xx4` and solved wrongly before the fix; after the fix it is read as multiplication. The OCR script was NOT re-run after the `X`/`x` fix; the paper's Q4 result after that fix is therefore unmeasured (only the solver was tested on the misread string).
 
 Conclusion: Nepali sentences are read well. Devanagari-digit maths is not reliable, so such answers are shown as "check". Question numbers are now renumbered in paper order and misread numbers are flagged.
 
