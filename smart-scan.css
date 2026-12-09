@@ -29,6 +29,7 @@ button small{font-weight:400}
 .ss-badge.solved{background:#dff5e8;color:#16643a}
 .ss-badge.check{background:#fff1cf;color:#7a4f00}
 .ss-badge.unresolved{background:#fbe4e4;color:#8a1f1f}
+.ss-badge.duplicate{background:#e7e7e7;color:#333}
 .ss-original{white-space:pre-wrap;background:#f6f5fc;border-radius:12px;padding:10px;margin:10px 0;font-size:1.05rem}
 .ss-final{background:#e8f6ee;border:2px solid #16a06a;border-radius:14px;padding:12px;margin:10px 0;font-size:1.25rem;font-weight:800}
 .ss-final span{display:block;font-size:.9rem;font-weight:700;color:#16643a}

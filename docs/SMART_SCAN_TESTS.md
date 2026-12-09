@@ -100,7 +100,30 @@ Not verified: WebGPU speed on real devices; Nepali answers at any speed.
 ### Status of this round
 - Implemented: numbering fixes, misread markers, `X`/`x` handling, header filtering, OCR accuracy script extended.
 - Not integrated into the page: transformers.js browser runtime (about 45 MB of WASM, removed from the repo; kept outside the repo), WebLLM (kept as optional; not verifiable here).
-- Not done: answer language display for Japanese/Hindi/Korean/Chinese beyond English-with-note; full paper solving with the AI for all question types; PDF and multi-page tests beyond the existing 42 checks.
+- Not done (superseded in section 7): answer language display for Japanese/Hindi/Korean/Chinese beyond English-with-note; full paper solving with the AI for all question types; PDF and multi-page tests beyond the existing 42 checks.
 
 ### Browser regression run (after the numbering and maths fixes)
 `node scripts/smart-scan-browser-test.cjs` (headless Chromium 1255): **42/42 checks passed**, log at `/tmp/sst-final.log`. Covers the same flows as section 2 (upload, crop, OCR, solve, Hindi OCR, PDF pages, camera, denial message, offline reload, existing pages, console errors).
+
+## 7. Round 4 results (answer languages, paper pages, duplicates)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Solver logic (existing 11 checks, Japanese check now real) | `node tests/smart-solve.cjs` | 11/11 passed |
+| Answer languages (7 checks) | `node tests/smart-answer-languages.cjs` | 7/7 passed |
+| Feature wiring and brackets/crop/OCR plans | `node tests/smart-scan-features.cjs` | all passed |
+| Full project check | `npm run check` | exit 0 |
+| Browser flow (Smart Scan page, headless Chromium 1255) | `CHROME=… NODE_PATH=… node scripts/smart-scan-browser-test.cjs` | **44/44 passed**, log `/tmp/sst-final-r4.log` (includes Japanese answer labels and a repeated question shown as 重複 and not solved) |
+| OCR fixtures + end-to-end paper | `NODE_PATH=/tmp/ocr-tools/node_modules node scripts/smart-scan-ocr-test.cjs` | exit 0; answers Q1 126, Q2 63, Q4 14 match the expected values |
+
+What the language tests check, per language (ne, en, ja, hi, ko, zh):
+- Every message key exists, and no translation is a copy of the English text.
+- Arithmetic, MCQ, true/false and unresolved-question output contain the expected script (Devanagari for ne/hi, kana for ja, Hangul for ko, Han without kana/Hangul for zh). Output in one language contains no other script.
+- Each language's explanation differs from English and from every other language, except Nepali and Hindi, which share the word for "correct option".
+- An unsupported language code falls back to Nepali.
+
+Page and duplicate checks (node): order kept across pages, numbering over unique questions, repeated text on another page reported with its original page and number, not solved, same text with different printed numbers on one page not treated as a repeat, and a question continuing onto the next page joined.
+
+Service worker cache bumped to `nepali-bal-sansar-v50` because the precached Smart Scan files changed; the wiring check now expects v50.
+
+Not verified in this round: image preprocessing (not implemented), near-duplicate detection, AI answers in the six languages, and large-PDF timing on real devices. The Japanese check in the browser verifies the UI labels; OCR of Japanese text was not re-measured in this round.

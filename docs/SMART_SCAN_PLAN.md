@@ -42,7 +42,8 @@ Test results: `docs/SMART_SCAN_TESTS.md`.
 - Handwriting recognition model (see limitations).
 - Drag-based crop of very large images on very slow phones (works, but untested on real devices).
 - Automatic language detection (the user chooses the OCR language).
-- Hindi, Japanese, Korean or Chinese maths explanations from the rule-based solver. Those explanations are shown in English; AI answers can be requested in those languages but are not checked.
+- Image preprocessing (grayscale, noise reduction, threshold) is not in the pipeline yet; deskew is not implemented.
+- Near-duplicate detection: only exact repeats after normalising spacing, case, punctuation and digit script are flagged. Questions with OCR errors that repeat are not caught.
 
 ## 3. Free technologies used
 | Need | Technology | Licence | Where |
@@ -107,3 +108,10 @@ Do not claim perfect recognition for any language. Print quality, fonts and phot
 - Nepali OCR: sentences read well; Devanagari-digit maths is unreliable and flagged for checking.
 - Question numbering: renumbered in paper order with printed numbers kept; disagreements flagged.
 - Remaining work: display of answers in Japanese/Hindi/Korean/Chinese (beyond English with a note), AI integration with a verified speed target, full-paper tests with PDFs and multiple pages beyond the current checks.
+
+## 11. Round 4 status (answer languages, paper pages, duplicates)
+- Answer languages: the rule-based solver now writes arithmetic, MCQ, true/false and unresolved-question text in Nepali, English, Japanese, Hindi, Korean and Simplified Chinese. Each language has its own message set and result labels (checked by `tests/smart-answer-languages.cjs`). Nepali and Hindi share the word for "correct option", so only the rest of their text differs.
+- Paper pages: pages are split in order with their page number kept (`splitPages`). A question that continues onto the next page is joined.
+- Repeated questions: the same text on another page, or the same printed number on the same page, is marked as a repeat. It is shown in the results, not counted, and not solved again. Numbering runs over unique questions only.
+- Result cards and the answer sheet use the labels of the language the answers were written in.
+- Not done in this round: image preprocessing, near-duplicate detection, AI answers in the six languages (the AI helper is still not integrated and its output is not checked), and large-PDF timing tests on real devices.

@@ -27,7 +27,7 @@ const L = {
     ocrLoadFail: 'भाषा डाटा डाउनलोड हुन सकेन। इन्टरनेट जडान गरेर फेरि प्रयास गर्नुहोस्। (OCR ले भाषा फाइल खोज्न सकेन)',
     ocrLangFiles: 'फाइल {files} अफलाइनका लागि तयार छन्।',
     noQ: 'कुनै प्रश्न भेटिएन। पाठ सच्याएर फेरि प्रयास गर्नुहोस्।', solving: 'उत्तर निकाल्दै…', solved: 'उत्तर तयार छ।',
-    qCount: '{n} वटा प्रश्न भेटियो।', statusSolved: '✅ उत्तर', statusCheck: '⚠ जाँच गर्नुहोस्', statusUnresolved: '❔ निकाल्न सकिएन', statusAi: '🤖 AI सुझाव (जाँचिएको छैन)',
+    qCount: '{n} वटा प्रश्न भेटियो।',
     finalLabel: 'अन्तिम उत्तर', stepsLabel: 'चरणहरू', conceptsLabel: 'मुख्य अवधारणा', original: 'मूल प्रश्न', lowLabel: 'OCR ले स्पष्ट पढ्न सकेन',
     sheetTitle: 'AI Smart Scan & Solve — उत्तर पत्र', sheetDate: 'मिति', sheetNote: 'यो उत्तर यही उपकरणमा तयार भएको हो। जाँच गर्न आमाबाबु वा शिक्षकलाई देखाउनुहोस्।',
     prev: '← अघिल्लो', next: 'अर्को →', pos: '{i} / {n}', explain: 'चरण देखाउनुहोस्', cleared: 'सबै हटाइयो।',
@@ -43,7 +43,7 @@ const L = {
     cacheReady: '✅ अफलाइन तयार: {lang}', cacheMissing: '⬇️ पहिलो पटक इन्टरनेट चाहिन्छ: {lang}',
     cacheNone: 'Offline भण्डारण उपलब्ध छैन।',
     uncHead: 'शंकास्पद शब्दहरू', uncEmpty: 'कुनै शंकास्पद शब्द छैन।', uncReplace: 'बदल्नुहोस्', uncNotFound: 'यो शब्द पाठमा फेला परेन।',
-    solverLangNote: 'यो भाषाको गणनाको व्याख्या अंग्रेजीमा देखाइएको छ। भाषा अनुसारको उत्तरका लागि AI सहायक चलाउनुहोस्।',
+    dupNote: 'यस्तै {n} वटा प्रश्न दोहोरिएका छन्; तिनलाई गणना गरिएको छैन।',
     aiChecking: 'AI सहायक जाँच हुँदैछ…', aiNoWebgpu: 'यो ब्राउजरमा WebGPU छैन, त्यसैले AI सहायक चल्दैन। गणित र MCQ गणनाले काम गर्छ। कुनै पनि उत्तर अनुमानले दिइँदैन।',
     aiNoAdapter: 'WebGPU छ, तर यो उपकरणको ग्राफिक्स कार्डले सहयोग गरेन। AI सहायक बन्द छ; गणनाका उत्तर उपलब्ध छन्।',
     aiReady: '✅ AI सहायक तयार छ। यो उपकरणमा मोडेल चल्छ।', aiF16: 'यो उपकरणमा shader-f16 छैन; 1.5B मोडेल उपलब्ध छैन।',
@@ -66,7 +66,7 @@ const L = {
     ocrLoadFail: 'Language data could not be downloaded. Connect to the internet once and try again. (OCR could not fetch the language file.)',
     ocrLangFiles: 'Files ready for offline use: {files}.',
     noQ: 'No questions found. Edit the text and try again.', solving: 'Working out answers…', solved: 'Answers are ready.',
-    qCount: '{n} question(s) found.', statusSolved: '✅ Answer', statusCheck: '⚠ Please check', statusUnresolved: '❔ Not solved', statusAi: '🤖 AI suggestion (not checked)',
+    qCount: '{n} question(s) found.',
     finalLabel: 'Final answer', stepsLabel: 'Steps', conceptsLabel: 'Key idea', original: 'Original question', lowLabel: 'OCR was not sure about this line',
     sheetTitle: 'AI Smart Scan & Solve — Answer sheet', sheetDate: 'Date', sheetNote: 'These answers were made on this device. Ask a parent or teacher to check them.',
     prev: '← Previous', next: 'Next →', pos: '{i} / {n}', explain: 'Explain Answer', cleared: 'Everything was cleared.',
@@ -82,7 +82,7 @@ const L = {
     cacheReady: '✅ Ready offline: {lang}', cacheMissing: '⬇️ Needs internet the first time: {lang}',
     cacheNone: 'Offline storage is not available in this browser.',
     uncHead: 'Uncertain words', uncEmpty: 'No uncertain words.', uncReplace: 'Replace', uncNotFound: 'This word was not found in the text.',
-    solverLangNote: 'Maths explanations for this language are shown in English. For answers in this language, use the AI helper.',
+    dupNote: 'Found {n} repeated question(s); they are not counted.',
     aiChecking: 'Checking the AI helper…', aiNoWebgpu: 'This browser has no WebGPU, so the AI helper cannot run. Maths and multiple-choice answers still work. No answer is guessed.',
     aiNoAdapter: 'WebGPU exists, but this device\'s graphics did not provide an adapter. The AI helper is off; calculated answers still work.',
     aiReady: '✅ AI helper is ready. The model runs on this device.', aiF16: 'This device has no shader-f16; the 1.5B model is not available.',
@@ -98,7 +98,7 @@ const OCR_FILE_LABEL = { ne: 'नेपाली', en: 'English', hi: 'हिन
 
 const state = {
   pages: [], nextId: 1, texts: [], questions: [], results: [], current: 0,
-  lang: 'ne', ocrLang: 'ne', ui: 'ne', busy: false, workers: {}, uncertain: [],
+  lang: 'ne', resultLang: 'ne', ocrLang: 'ne', ui: 'ne', busy: false, workers: {}, uncertain: [],
   pdfPending: null, pdfDoc: null, pdfjs: null,
   live: { stream: null, captured: null, facing: 'environment' },
   ai: { engine: null, status: 'off', model: null, busy: false, cap: null }
@@ -409,7 +409,6 @@ function updateButtons(){
   $('ss-solve').disabled = state.busy || !state.questions.length;
 }
 let sliderSeq = 0;
-let DEFAULT_LANG_NOTE = '';
 function slider(label, min, max, value, onInput){
   const id = 'ss-slider-' + (++sliderSeq);
   const input = el('input', { type: 'range', min: String(min), max: String(max), value: String(value), id });
@@ -578,21 +577,25 @@ function renderUncertain(){
   if (count === 0 && state.texts.length) setStatus('ss-ocr-status', t('ocrDone'));
 }
 function resplit(){
-  const all = state.texts.join('\n');
-  state.questions = BalSmartSolve.splitQuestions(all);
+  /* pages keep their order and number, so questions and duplicates can be reported per page */
+  const pages = state.texts.map((text, i) => ({ page: i + 1, text: text || '' }));
+  state.questions = BalSmartSolve.splitPages(pages);
   state.results = []; state.current = 0;
+  const dups = state.questions.filter(q => q.duplicate).length;
   if (!state.questions.length){
     setStatus('ss-solve-status', t('noQ'));
   } else {
-    setStatus('ss-solve-status', t('qCount', { n: state.questions.length }));
+    setStatus('ss-solve-status', t('qCount', { n: state.questions.length - dups }) + (dups ? ' ' + t('dupNote', { n: dups }) : ''));
   }
   renderResults();
   updateButtons();
 }
 
 /* ---------- solving and results ---------- */
-/* Maths messages exist in Nepali and English only. Other languages get English maths + note. */
-function solverLang(){ return state.lang === 'ne' || state.lang === 'en' ? state.lang : 'en'; }
+/* Every answer language has deterministic maths messages (see BalSmartSolve.MSG). */
+function solverLang(){ return BalSmartSolve.LANGS.indexOf(state.lang) >= 0 ? state.lang : 'ne'; }
+/* Labels for cards and the answer sheet follow the language the answers were written in. */
+function resLabels(){ return BalSmartSolve.MSG[state.resultLang || 'ne'].labels; }
 function questionPrompt(q){
   const opts = (q.options || []).map(o => o.label + ') ' + o.text).join('\n');
   return (q.text || '') + (opts ? '\n' + opts : '');
@@ -600,17 +603,27 @@ function questionPrompt(q){
 function solveAllNow(){
   if (!state.questions.length) return;
   setPhase('solving', '', 0);
-  state.results = BalSmartSolve.solveAll(state.questions, solverLang());
+  state.resultLang = solverLang();
+  state.results = BalSmartSolve.solveAll(state.questions, state.resultLang);
   state.current = 0;
-  setStatus('ss-solve-status', t('solved') + (solverLang() !== state.lang ? ' ' + t('solverLangNote') : ''));
+  setStatus('ss-solve-status', t('solved'));
   setPhase('completed', '', 100);
   renderResults();
   if (aiReady()) processUnresolvedWithAi();
 }
+function statusText(r){
+  const lab = resLabels();
+  return r.status === 'duplicate' ? lab.duplicate : r.status === 'solved' ? lab.solved : r.status === 'check' ? lab.check : r.status === 'ai' ? lab.ai : lab.unresolved;
+}
 function statusBadge(r){
-  const cls = r.status === 'solved' ? 'solved' : r.status === 'check' ? 'check' : r.status === 'ai' ? 'ai' : 'unresolved';
-  const text = r.status === 'solved' ? t('statusSolved') : r.status === 'check' ? t('statusCheck') : r.status === 'ai' ? t('statusAi') : t('statusUnresolved');
-  return el('span', { class: 'ss-badge ' + cls, text });
+  const cls = ['solved', 'check', 'ai', 'duplicate'].indexOf(r.status) >= 0 ? r.status : 'unresolved';
+  return el('span', { class: 'ss-badge ' + cls, text: statusText(r) });
+}
+/* "Q2 · Page 1" or the repeated-question label; page is shown when the paper has a page number */
+function questionTitle(r){
+  const lab = resLabels();
+  const head = r.status === 'duplicate' ? lab.duplicate : 'Q' + (r.no || (state.current + 1));
+  return r.page ? head + ' · ' + lab.page + ' ' + r.page : head;
 }
 function renderResults(){
   const box = $('ss-results');
@@ -630,23 +643,23 @@ function renderResults(){
   $('ss-next').disabled = state.current >= n - 1;
   const explain = $('ss-explain').checked;
   const cardChildren = [];
-  cardChildren.push(el('header', {}, [el('strong', { text: 'Q' + (r.no || (state.current + 1)) }), statusBadge(r)]));
+  cardChildren.push(el('header', {}, [el('strong', { text: questionTitle(r) }), statusBadge(r)]));
   if (state.questions[state.current] && state.questions[state.current].lowConfidence){
     cardChildren.push(el('p', { class: 'ss-note', text: '⚠ ' + t('lowLabel') }));
   }
-  cardChildren.push(el('p', { class: 'muted', text: t('original') }));
+  cardChildren.push(el('p', { class: 'muted', text: resLabels().original }));
   cardChildren.push(el('div', { class: 'ss-original', text: r.original }));
   if (r.finalAnswer !== null && r.finalAnswer !== undefined){
-    cardChildren.push(el('div', { class: 'ss-final', role: 'status' }, [el('span', { text: t('finalLabel') }), document.createTextNode(String(r.finalAnswer))]));
+    cardChildren.push(el('div', { class: 'ss-final', role: 'status' }, [el('span', { text: resLabels().final }), document.createTextNode(String(r.finalAnswer))]));
   }
   if (r.note) cardChildren.push(el('p', { class: 'ss-note', text: r.note }));
   if (explain && r.steps && r.steps.length){
-    cardChildren.push(el('p', { class: 'muted', text: t('stepsLabel') }));
+    cardChildren.push(el('p', { class: 'muted', text: resLabels().steps }));
     cardChildren.push(el('ol', { class: 'ss-steps' }, r.steps.map(s => el('li', { text: s }))));
   }
   if (explain && r.explanation && r.status !== 'ai') cardChildren.push(el('p', { text: r.explanation }));
   if (explain && r.concepts && r.concepts.length){
-    cardChildren.push(el('p', { class: 'muted', text: t('conceptsLabel') }));
+    cardChildren.push(el('p', { class: 'muted', text: resLabels().concepts }));
     cardChildren.push(el('ul', {}, r.concepts.map(c => el('li', { text: c }))));
   }
   if (explain && r.wrongOptions && r.wrongOptions.length){
@@ -773,15 +786,16 @@ async function processUnresolvedWithAi(){
 /* ---------- answer sheet ---------- */
 function answerSheetText(){
   const lines = [t('sheetTitle'), t('sheetDate') + ': ' + new Date().toISOString().slice(0, 10), t('sheetNote'), ''];
+  const lab = resLabels();
   state.results.forEach(r => {
-    const label = r.status === 'solved' ? t('statusSolved') : r.status === 'check' ? t('statusCheck') : r.status === 'ai' ? t('statusAi') : t('statusUnresolved');
-    lines.push('Q' + (r.no || '') + ' [' + label + ']');
-    lines.push(t('original') + ': ' + r.original);
-    if (r.finalAnswer !== null && r.finalAnswer !== undefined) lines.push(t('finalLabel') + ': ' + r.finalAnswer);
-    if (r.steps && r.steps.length) lines.push(t('stepsLabel') + ': ' + r.steps.join(' → '));
+    const head = r.status === 'duplicate' ? lab.duplicate : 'Q' + (r.no || '');
+    lines.push(head + (r.page ? ' [' + lab.page + ' ' + r.page + ']' : '') + (r.status === 'duplicate' ? '' : ' [' + statusText(r) + ']'));
+    lines.push(lab.original + ': ' + r.original);
+    if (r.finalAnswer !== null && r.finalAnswer !== undefined) lines.push(lab.final + ': ' + r.finalAnswer);
+    if (r.steps && r.steps.length) lines.push(lab.steps + ': ' + r.steps.join(' → '));
     if (r.explanation && r.status !== 'ai') lines.push(r.explanation);
     if (r.aiBody) lines.push(t('aiLabel') + ': ' + r.aiBody);
-    if (r.concepts && r.concepts.length) lines.push(t('conceptsLabel') + ': ' + r.concepts.join(' | '));
+    if (r.concepts && r.concepts.length) lines.push(lab.concepts + ': ' + r.concepts.join(' | '));
     if (r.note) lines.push('⚠ ' + r.note);
     lines.push('');
   });
@@ -843,7 +857,6 @@ function clearScan(){
 function init(){
   const lang = document.documentElement.lang === 'en' ? 'en' : 'ne';
   state.ui = lang;
-  DEFAULT_LANG_NOTE = $('ss-lang-note').textContent;
   $('ss-camera').addEventListener('change', e => handleFiles(e.target.files, 'camera'));
   $('ss-image').addEventListener('change', e => handleFiles(e.target.files, 'image'));
   $('ss-pdf').addEventListener('change', e => handleFiles(e.target.files, 'pdf'));
@@ -877,7 +890,6 @@ function init(){
   $('ss-solve').addEventListener('click', solveAllNow);
   $('ss-lang').addEventListener('change', e => {
     state.lang = e.target.value;
-    $('ss-lang-note').textContent = (state.lang === 'ne' || state.lang === 'en') ? DEFAULT_LANG_NOTE : t('solverLangNote');
     if (state.results.length) solveAllNow();
   });
   $('ss-prev').addEventListener('click', () => { if (state.current > 0){ state.current--; renderResults(); } });

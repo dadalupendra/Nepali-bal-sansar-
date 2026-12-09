@@ -101,6 +101,19 @@ async function main(){
   const file = await dl;
   rec('answer sheet downloads with the expected name', file.suggestedFilename() === 'smart-scan-answers.txt', file.suggestedFilename());
 
+  /* answer language Japanese: maths, labels and a repeated question in the UI */
+  await page.locator('#ss-lang').selectOption('ja');
+  await page.locator('textarea.ss-text').first().fill('1. 25 + 38 = ?\n2. 7 x 6 = ?\n1. 25 + 38 = ?');
+  await page.locator('#ss-resplit').click();
+  await page.locator('#ss-solve').click();
+  await page.waitForSelector('.ss-final', { timeout: 20000 });
+  const jaFinal = await page.locator('.ss-final').textContent();
+  rec('Japanese answer language: result label and value (63) shown in Japanese', /最終的な答え/.test(jaFinal) && /63/.test(jaFinal), jaFinal.slice(0, 80));
+  await page.locator('#ss-next').click(); await page.locator('#ss-next').click();
+  const dupBadge = await page.locator('.ss-badge.duplicate').textContent().catch(() => '');
+  rec('repeated question is reported as 重複 and is not solved', /重複/.test(dupBadge) && (await page.locator('.ss-final').count()) === 0, dupBadge);
+  await page.locator('#ss-lang').selectOption('ne');
+
   /* AI helper panel: without WebGPU it must say so, and must not claim AI answers */
   rec('AI panel shows a capability message', (await page.locator('#ss-ai-cap').textContent()).length > 10, (await page.locator('#ss-ai-cap').textContent()).slice(0, 90));
   const gpuOk = await page.evaluate(async () => { try { return Boolean(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) { return false; } });

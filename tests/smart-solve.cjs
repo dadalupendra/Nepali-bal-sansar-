@@ -90,9 +90,10 @@ const solve = (text, lang = 'en') => S.splitQuestions(text).map(q => S.solveQues
   assert.notEqual(ne.concepts[0], en.concepts[0]);
   assert.match(ne.concepts[0], /जोड/);
   assert.match(en.concepts[0], /Addition/);
-  const other = solve('25 + 38 = ?', 'ja')[0];
-  assert.equal(other.lang, undefined);
-  ok('language: Nepali and English explanations; other languages return a clear "not available offline" message');
+  const ja = solve('25 + 38 = ?', 'ja')[0];
+  assert.match(ja.concepts[0], /[\u3040-\u30FF\u4E00-\u9FFF]/, 'Japanese explanation uses Japanese script');
+  assert.notEqual(ja.concepts[0], en.concepts[0]);
+  ok('language: Nepali, English and Japanese explanations are different and in their own script (full check: tests/smart-answer-languages.cjs)');
 }
 
 /* 10. OCR line combination */

@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 
-const LANGS = ['ne', 'en'];
+const LANGS = ['ne', 'en', 'ja', 'hi', 'ko', 'zh'];
 const DEVA_DIGITS = '०१२३४५६७८९';
 
 /* ---------- text normalisation ---------- */
@@ -163,33 +163,55 @@ const Q_START_MISREAD = /^\s*([¥¢§€£$%&*|!RrgSOIlBZ])\s*[.)।]\s*(.*)$/;
 const OPT_LINE = /^\s*\(?([a-dA-D]|[कखगघकख])\)\s*(.+)$/;
 const OPT_INLINE = /\(([a-dA-D]|[कखगघ])\)\s*([^()]+?)(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g;
 
-function splitQuestions(text){
-  /* A line ending with the OCR warning mark (⚠) is low confidence: the mark is removed and the question is flagged. */
-  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => ({ text: l.replace(/\s*⚠\s*/g, ' ').trim(), low: l.includes('⚠') })).filter(l => l.text);
-  const out = [];
+/* Split pages of OCR text into questions. pages: [{ page, text }] in paper order.
+   Questions may continue onto the next page. Identical questions are kept but marked as duplicates
+   and are not numbered or counted. */
+function splitPages(pages){
+  const blocks = [];
   let cur = null;
-  lines.forEach(({ text: line, low }) => {
-    const m = Q_START.exec(line);
-    if (m && Number.isFinite(Number(toAsciiDigits(m[1])))){
-      cur = { no: Number(toAsciiDigits(m[1])), lines: [m[2]], raw: [line], low };
-      out.push(cur);
-      return;
-    }
-    const mm = Q_START_MISREAD.exec(line);
-    if (mm && cur !== undefined){
-      cur = { no: null, misread: true, lines: [mm[2]], raw: [line], low };
-      out.push(cur);
-      return;
-    }
-    if (!cur){
-      cur = { no: null, lines: [line], raw: [line], low };
-      out.push(cur);
-      return;
-    }
-    cur.lines.push(line); cur.raw.push(line); cur.low = cur.low || low;
+  (pages || []).forEach(({ page, text }) => {
+    const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+      .map(l => ({ text: l.replace(/\s*⚠\s*/g, ' ').trim(), low: l.includes('⚠') })).filter(l => l.text);
+    lines.forEach(({ text: line, low }) => {
+      const m = Q_START.exec(line);
+      if (m && Number.isFinite(Number(toAsciiDigits(m[1])))){
+        cur = { no: Number(toAsciiDigits(m[1])), page, lines: [m[2]], raw: [line], low };
+        blocks.push(cur);
+        return;
+      }
+      const mm = Q_START_MISREAD.exec(line);
+      if (mm && cur !== null){
+        cur = { no: null, misread: true, page, lines: [mm[2]], raw: [line], low };
+        blocks.push(cur);
+        return;
+      }
+      if (!cur){
+        cur = { no: null, page, lines: [line], raw: [line], low };
+        blocks.push(cur);
+        return;
+      }
+      cur.lines.push(line); cur.raw.push(line); cur.low = cur.low || low;
+    });
   });
-  numberQuestions(out);
-  return out.filter(q => !q.header).map(q => {
+  /* duplicates: same question text (ignoring spacing, case, punctuation and digit script) */
+  const seen = new Map();
+  blocks.forEach(b => {
+    const body = b.lines.join(' ');
+    b.key = toAsciiDigits(body).toLowerCase().replace(/[\s.,।:;!?()\[\]{}\-–—'"“”‘’]+/g, '');
+    const prev = b.key ? seen.get(b.key) : undefined;
+    if (prev && (prev.page !== b.page || (b.no !== null && prev.no === b.no))){
+      b.duplicate = true;
+      b.dupOf = prev;
+    } else if (b.key && !prev){
+      seen.set(b.key, b);
+    }
+  });
+  numberQuestions(blocks.filter(b => !b.duplicate));
+  blocks.forEach(b => { if (b.duplicate){ b.header = false; b.no = null; } });
+  if (blocks.some(b => b.duplicate)){
+    blocks.forEach(b => { if (b.duplicate){ b.dupNo = b.dupOf.no; b.dupPage = b.dupOf.page; } });
+  }
+  return blocks.filter(b => !b.header).map(q => {
     const body = q.lines.join(' ').replace(/\s+/g, ' ').trim();
     /* options inline, e.g. (a) cat (b) pen (c) dog; otherwise one option per line */
     const inline = [];
@@ -202,8 +224,13 @@ function splitQuestions(text){
     });
     const options = inline.length >= 2 ? inline : lineOpts;
     const stem = options.length ? body.replace(/\s*\([a-dA-D कखगघ]\)\s*[^()]+?(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g, ' ').replace(/\s+/g, ' ').trim() : body;
-    return { no: q.no, printedNo: q.printedNo, numberCheck: Boolean(q.numberCheck), text: stem || body, options, raw: q.raw.join('\n'), lowConfidence: Boolean(q.low) };
+    return { no: q.no, printedNo: q.printedNo, numberCheck: Boolean(q.numberCheck), page: q.page,
+      duplicate: Boolean(q.duplicate), dupNo: q.dupNo, dupPage: q.dupPage,
+      text: stem || body, options, raw: q.raw.join('\n'), lowConfidence: Boolean(q.low) };
   });
+}
+function splitQuestions(text){
+  return splitPages([{ page: 1, text }]);
 }
 
 /* Question numbers follow the order on the paper. The printed number is kept; a different one is flagged. */
@@ -250,7 +277,10 @@ const MSG = {
       order: 'गणितको क्रम: पहिले गुणन र भाग, त्यसपछि जोड र घटाउ।'
     },
     truth: 'यो कथन सही हो।', falsity: 'यो कथन गलत हो।', blankWord: 'खाली ठाउँको सङ्ख्या',
-    blankSolved: 'खाली ठाउँको मान'
+    blankSolved: 'खाली ठाउँको मान',
+    duplicate: 'यो {p} पृष्ठको प्रश्न {n} सँग मिल्छ, त्यसैले यसलाई गणना गरिएको छैन र फेरि उत्तर दिइएको छैन।',
+    trueLabel: 'सही', falseLabel: 'गलत',
+    labels: { solved: '✅ उत्तर', check: '⚠ जाँच गर्नुहोस्', unresolved: '❔ निकाल्न सकिएन', ai: '🤖 AI सुझाव (जाँचिएको छैन)', final: 'अन्तिम उत्तर', steps: 'चरणहरू', concepts: 'मुख्य अवधारणा', original: 'मूल प्रश्न', page: 'पृष्ठ', duplicate: 'दोहोरिएको (गणना गरिएन)' }
   },
   en: {
     otherLang: 'Answers in this language are not available offline in this version. Choose Nepali or English.',
@@ -270,7 +300,102 @@ const MSG = {
       order: 'Order of operations: do × and ÷ first, then + and −.'
     },
     truth: 'This statement is true.', falsity: 'This statement is false.', blankWord: 'the missing number',
-    blankSolved: 'the missing value'
+    blankSolved: 'the missing value',
+    duplicate: 'This repeats question {n} on page {p}, so it is not counted or answered again.',
+    trueLabel: 'True', falseLabel: 'False',
+    labels: { solved: '✅ Answer', check: '⚠ Please check', unresolved: '❔ Not solved', ai: '🤖 AI suggestion (not checked)', final: 'Final answer', steps: 'Steps', concepts: 'Key idea', original: 'Original question', page: 'Page', duplicate: 'Repeated (not counted)' }
+  },
+  ja: {
+    otherLang: 'この言語の答えは、このバージョンではオフラインで利用できません。',
+    unclear: 'この問題は不明確か、この端末では答えを確実に求められませんでした。もう一度スキャンするか、テキストを修正してください。',
+    other: 'この種類の問題（例：文法、理科、読解）には、このバージョンでは答えられません。将来、オフラインAIモデルを追加する予定です。推測による答えは出していません。',
+    noMatch: '計算結果がどの選択肢とも一致しません。テキストと選択肢を確認してください。',
+    step: '手順', final: '最終的な答え', concept: '重要な考え方', correct: '正しい選択肢', why: '理由',
+    divZero: '0で割ることはできません。',
+    checkRhs: 'スキャンでは「= {x}」と読み取られましたが、計算結果は {y} です。問題を確認してください。',
+    digitsWarn: 'この行にはネパール数字が含まれています。OCRが数字や記号を読み間違えることがあるため、テキストを修正してください。',
+    numberCheck: 'スキャンでは問題番号 {p} と読み取られましたが、ここでは {s} 番目の問題です。順番を確認してください。',
+    concepts: {
+      '+': '足し算：二つ以上の数を合わせて合計を求めます。',
+      '-': '引き算：大きい数から小さい数を取り除いて残りを求めます。',
+      '*': '掛け算：同じ数を何回も足す近道です。',
+      '/': '割り算：数を等しい大きさのグループに分けます。',
+      order: '計算の順序：先に × と ÷、次に + と − を計算します。'
+    },
+    truth: 'この文は正しいです。', falsity: 'この文は誤りです。', blankWord: '空欄の数',
+    blankSolved: '空欄の値',
+    duplicate: '{p} ページの問題 {n} と同じ問題のため、数えず、もう一度解答もしていません。',
+    trueLabel: '正しい', falseLabel: '誤り',
+    labels: { solved: '✅ 答え', check: '⚠ 確認してください', unresolved: '❔ 解けませんでした', ai: '🤖 AI の提案（未確認）', final: '最終的な答え', steps: '手順', concepts: '重要な考え方', original: '元の問題', page: 'ページ', duplicate: '重複（数えていません）' }
+  },
+  hi: {
+    otherLang: 'इस भाषा में उत्तर इस संस्करण में ऑफ़लाइन उपलब्ध नहीं है।',
+    unclear: 'यह प्रश्न स्पष्ट नहीं है, या इस उपकरण पर इसका उत्तर निश्चित रूप से नहीं निकाला जा सका। कृपया प्रश्न फिर से स्कैन करें या पाठ सुधारें।',
+    other: 'इस प्रकार के प्रश्न (जैसे व्याकरण, विज्ञान या अपठित गद्यांश) का उत्तर इस संस्करण में नहीं दिया जा सकता। भविष्य में एक ऑफ़लाइन AI मॉडल जोड़ने की योजना है। कोई भी उत्तर अनुमान से नहीं दिया गया है।',
+    noMatch: 'परिणाम किसी भी विकल्प से मेल नहीं खाता। कृपया पाठ और विकल्प जाँचें।',
+    step: 'चरण', final: 'अंतिम उत्तर', concept: 'मुख्य अवधारणा', correct: 'सही विकल्प', why: 'क्यों',
+    divZero: 'शून्य से भाग संभव नहीं है।',
+    checkRhs: 'स्कैन में "= {x}" दिखा, लेकिन गणना का परिणाम {y} है। कृपया प्रश्न जाँचें।',
+    digitsWarn: 'इस पंक्ति में नेपाली अंक हैं। OCR अंक या चिह्न गलत पढ़ सकता है, कृपया पाठ सुधारें।',
+    numberCheck: 'स्कैन में प्रश्न संख्या {p} दिखी, लेकिन यह प्रश्न यहाँ {s} क्रमांक पर है। कृपया क्रम जाँचें।',
+    concepts: {
+      '+': 'जोड़: दो या अधिक संख्याओं को मिलाकर कुल निकालना।',
+      '-': 'घटाव: बड़ी संख्या से छोटी संख्या हटाकर शेष निकालना।',
+      '*': 'गुणा: एक ही संख्या को बार-बार जोड़ने का छोटा तरीका।',
+      '/': 'भाग: किसी संख्या को बराबर हिस्सों में बाँटना।',
+      order: 'क्रियाओं का क्रम: पहले × और ÷, फिर + और −।'
+    },
+    truth: 'यह कथन सही है।', falsity: 'यह कथन गलत है।', blankWord: 'रिक्त स्थान की संख्या',
+    blankSolved: 'रिक्त स्थान का मान',
+    duplicate: 'यह पेज {p} के प्रश्न {n} की प्रति है, इसलिए इसे न गिना गया है और न दोबारा हल किया गया है।',
+    trueLabel: 'सही', falseLabel: 'गलत',
+    labels: { solved: '✅ उत्तर', check: '⚠ कृपया जाँचें', unresolved: '❔ हल नहीं हुआ', ai: '🤖 AI सुझाव (जाँचा नहीं गया)', final: 'अंतिम उत्तर', steps: 'चरण', concepts: 'मुख्य अवधारणाएँ', original: 'मूल प्रश्न', page: 'पेज', duplicate: 'दोहराव (गिना नहीं गया)' }
+  },
+  ko: {
+    otherLang: '이 언어의 답은 이 버전에서 오프라인으로 제공되지 않습니다.',
+    unclear: '이 문제는 불분명하거나, 이 기기에서 답을 확실하게 구할 수 없습니다. 다시 스캔하거나 텍스트를 수정해 주세요.',
+    other: '이런 유형의 문제(예: 문법, 과학, 독해)는 이 버전에서 답할 수 없습니다. 나중에 오프라인 AI 모델을 추가할 계획입니다. 추측으로 답을 내지 않았습니다.',
+    noMatch: '계산 결과가 어떤 선택지와도 맞지 않습니다. 텍스트와 선택지를 확인해 주세요.',
+    step: '단계', final: '최종 답', concept: '핵심 개념', correct: '정답 선택지', why: '이유',
+    divZero: '0으로 나눌 수 없습니다.',
+    checkRhs: '스캔에는 "= {x}"로 보이지만 계산 결과는 {y}입니다. 문제를 확인해 주세요.',
+    digitsWarn: '이 줄에는 네팔 숫자가 있습니다. OCR이 숫자나 기호를 잘못 읽을 수 있으니 텍스트를 수정해 주세요.',
+    numberCheck: '스캔에는 문제 번호 {p}로 보이지만, 여기서는 {s}번 문제입니다. 순서를 확인해 주세요.',
+    concepts: {
+      '+': '덧셈: 두 개 이상의 수를 합쳐 전체를 구합니다.',
+      '-': '뺄셈: 큰 수에서 작은 수를 빼서 남은 양을 구합니다.',
+      '*': '곱셈: 같은 수를 여러 번 더하는 간단한 방법입니다.',
+      '/': '나눗셈: 수를 같은 크기의 묶음으로 나눕니다.',
+      order: '연산 순서: 먼저 ×와 ÷, 그다음 +와 −를 계산합니다.'
+    },
+    truth: '이 문장은 참입니다.', falsity: '이 문장은 거짓입니다.', blankWord: '빈칸의 수',
+    blankSolved: '빈칸의 값',
+    duplicate: '{p} 페이지의 문제 {n}과 같은 문제이므로 세지 않았고 다시 풀지 않았습니다.',
+    trueLabel: '참', falseLabel: '거짓',
+    labels: { solved: '✅ 답', check: '⚠ 확인 필요', unresolved: '❔ 풀지 못함', ai: '🤖 AI 제안 (확인되지 않음)', final: '최종 답', steps: '단계', concepts: '핵심 개념', original: '원래 문제', page: '페이지', duplicate: '중복 (세지 않음)' }
+  },
+  zh: {
+    otherLang: '此版本暂不支持该语言的离线答案。',
+    unclear: '此题不清楚，或无法在本设备上可靠地得出答案。请重新扫描或修改文字。',
+    other: '此类题目（例如语法、科学或阅读理解）在本版本中无法作答。以后计划加入离线 AI 模型。本应用不会猜测答案。',
+    noMatch: '计算结果与任何选项都不符。请检查文字和选项。',
+    step: '步骤', final: '最终答案', concept: '关键概念', correct: '正确选项', why: '原因',
+    divZero: '不能除以零。',
+    checkRhs: '扫描结果显示为"= {x}"，但计算结果是 {y}。请检查题目。',
+    digitsWarn: '此行含有尼泊尔数字。OCR 可能误读数字或符号，请修改文字。',
+    numberCheck: '扫描结果显示题号为 {p}，但此题在此处排第 {s} 题。请检查顺序。',
+    concepts: {
+      '+': '加法：把两个或更多数字合起来求总数。',
+      '-': '减法：从较大的数中减去较小的数，求剩余量。',
+      '*': '乘法：把同一个数多次相加的简便方法。',
+      '/': '除法：把一个数平均分成若干份。',
+      order: '运算顺序：先乘除，后加减。'
+    },
+    truth: '这个陈述是正确的。', falsity: '这个陈述是错误的。', blankWord: '空格中的数',
+    blankSolved: '空格中的值',
+    duplicate: '与第 {p} 页第 {n} 题相同，因此不计入题数，也不重复作答。',
+    trueLabel: '正确', falseLabel: '错误',
+    labels: { solved: '✅ 答案', check: '⚠ 请检查', unresolved: '❔ 未能解答', ai: '🤖 AI 建议（未核实）', final: '最终答案', steps: '步骤', concepts: '关键概念', original: '原题', page: '页', duplicate: '重复（未计入）' }
   }
 };
 
@@ -334,7 +459,13 @@ function inverseRight(op, b, c){ /* X op b = c */
 /* Solve one question. Lines with Nepali digits are never shown as confirmed (OCR digit risk). */
 function solveQuestion(q, lang){
   lang = langOk(lang) ? lang : 'ne';
+  if (q.duplicate){
+    const M = MSG[lang];
+    return { no: null, page: q.page, kind: 'duplicate', original: q.raw || q.text, text: q.text, status: 'duplicate',
+      finalAnswer: null, steps: [], concepts: [], explanation: '', note: M.duplicate.replace('{n}', q.dupNo).replace('{p}', q.dupPage) };
+  }
   const r = solveRaw(q, lang);
+  if (q.page !== undefined) r.page = q.page;
   if (q.numberCheck && r.status === 'solved'){
     return Object.assign(r, { status: 'check', note: (r.note ? r.note + ' ' : '') + MSG[lang].numberCheck.replace('{p}', q.printedNo).replace('{s}', q.no) });
   }
@@ -347,7 +478,7 @@ function solveQuestion(q, lang){
 function solveRaw(q, lang){
   lang = langOk(lang) ? lang : 'ne';
   const M = MSG[lang];
-  const base = { no: q.no, kind: classify(q), original: q.raw || q.text, text: q.text, status: 'unresolved', finalAnswer: null, steps: [], concepts: [], explanation: '' };
+  const base = { no: q.no, page: q.page, kind: classify(q), original: q.raw || q.text, text: q.text, status: 'unresolved', finalAnswer: null, steps: [], concepts: [], explanation: '' };
   if (q.lowConfidence){
     return Object.assign(base, { note: M.unclear });
   }
@@ -377,7 +508,7 @@ function solveRaw(q, lang){
         if (left){
           const right = ratFromDecimal(eq[2]);
           const truth = left.value.n * right.d === right.n * left.value.d;
-          return Object.assign(base, { status: 'solved', finalAnswer: truth ? (lang === 'ne' ? 'सही' : 'True') : (lang === 'ne' ? 'गलत' : 'False'), steps: left.steps.concat(['= ' + eq[2]]), concepts: conceptsFor(left.op ? [left.op] : [], lang), explanation: truth ? M.truth : M.falsity });
+          return Object.assign(base, { status: 'solved', finalAnswer: truth ? M.trueLabel : M.falseLabel, steps: left.steps.concat(['= ' + eq[2]]), concepts: conceptsFor(left.op ? [left.op] : [], lang), explanation: truth ? M.truth : M.falsity });
         }
       } catch (e){ return Object.assign(base, { note: M.divZero }); }
     }
@@ -420,7 +551,7 @@ function solveAll(questions, lang){
 }
 
 const api = {
-  LANGS, toAsciiDigits, normalizeMath, hasDevanagari,
+  LANGS, toAsciiDigits, normalizeMath, hasDevanagari, splitPages,
   rat, ratFromDecimal, ratOp, ratToString, evaluate, findExpression,
   splitQuestions, classify, solveQuestion, solveAll, solveBlank, parseNumberish, MSG
 };

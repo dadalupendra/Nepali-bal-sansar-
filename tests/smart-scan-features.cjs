@@ -113,7 +113,7 @@ const A = require('../smart-ai.js');
 /* 5. wiring: service worker, vendored assets, page IDs */
 (function(){
   const sw = read('sw.js');
-  assert.ok(/nepali-bal-sansar-v49/.test(sw), 'cache version bumped');
+  assert.ok(/nepali-bal-sansar-v50/.test(sw), 'cache version bumped (v50: Smart Scan files changed)');
   assert.ok(sw.indexOf("k.indexOf('nepali-bal-sansar-')===0&&k!==VERSION") >= 0, 'only our old caches are deleted');
   assert.ok(sw.indexOf('/assets\\/(ocr|pdf|webllm)\\//.test') >= 0, 'runtime cache covers WebLLM files');
   ['./smart-crop.js', './smart-ai.js', './smart-scan.html', './smart-scan.js'].forEach(f => assert.ok(sw.indexOf("'" + f + "'") >= 0, 'precached ' + f));
