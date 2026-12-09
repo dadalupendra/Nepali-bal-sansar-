@@ -53,7 +53,62 @@ function linesFromResult(data){
   return out;
 }
 
-const api = { LOW_CONFIDENCE, combineLines, toEditorText, linesFromResult, overlapRatio };
+/* ---------- languages (Tesseract data files, all free, loaded on demand) ---------- */
+const OCR_LANGS = {
+  ne: { label: 'नेपाली + English', primary: ['nep', 'eng'], secondary: ['eng'], files: ['nep', 'eng'] },
+  en: { label: 'English', primary: ['eng'], secondary: null, files: ['eng'] },
+  hi: { label: 'हिन्दी + English', primary: ['hin', 'eng'], secondary: ['eng'], files: ['hin', 'eng'] },
+  ja: { label: '日本語 + English', primary: ['jpn', 'eng'], secondary: ['eng'], files: ['jpn', 'eng'] },
+  ko: { label: '한국어 + English', primary: ['kor', 'eng'], secondary: ['eng'], files: ['kor', 'eng'] },
+  zh: { label: '中文（简体）+ English', primary: ['chi_sim', 'eng'], secondary: ['eng'], files: ['chi_sim', 'eng'] }
+};
+/* Returns the OCR plan for a selected language code, or null if unknown. */
+function ocrPlan(code){
+  const p = OCR_LANGS[code];
+  if (!p) return null;
+  return { code, primary: p.primary.slice(), secondary: p.secondary ? p.secondary.slice() : null, files: p.files.slice() };
+}
+/* Worker key so each language combination is created once. */
+function workerKey(langs){ return langs.join('+'); }
+
+/* Words with low OCR confidence, for the "check these words" list. data = tesseract.js result. */
+function uncertainWords(data, threshold){
+  const limit = threshold === undefined ? LOW_CONFIDENCE : threshold;
+  const out = [];
+  (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(w => {
+    const text = String(w.text || '').trim();
+    if (!text || !/[\p{L}\p{N}]/u.test(text)) return;
+    const conf = Math.round(w.confidence);
+    if (conf < limit) out.push({ text, conf });
+  }))));
+  return out;
+}
+
+/* Replace the first whole occurrence of `wrong` with `right` in page text. Returns null when not found. */
+function replaceWord(text, wrong, right){
+  if (!wrong) return null;
+  const i = text.indexOf(wrong);
+  if (i < 0) return null;
+  return text.slice(0, i) + right + text.slice(i + wrong.length);
+}
+
+/* "1-3, 5" -> [1,2,3,5] within 1..max. Returns { pages, error }. Nepali digits are accepted. */
+function parsePageRanges(spec, max){
+  const s = String(spec || '').replace(/[०-९]/g, c => String('०१२३४५६७८९'.indexOf(c)));
+  const parts = s.split(/[,\s]+/).filter(Boolean);
+  if (!parts.length) return { pages: [], error: 'empty' };
+  const set = new Set();
+  for (const part of parts){
+    const m = /^(\d+)(?:-(\d+))?$/.exec(part);
+    if (!m) return { pages: [], error: 'bad' };
+    const a = Number(m[1]), b = m[2] === undefined ? a : Number(m[2]);
+    if (a < 1 || b < a || b > max) return { pages: [], error: 'range' };
+    for (let i = a; i <= b; i++) set.add(i);
+  }
+  return { pages: Array.from(set).sort((x, y) => x - y), error: null };
+}
+
+const api = { LANGS_OCR: OCR_LANGS, OCR_LANGS, ocrPlan, workerKey, uncertainWords, replaceWord, parsePageRanges, LOW_CONFIDENCE, combineLines, toEditorText, linesFromResult, overlapRatio };
 root.BalSmartOcr = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

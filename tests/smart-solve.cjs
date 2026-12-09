@@ -116,7 +116,7 @@ const solve = (text, lang = 'en') => S.splitQuestions(text).map(q => S.solveQues
 }
 
 /* 11. no paid service, no key, no upload in the feature code */
-['smart-solve.js', 'smart-ocr-core.js', 'smart-scan.js', 'smart-scan.html'].forEach(f => {
+['smart-solve.js', 'smart-ocr-core.js', 'smart-crop.js', 'smart-ai.js', 'smart-scan.js', 'smart-scan.html'].forEach(f => {
   if (!fs.existsSync(f)) return;
   const src = fs.readFileSync(f, 'utf8');
   ['api_key', 'apiKey', 'openai', 'anthropic', 'googleapis', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'Math.random'].forEach(bad => {

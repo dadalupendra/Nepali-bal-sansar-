@@ -1,63 +1,68 @@
 # Smart Scan & Solve: test record
 
-Date of runs: 2026-12-09. Branch: `feature/smart-scan-offline`. All tests run locally; no test sends images or text anywhere.
+Branch: `feature/smart-scan-offline`. All tests run locally. No test sends images or text to any service.
 
 ## 1. Project checks
-- `npm run check` (syntax checks plus full `npm test`): exit code 0.
-- `node tests/smart-solve.cjs`: "All 11 smart-scan logic checks passed."
-  Covers: line splitting (numbered, inline options, one option per line), Nepali digits, arithmetic precedence and decimals, division by zero, MCQ matching, blank solving, true/false (including numeric right side and "True or False"), OCR-uncertainty flags, unsupported questions left unresolved, language selection, OCR combination, and no paid-API or unseeded random code in feature files.
+- `npm run check` (syntax checks plus full `npm test`, which now also runs the two Smart Scan checks below): exit code 0.
+- `node tests/smart-solve.cjs`: 11 checks pass (splitting, arithmetic, division by zero, MCQ, blanks, true/false, uncertain OCR, unsupported questions, languages, OCR combination, forbidden-pattern scan of feature files including `smart-crop.js` and `smart-ai.js`).
+- `node tests/smart-scan-features.cjs`: 5 groups pass.
+  - Brackets: `(25 + 38) × 2 = 126` with steps; unbalanced brackets rejected; `1. 25 + 38` not merged into `1.25`.
+  - Crop geometry: rotation mapping (90° clockwise checked against the picture), round trips, corner and move drags stay inside, touch hit areas.
+  - OCR: six language plans, page ranges (including Nepali digits), uncertain words, manual replacement only.
+  - AI helper: prompt asks for the chosen language and a `FINAL:` line; no invented final answers; WebGPU, adapter and shader-f16 detection.
+  - Wiring: service worker `v49`, deletes only old `nepali-bal-sansar-*` caches (keeps the AI model cache), precaches new files; all new page controls exist; vendored files exist.
 
-## 2. OCR accuracy (dev-only script)
-Command: `NODE_PATH=/tmp/ocr-tools/node_modules node scripts/smart-scan-ocr-test.cjs`
-Fixtures are rendered with Noto Sans Devanagari (OFL) using `@napi-rs/canvas`. Score is a similarity ratio between the OCR text and the true text (1.00 = identical).
+## 2. Browser end-to-end (headless Chromium 1255, Playwright)
+Command: `CHROME=… NODE_PATH=… node scripts/smart-scan-browser-test.cjs` against a local static server. Result: **42/42 checks passed.**
+
+Covered:
+- Page load, upload labels, live camera button, no horizontal scroll at 390 px.
+- Image upload; extract enabled; phase shows Completed.
+- Crop dialog: dragging a corner changes the crop (top 19.9%, left 23.8%); preview becomes smaller; the original stays one page.
+- OCR on the cropped area; uncertain-words panel; manual correction replaces the typed word only.
+- Solve All: `(25 + 38) × 2` gives 126 first; navigation to question 4 gives 14; answer sheet downloads as `smart-scan-answers.txt`.
+- AI panel: capability message; load button matches WebGPU availability; no AI claim without a running model.
+- Hindi OCR: a printed Hindi fixture is read (`रामले एउटा किताब किने।`, `सीता विद्यालय जान्छिन्‌।`); OCR cache status shows Hindi ready.
+- PDF: page options; range `2` adds one page; out-of-range `1-99` refused; `1-2` adds two pages (the sample PDF has two pages).
+- Live camera with a fake device: starts, captures, "Use photo" adds a page, close hides the panel.
+- Camera denied (overridden permission): clear permission message.
+- Offline: after one online visit, the page reloads offline and the offline status shows.
+- Existing pages without errors: index, homework, games, 3d-world, parent, life, english, resources. Index header links to Smart Scan.
+- No unexpected console or page errors on Smart Scan.
+
+Bugs found and fixed during these runs:
+- Upload button stayed disabled after upload (busy flag rendered too early). Fixed earlier.
+- OCR never finished: the relaxed-SIMD Tesseract core was missing. Added from the same package (7.0.0).
+- Crop drag did nothing: the first pointer event landed on the scroll box border, not on the canvas. Test now starts inside the canvas; the page itself was not changed for this.
+- Horizontal scroll on phones: the model `<select>` was wider than the screen. Fixed with CSS.
+- Service worker update would have deleted the AI model cache. Fixed in `sw.js`.
+- Smart Scan page did not register the service worker itself. Fixed.
+- Solver read `1. 25 + 38` as `1.25 + 38`. Fixed (spaces separate tokens; digits are never joined).
+- Solver read `(3 + 4) x (2 - 5)` with a stray `x`. Fixed.
+
+## 3. OCR accuracy (dev-only script, rendered fixtures)
+Command: `NODE_PATH=/tmp/ocr-tools/node_modules node scripts/smart-scan-ocr-test.cjs` (earlier run; the nep/eng data and pipeline were not changed since).
 
 | Fixture | nep+eng | eng-only | Combined (used by app) | Notes |
 | --- | --- | --- | --- | --- |
-| English MCQ (`1. What is 25 + 38?`, `(a) cat (b) pen`) | 1.00 | 1.00 | 1.00 | Exact. |
-| Nepali sentences | 0.98 | 0.04 | 0.98 | Nepali needs the nep model. Small `ँ/‌` marks may differ. |
-| ASCII math (`1. 25 + 38 = ?` ...) | 0.89 | 0.89 | 0.89 | `?` is read as `7`, e.g. `1.25+38=7`. Operators mostly read. |
-| Devanagari-digit math (`१. २५ + ३८ = ?`) | 0.64 | 0.34 | 0.64 | Unreliable. `+` read as `-`; digits garbled. |
-| Mixed page (Nepali text plus math line) | 0.84 | 0.35 | 0.84 | Text good, math digits and operators corrupted in the same line. |
+| English MCQ | 1.00 | 1.00 | 1.00 | Exact. |
+| Nepali sentences | 0.98 | 0.04 | 0.98 | Nepali needs the nep model. |
+| ASCII maths | 0.89 | 0.89 | 0.89 | `?` read as `7`. |
+| Devanagari-digit maths | 0.64 | 0.34 | 0.64 | Unreliable. `+` read as `-`. |
+| Mixed page | 0.84 | 0.35 | 0.84 | Text good; maths digits corrupted. |
 
-Conclusions:
-- English printed text and Nepali sentences are read well by the nep+eng pass.
-- Math digits written as ASCII are read, but the answer placeholder `?` is not reliable. The solver therefore flags results that disagree with a typed right-hand side as "check".
-- Devanagari digits in math are not reliable. The app shows these lines with a ⚠ and marks solutions as "check". Users should correct the text in the editor.
+Hindi (printed, rendered with Noto Sans Devanagari) was read correctly in the browser run above. Japanese, Korean and Chinese were **not measured**: no CJK fonts are installed here, and rendering test images in a browser with a downloaded web font was not done.
 
-Raw output: `/tmp/ocr-fixtures/ocr-report.json` (scratch, not in the repo).
+## 4. AI helper (WebLLM)
+- Library and model files: the WebLLM bundle loads in headless Chromium and the 0.5B model (`Qwen2.5-0.5B-Instruct-q4f32_1-MLC`) loads in about 30–50 s on this sandbox's CPU-based WebGPU (SwiftShader), with the model downloaded from Hugging Face during the test.
+- Inference: **not verified.** A 4-token reply did not finish within 10 minutes on this CPU-based WebGPU, so there is no measured answer quality or speed. Real devices with a GPU are needed.
+- The 1.5B model (`Qwen2.5-1.5B-Instruct-q4f16_1-MLC`) needs shader-f16, which this sandbox does not provide; it is shown as unavailable here and was not loaded.
+- Without WebGPU (the default headless run), the page shows the reason and the AI button stays disabled, as tested above.
 
-## 3. Browser end-to-end (headless Chromium 1255 via Playwright-core)
-Command: `node /tmp/ocr-tools/browser-test.cjs` against a local static server (`python3 -m http.server`). Result: **22/22 checks passed.**
-
-Checks, in order:
-1. Page loads with title; three input buttons present.
-2. Extract disabled before upload.
-3. Image upload creates a page card.
-4. Extract enabled after upload (this failed before the `renderPages()` fix in `handleFiles`; fixed).
-5. Rotate buttons used; OCR fills the editable text box.
-6. Nepali text read in the box.
-7. Questions counted after re-read.
-8. Solve All shows a final answer (`63` for `(a) 63 (b) 53 (c) 73` on the math page).
-9. Steps shown with Explain on.
-10. Next question navigates (`42` for `7 x 6`).
-11. Answer sheet downloads as a text file.
-12. English explanation after language switch.
-13. Clear Scan empties pages.
-14. English printed text read (`1. What is 25 + 38?`, `(a) cat (b) pen`).
-15. PDF upload adds one card per page (3-page sample PDF).
-16. Existing pages load without errors: index, homework, games, 3d-world, parent.
-17. No page errors on Smart Scan (see note).
-
-Note on check 17: during OCR, Tesseract prints two console warnings, `Parameter not found: classify_misfit_junk_penalty` and `Parameter not found: merge_fragments_in_matrix`. They come from the Tesseract core build and do not change results. The test ignores these two messages specifically; any other console error still fails the check.
-
-Earlier problems found and fixed during these runs:
-- Extract button stayed disabled after upload (busy flag was still set when the button state was rendered). Fixed in `smart-scan.js`.
-- OCR never completed: the browser asked for `tesseract-core-relaxedsimd-lstm.wasm(.js)`, which was missing from `assets/ocr/`. Copied from the same tesseract.js-core package (Tesseract.js 7.0.0) and cached by the service worker.
-
-## 4. Not tested
-- Real phones and camera capture.
-- Real photos of paper (blur, shadows, skew). Only rendered images were used.
-- Handwriting (not supported).
-- Installed PWA running offline.
-- Performance on low-end devices; PDF pages beyond 10 are rejected by design.
-- Repeated large batches (memory).
+## 5. Not tested
+- Real phones (Android, iOS) and real camera photos (blur, shadows, skew).
+- Handwriting (no model integrated).
+- Japanese, Korean and Chinese OCR accuracy (see section 3).
+- AI answer quality and speed on real GPUs; AI offline reuse after a browser restart.
+- Very large PDFs and long sessions with 40 pages.
+- Safari and Firefox.

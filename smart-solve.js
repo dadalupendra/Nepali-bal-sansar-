@@ -13,7 +13,7 @@ function toAsciiDigits(s){ return String(s).replace(/[०-९]/g, c => String(DE
 function normalizeMath(s){
   let t = toAsciiDigits(s);
   t = t.replace(/[–—−]/g, '-').replace(/[×✕]/g, '*').replace(/÷/g, '/');
-  t = t.replace(/(\d)\s*[xX]\s*(\d)/g, '$1 * $2');
+  t = t.replace(/([\d)])\s*[xX]\s*([\d(])/g, '$1 * $2');
   t = t.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');
   return t.replace(/\s+/g, ' ').trim();
 }
@@ -61,59 +61,99 @@ function ratToString(r){
 function ratToNumber(r){ return Number(r.n) / Number(r.d); }
 
 /* ---------- arithmetic expressions ---------- */
-const NUM = '\\d+(?:\\.\\d+)?';
-const EXPR_RE = new RegExp('(-?' + NUM + '(?:\\s*[-+*/]\\s*' + NUM + ')+)');
 const PREC = { '+': 1, '-': 1, '*': 2, '/': 2 };
 
-/* Parse "a op b op c" into tokens. Returns null if the text is not a plain expression. */
+/* Parse "a op b op (c op d)" into tokens. Returns null if the text is not a plain expression.
+   Brackets must balance. At least one operator is needed. */
 function tokenize(expr){
-  const s = expr.replace(/\s+/g, '');
+  /* spaces separate tokens but never join digits: "1. 25" is not "1.25" */
+  const s = String(expr);
   const toks = [];
-  let pos = 0, expectNum = true;
+  let pos = 0, expectNum = true, depth = 0;
   while (pos < s.length){
+    if (s[pos] === ' '){ pos++; continue; }
     const rest = s.slice(pos);
     if (expectNum){
       const m = /^-?\d+(?:\.\d+)?/.exec(rest);
-      if (!m) return null;
-      toks.push({ t: 'n', v: m[0] }); pos += m[0].length; expectNum = false;
-    } else {
-      const m = /^[+\-*/]/.exec(rest);
-      if (!m) return null;
-      toks.push({ t: 'o', v: m[0] }); pos += 1; expectNum = true;
+      if (m){ toks.push({ t: 'n', v: m[0] }); pos += m[0].length; expectNum = false; continue; }
+      if (rest[0] === '('){ toks.push({ t: '(' }); depth++; pos++; continue; }
+      return null;
     }
+    if (rest[0] === ')'){
+      if (depth === 0) return null;
+      toks.push({ t: ')' }); depth--; pos++; continue;
+    }
+    const m = /^[+\-*/]/.exec(rest);
+    if (!m) return null;
+    toks.push({ t: 'o', v: m[0] }); pos += 1; expectNum = true;
   }
-  if (expectNum || toks.length < 3) return null;
+  if (expectNum || depth !== 0) return null;
+  if (!toks.some(t => t.t === 'o')) return null;
   return toks;
 }
 
-/* Evaluate with precedence, recording each step as text. */
+/* Reduce a flat sequence (numbers and operators, no brackets) by precedence.
+   display(cur) builds the full row shown in the steps, so brackets stay visible. */
+function reduceFlat(seq, display, steps){
+  let cur = seq.slice();
+  const show = arr => display(arr).map(x => (x.op ? x.op : x.p ? x.p : ratToString(x.n))).join(' ');
+  while (cur.length > 1){
+    /* pick the first highest-precedence operator */
+    let best = -1, bestP = -1;
+    for (let i = 1; i < cur.length; i += 2){
+      const p = PREC[cur[i].op];
+      if (p > bestP){ bestP = p; best = i; }
+    }
+    const val = ratOp(cur[best - 1].n, cur[best].op, cur[best + 1].n);
+    cur = cur.slice(0, best - 1).concat([{ n: val }], cur.slice(best + 2));
+    steps.push(show(cur));
+  }
+  return cur[0].n;
+}
+
+/* Evaluate with brackets and precedence, recording each step as text. */
 function evaluate(expr){
   const toks = tokenize(expr);
   if (!toks) return null;
-  const steps = [expr.replace(/\s+/g, ' ').trim()];
-  let items = toks.map(t => (t.t === 'n' ? { n: ratFromDecimal(t.v) } : { op: t.v }));
-  const show = arr => arr.map(x => (x.op ? x.op : ratToString(x.n))).join(' ');
-  while (items.length > 1){
-    /* pick the first highest-precedence operator */
-    let best = -1, bestP = -1;
-    for (let i = 1; i < items.length; i += 2){
-      const p = PREC[items[i].op];
-      if (p > bestP){ bestP = p; best = i; }
-    }
-    const a = items[best - 1].n, b = items[best + 1].n;
-    const val = ratOp(a, items[best].op, b);
-    items = items.slice(0, best - 1).concat([{ n: val }], items.slice(best + 2));
-    steps.push(show(items));
+  const steps = [String(expr).replace(/\s+/g, ' ').trim()];
+  let items = toks.map(t => (t.t === 'n' ? { n: ratFromDecimal(t.v) } : t.t === 'o' ? { op: t.v } : { p: t.t }));
+  /* innermost bracket first */
+  while (items.some(x => x.p === '(')){
+    const open = items.map(x => x.p).lastIndexOf('(');
+    const close = items.findIndex((x, i) => i > open && x.p === ')');
+    const pre = items.slice(0, open), post = items.slice(close + 1);
+    const inner = items.slice(open + 1, close);
+    const val = reduceFlat(inner, cur => pre.concat([{ p: '(' }], cur, [{ p: ')' }], post), steps);
+    items = pre.concat([{ n: val }], post);
   }
-  return { value: items[0].n, steps, text: ratToString(items[0].n), op: toks.length === 3 ? toks[1].v : null };
+  const value = reduceFlat(items, cur => cur, steps);
+  const ops = [...new Set(toks.filter(t => t.t === 'o').map(t => t.v))];
+  return { value, steps, text: ratToString(value), op: ops.length === 1 ? ops[0] : null };
 }
 
-/* Find the first arithmetic expression in a line. Returns { expr, rest } or null. */
+/* Find the longest arithmetic expression in a line (brackets allowed), e.g. "(25 + 38) * 2" as a whole.
+   Returns { expr, index, text } or null. */
 function findExpression(line){
   const s = normalizeMath(line);
-  const m = EXPR_RE.exec(s);
-  if (!m) return null;
-  return { expr: m[1].replace(/\s+/g, ' ').trim(), index: m.index, text: s };
+  let best = null;
+  const runs = s.match(/[0-9.()+\-*/ ]+/g) || [];
+  let offset = 0;
+  runs.forEach(run => {
+    const base = s.indexOf(run, offset);
+    offset = base + run.length;
+    const r = run.replace(/^\s+|\s+$/g, '');
+    const lead = run.length - run.replace(/^\s+/, '').length;
+    for (let a = 0; a < r.length; a++){
+      if (!/[\d(\-]/.test(r[a])) continue;
+      for (let b = r.length; b > a; b--){
+        if (!/[\d)]/.test(r[b - 1])) continue;
+        if (best && b - a <= best.expr.length) break;
+        const sub = r.slice(a, b);
+        if (tokenize(sub)){ best = { expr: sub.replace(/\s+/g, ' ').trim(), index: base + lead + a, text: s }; break; }
+      }
+    }
+  });
+  return best;
 }
 
 /* ---------- splitting the scanned text into questions ---------- */

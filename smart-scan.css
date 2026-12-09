@@ -42,3 +42,32 @@ button small{font-weight:400}
   .ss-row button.primary,.ss-row button.secondary{width:100%}
   .ss-row label.ss-check{width:100%}
 }
+
+/* ---- v49: live camera, PDF options, crop editor, progress, AI, uncertain words ---- */
+.ss-btn-live{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:10px 14px;border:2px solid #4a3fb5;border-radius:12px;background:#fff;color:#2b2470;font:inherit;font-weight:700;cursor:pointer;text-align:center}
+.ss-btn-live:focus-visible,.ss-btn:focus-within{outline:3px solid #ffb300;outline-offset:2px}
+.ss-live,.ss-pdf-opts,.ss-uncertain{margin:12px 0;padding:12px;border:1px solid #d8d3f2;border-radius:12px;background:#faf9ff}
+.ss-live[hidden],.ss-pdf-opts[hidden],.ss-uncertain[hidden],.ss-crop-dialog[hidden]{display:none}
+.ss-live-view{position:relative;background:#111;border-radius:10px;overflow:hidden;min-height:180px;max-width:640px}
+#ss-video,#ss-live-preview{display:block;width:100%;height:auto;max-height:60vh}
+#ss-video[hidden]{display:none}
+.ss-hidden{display:none !important}
+.ss-phase-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+#ss-progress{width:min(360px,100%);height:14px}
+.ss-badge.ai{background:#e3f2fd;color:#0d47a1}
+.ss-ai-block{margin-top:8px;padding:10px;border-left:4px solid #0d47a1;background:#f1f8ff;border-radius:8px}
+.ss-unc-row{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0;padding:8px;border-bottom:1px solid #eee}
+.ss-unc-row input{min-height:44px;font:inherit;padding:8px;border:1px solid #888;border-radius:8px}
+.ss-unc-word{font-weight:700}
+.ss-ask-ai{margin-top:10px;min-height:44px}
+.ss-crop-dialog{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px}
+.ss-crop-box{background:#fff;max-width:680px;width:100%;border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+.ss-crop-box h2{font-size:1.2rem;margin:0 0 6px}
+.ss-crop-scroll{max-height:55vh;overflow:auto;border:1px solid #bbb;border-radius:10px;background:#eee;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#ss-crop-canvas{display:block;touch-action:none;user-select:none;max-width:none}
+.ss-crop-preview{display:block;width:100%;max-width:320px;height:auto;border:1px solid #bbb;border-radius:8px;background:#fff}
+.ss-crop-box button{min-height:44px}
+@media (max-width:480px){.ss-row{flex-direction:column;align-items:stretch}.ss-row>*{width:100%}}
+.ss-field{display:block;max-width:100%;min-width:0}
+.ss-field select,.ss-field input{display:block;box-sizing:border-box;max-width:100%;width:100%;min-height:44px}
+.ss-crop-scroll{padding:0}

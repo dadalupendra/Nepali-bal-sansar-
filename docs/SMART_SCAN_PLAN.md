@@ -1,78 +1,103 @@
-# Smart Scan & Solve: plan and implementation status (free, offline-first)
+# Smart Scan & Solve: plan and status (free, offline-first)
 
-Status: implemented on branch `feature/smart-scan-offline` (not pushed, not merged, not deployed). Page: `smart-scan.html`, linked from the header of every main page as "📷 Smart Scan".
-Test results: see `docs/SMART_SCAN_TESTS.md`.
+Branch: `feature/smart-scan-offline`. Not pushed, not merged, not deployed.
+Test results: `docs/SMART_SCAN_TESTS.md`.
 
 ## 1. Constraints (from the owner)
-- Free for students. No paid AI or OCR APIs, no API keys, no subscriptions, no payment data.
-- Keep the GitHub Pages static site. No backend. No change to the existing architecture.
-- Process images and PDFs in the browser. Never upload children's photos or documents.
-- Never connect silently to a paid service. Say clearly when a feature needs a download or the device cannot run it.
+- Free for students. No paid AI or OCR APIs, no API keys, no tokens, no subscriptions, no payment data.
+- Static GitHub Pages site, no backend. Images and PDFs are processed in the browser and never uploaded.
+- Never connect silently to a paid service. Say clearly when a download is needed or a device cannot run a feature.
+- Never claim AI-verified answers without a running AI engine. Never claim perfect recognition.
 
-## 2. What the existing site already provides (inspected)
-- Static HTML, CSS and JavaScript pages, `i18n.js`, PWA (`sw.js`), `practice.css` for feature pages, `install-ui.js`.
-- `sw.js`: version `nepali-bal-sansar-v48`. The Smart Scan page, its scripts and CSS are in `APP_FILES`. Files under `/assets/ocr/` and `/assets/pdf/` are cached at runtime after first use, so installing the app does not download about 11 MB.
-- Tests in `tests/` run in `npm test`. `tests/quality.cjs` and `tests/links.cjs` check the PWA, privacy markers, local links and cached files.
-- No `.env`, no API keys, no backend. `parent.html`, progress keys and the exam feature are unchanged.
+## 2. Status
 
-## 3. Components (all free and open source)
-
-| Need | Choice | Licence | Notes |
-| --- | --- | --- | --- |
-| OCR engine | Tesseract.js 7.0.0 (`tesseract.min.js`, `worker.min.js`) with WASM core `tesseract-core-simd-lstm` and `tesseract-core-relaxedsimd-lstm` | Apache-2.0 | Runs in a Web Worker. Vendored under `assets/ocr/`. |
-| Language data | `nep.traineddata.gz`, `eng.traineddata.gz` | Apache-2.0 (tessdata) | Vendored, so OCR works offline after first load. |
-| PDF reading | pdf.js 4.10 (`pdfjs-dist`) | Apache-2.0 | Vendored under `assets/pdf/`. Loaded only when a PDF is chosen. |
-| Question understanding and answers | Deterministic local solver (`smart-solve.js`) | project code | Exact rational arithmetic, step-by-step text. Works fully offline. |
-| OCR line combination | `smart-ocr-core.js` | project code | Combines the nep+eng pass and the eng-only pass by line position. |
-| Open language model | WebLLM | Apache-2.0 | **Not implemented.** Investigated only. It needs WebGPU and a model download of hundreds of MB. |
-
-## 4. OCR routing (measured)
-Measured on rendered test images with Noto Sans Devanagari (OFL). Figures are in `docs/SMART_SCAN_TESTS.md`.
-
-| Input | Model used | Result |
+### Completed and tested
+| Feature | Status | Notes |
 | --- | --- | --- |
-| Nepali sentences | nep + eng | Read accurately (similarity about 0.98). |
-| English printed question with options | nep + eng (eng-only gives the same) | Read accurately (similarity 1.0). |
-| ASCII math (`25 + 38 = ?`) | eng-only | Operators are read. The answer placeholder `?` is misread as `7` (for example `1.25+38=7`), so a line that should be left blank can look like an answer. The solver marks such lines as needing a check instead of trusting the `=` result. |
-| Nepali-text lines with math | nep + eng | Text is read well. Digits and operators on the same line are often corrupted. |
-| Devanagari-digit math (`२५ + ३८ = ?`) | nep + eng | Unreliable. `+` is read as `-` and digits are garbled. Results for these lines are marked as checks. |
+| Live camera scanning | Done | `getUserMedia`, rear/front select, capture, preview, retake, close. Permission denial, no camera and busy camera each show a clear message. Upload labels remain as fallback (also on iOS). |
+| Image upload (JPG, PNG, WebP, GIF) | Done | 15 MB per file. Large images reduced to 2600 px. Original kept in memory. |
+| PDF upload | Done | Choose pages (`1-3, 5`), limit 5/10/20/40 pages, default 10. Pages rendered one at a time with yields, progress shown. Original file not modified. Max 40 pages per session. |
+| Multi-page | Done | Up to 40 pages. Move, remove, rescan per page. Questions across pages are joined. |
+| Drag-and-drop crop | Done | Drag inside to move, drag edges/corners to resize, touch supported, pinch zoom, zoom buttons, rotate 90°, reset, live preview. Stored as percentages of the original, so the original is never changed. Slider crop still available. |
+| Rotate and brightness/contrast | Done | Existing controls. |
+| Multilingual OCR | Done | Nepali+English (default), English, Hindi+English, Japanese+English, Korean+English, Chinese (Simplified)+English. Language data loads on first use and is cached. Manual selection. |
+| Uncertain words | Done (manual) | Words with confidence below 60% are listed with the page number and confidence. The user types the correct word and presses Replace. Nothing is replaced automatically. |
+| Maths: brackets | Done | `(25 + 38) × 2` is evaluated as a whole, with steps showing the brackets. Unbalanced brackets are rejected. |
+| Maths: CHECK warnings | Done | Lines with Nepali digits, low OCR confidence, or a typed answer that differs from the calculation are marked "check". |
+| Editing before solving | Done | Text boxes stay editable. "Re-read questions" re-splits. |
+| Progress states | Done | Uploading, Loading OCR, Extracting Text, Processing AI, Solving, Completed, Failed. Progress bar for OCR and AI download. |
+| Offline status | Done | Online/offline badge. Shows for the selected language whether its files are cached ("ready offline" or "needs internet the first time"). |
+| Offline PWA | Done | `smart-scan.html` now registers `sw.js` itself (before, only `index.html` did). Scripts and CSS precached; OCR, PDF and WebLLM library files cached at runtime on first use. Cache version `nepali-bal-sansar-v49`. Verified: page opens offline after first visit. |
+| Service worker cleanup | Fixed | Old code deleted every cache not matching the current version, which would also delete the AI model cache. Now only caches named `nepali-bal-sansar-*` are removed. |
+| Answer sheet | Done | Text file. AI suggestions are labelled as not checked. |
+| Navigation | Done | "📷 Smart Scan" link in the header of index, games, parent, resources, 3d-world, life, english. |
 
-Decision: run two passes per page (nep+eng and eng-only), pair lines by vertical position (overlap above 0.5), and keep the reading with higher confidence. A Devanagari reading is kept only when the English reading has no Devanagari. Lines below confidence 60 get a ⚠ mark in the editor. Nothing is invented: the user can edit the text before solving.
+### Implemented but only partly verified
+| Feature | What works | What is not verified |
+| --- | --- | --- |
+| Optional AI helper (WebLLM 0.2.89, Apache-2.0) | Capability check (WebGPU, adapter, shader-f16). Model choice (0.5B always, 1.5B only with shader-f16). Download/load with progress. Stop and free memory. Per-question "Ask AI", automatic AI for unresolved questions after Solve All. Answers labelled "AI suggestion, not checked". Prompt asks for the chosen language and a `FINAL:` line. Without WebGPU, the page explains why and only calculated answers work. | Actual model inference was **not verified**. In this sandbox the WebGPU adapter is a CPU emulation (SwiftShader); the model loaded in about 30–50 s, but a 4-token reply did not finish within 10 minutes. Speed on real devices is unknown. Offline reuse of the model is expected from the browser cache but not tested. |
+| Handwriting | Fallback only: uncertain words are shown for manual correction. | No free offline handwriting model was integrated. See limitations. |
 
-## 5. Answer generation
-- Arithmetic: `a + b = ?`, `a - b`, `a × b` / `a x b` / `a * b`, `a ÷ b`, with precedence and exact results (decimal where needed). Steps are shown. Division by zero is reported.
-- A typed right-hand side that differs from the computed result is marked "check" (not silently replaced).
-- Multiple choice: when the question is arithmetic and options contain numbers, the matching option is selected and the other options are explained. Inline options `(a) ... (b) ...` and one-option-per-line are both supported.
-- Fill in the blank and true/false: answered only when the solver can verify them. Otherwise the app says the question is not resolved offline.
-- Explanations in Nepali and English. Hindi, Japanese, Korean and other languages are disabled in the language menu with a note; no translation service is called.
+### Not implemented
+- Handwriting recognition model (see limitations).
+- Drag-based crop of very large images on very slow phones (works, but untested on real devices).
+- Automatic language detection (the user chooses the OCR language).
+- Hindi, Japanese, Korean or Chinese maths explanations from the rule-based solver. Those explanations are shown in English; AI answers can be requested in those languages but are not checked.
 
-## 6. Features in the page
-- Input: camera (`capture=environment`), image upload (JPG, PNG, WebP, GIF; 15 MB per file), PDF upload (up to 10 pages, rendered at 2× scale).
-- Per page: rotate (90° steps), crop (percent sliders, not drag), brightness, contrast, move up/down, remove, rescan.
-- Multi-page: several images and PDF pages in one session, read in order.
-- Editing: OCR text is shown in editable boxes. "Re-read questions" re-splits after edits.
-- Solve All, one question at a time with previous/next, Explain toggle, concept notes.
-- Download answer sheet as a text file (`smart-scan-answers.txt`, with a note that it was made on this device).
-- Clear Scan removes all pages, text and answers from memory.
+## 3. Free technologies used
+| Need | Technology | Licence | Where |
+| --- | --- | --- | --- |
+| OCR engine | Tesseract.js 7.0.0 (worker, WASM cores `simd-lstm`, `relaxedsimd-lstm`) | Apache-2.0 | `assets/ocr/` |
+| Nepali and English data | `nep`, `eng` (tessdata_best, gzip) | Apache-2.0 | `assets/ocr/` (precached when first used) |
+| Hindi, Japanese, Korean, Chinese data | `hin`, `jpn`, `kor`, `chi_sim` (tessdata_fast, gzip) | Apache-2.0 | `assets/ocr/` |
+| PDF reading | pdf.js 4.10 | Apache-2.0 | `assets/pdf/` |
+| Maths solver | project code, exact BigInt arithmetic | project | `smart-solve.js` |
+| AI runtime | WebLLM `@mlc-ai/web-llm` 0.2.89 (bundle plus two WebGPU libraries) | Apache-2.0 | `assets/webllm/` |
+| AI model weights | Qwen2.5-0.5B-Instruct (q4f32, ~290 MB) and Qwen2.5-1.5B-Instruct (q4f16, ~880 MB) from Hugging Face `mlc-ai` | Qwen2.5 licence as published on the model cards (Apache-2.0 for these sizes; verify before redistribution) | Downloaded by the user only, never bundled |
 
-## 7. Limitations to report to users
-- Handwriting: not supported. Tesseract is weak on handwriting.
-- Devanagari-digit maths and `+` signs: unreliable. Lines with these are marked "check". Retyping the line in the editor is the fallback.
-- Crop uses sliders, not dragging on the image.
-- Languages: Nepali and English only, offline.
-- No language model (WebLLM) is included. Questions the solver cannot verify stay unresolved.
-- PDF: first 10 pages only. Large files take time on phones.
-- Device: OCR takes several seconds per page on older phones. Not tested on real phones or real photos yet.
-- No processing limit is promised; very large batches may be slow or run out of memory on low-end devices.
-- Storage: no scan history. Pages live in browser memory and are cleared on Clear Scan or when the page is closed.
+Vendored licence texts: `assets/ocr/LICENSE-tesseract-core.txt`, `assets/ocr/LICENSE-tessdata.txt`, `assets/ocr/LICENSE-tesseract.js.md`, `assets/pdf/LICENSE-pdfjs.txt`, `assets/webllm/LICENSE-web-llm.txt`.
 
-## 8. Privacy
-- No network call with the child's image, PDF or text. The only network use is loading the OCR program, language data and PDF reader from this site, which are vendored files.
+## 4. Supported OCR languages
+| Choice | Data files | Notes |
+| --- | --- | --- |
+| नेपाली + English (default) | nep, eng | Best measured result for Nepali text and printed English. Devanagari digits in maths are unreliable. |
+| English | eng | One pass. |
+| हिन्दी + English | hin, eng | Measured on a printed Hindi sentence (see tests). |
+| 日本語 + English | jpn, eng | Loaded on demand. Not measured on real Japanese text in this environment (no CJK fonts available for rendering test images). |
+| 한국어 + English | kor, eng | Loaded on demand. Not measured. |
+| 中文（简体）+ English | chi_sim, eng | Loaded on demand. Not measured. |
+
+Do not claim perfect recognition for any language. Print quality, fonts and photo quality change the result.
+
+## 5. Offline requirements
+- Open the page once while online. The service worker then caches the page and scripts.
+- OCR works offline for each language after its data file has been used once (the page shows "ready offline" for the selected language).
+- PDF reading works offline once pdf.js has been loaded once.
+- The AI helper works offline only after the model weights are in the browser cache and the WebLLM library has been loaded once. The page does not check this automatically (it would download 6 MB of library code); the user presses the AI button.
+
+## 6. WebGPU requirements (AI helper only)
+- A browser with WebGPU (Chrome/Edge on desktop and recent Android; Safari support varies). The page checks `navigator.gpu` and requests an adapter.
+- The 1.5B model needs the `shader-f16` feature; the 0.5B model does not.
+- The AI helper needs memory for the model (roughly 1 GB GPU memory for 0.5B). Low-memory phones may fail; the page then shows the error and keeps the calculated answers.
+- Without WebGPU, the page says so and works with calculated answers only.
+
+## 7. Browser compatibility
+- Uses ES2020 features, Canvas, Pointer Events, `getUserMedia`, Service Workers, Cache API.
+- Tested only in headless Chromium 1255 on Linux (desktop size and a 390 px viewport). Not tested on real Android, iOS or Safari devices.
+
+## 8. Limitations to report to users
+- **Handwriting**: not recognised. Tesseract is a printed-text engine. No free offline handwriting model was integrated. Investigated options (for example TrOCR-type models) need large downloads and a runtime for each model; they were not measured. Users can correct uncertain words manually.
+- **Maths OCR**: `?` can be read as `7`; `+` can be read as `-`; Devanagari digits in maths are unreliable. Such lines are marked "check". Never treated as correct automatically.
+- **Solver scope**: only arithmetic, multiple choice, fill in the blank and true/false with numbers. Grammar, science and reading questions are not solved by the rule-based solver; only the optional AI helper can suggest answers.
+- **AI answers**: not checked by a calculator, may be wrong, and small models are weaker in Nepali and other languages. Always labelled as suggestions.
+- **AI speed and memory**: unknown on real devices. The 1.5B model is large (about 880 MB download).
+- **Crop**: works by dragging, but not tested on real touch screens.
+- **PDF**: up to 40 pages per session; large PDFs are slow on low-end phones.
+- **Storage**: no scan history. Pages live in browser memory and are cleared by "Clear Scan" or when the page closes. The AI model stays in the browser cache until the user clears site data.
+- **Camera**: depends on browser permission. On iOS, Live Camera depends on the Safari version; the upload fallback always works.
+- **Sitemap**: `sitemap.xml` lists only the home page; Smart Scan was not added (as before).
+
+## 9. Privacy
+- No network request contains a child's image, PDF or text.
+- Network use: first-time downloads of OCR data, the PDF reader, the WebLLM library (this site), and, only when the user presses the AI button, model weights from Hugging Face.
 - No analytics, no account, no advertisements, no payment.
-
-## 9. Test plan and status
-- Pure logic (`tests/smart-solve.cjs`, 11 checks): passing.
-- Feature-level checks (`tests/smart-solve.cjs` also scans the feature files for paid API, key, upload and unseeded randomness): passing.
-- OCR accuracy on rendered images (`scripts/smart-scan-ocr-test.cjs`, dev-only, not in `npm test`): measured, see `docs/SMART_SCAN_TESTS.md`.
-- Browser end-to-end (headless Chromium, Playwright, 22 checks): passing, see `docs/SMART_SCAN_TESTS.md`.
-- Not yet verified: real phones, real photos, handwriting, blur, camera capture on a device, and installed-PWA offline use.
