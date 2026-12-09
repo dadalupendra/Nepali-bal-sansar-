@@ -1,0 +1,44 @@
+/* AI Smart Scan & Solve: page styles. Uses practice.css for the shared look (cards, buttons, nav). */
+.ss-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.ss-actions,.ss-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.ss-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:150px;min-height:56px;padding:10px 16px;text-align:center;cursor:pointer;border-radius:14px;font-weight:700}
+.ss-btn small{font-weight:400;opacity:.85}
+button.primary,button.secondary{min-height:48px;min-width:44px;padding:8px 16px;border-radius:14px;border:2px solid #4a3fb5;font:inherit;font-weight:700;cursor:pointer}
+button.primary{background:#4a3fb5;color:#fff}
+button.secondary{background:#fff;color:#4a3fb5}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #ffb400;outline-offset:2px}
+button small{font-weight:400}
+.ss-pages{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.ss-page{background:#fff;border:1px solid #d9d4f2;border-radius:16px;padding:12px}
+.ss-page canvas{width:100%;height:auto;border-radius:10px;background:#f2f0fb;display:block}
+.ss-page h3{font-size:1rem;margin:6px 0}
+.ss-controls{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.ss-controls label{display:grid;gap:2px;font-size:.9rem}
+.ss-controls input[type=range]{width:100%;min-height:32px}
+.ss-page .ss-row{margin:8px 0 0;gap:6px}
+.ss-page button{min-width:44px;min-height:44px;padding:4px 10px;font-size:1rem}
+.ss-text{width:100%;min-height:140px;font:inherit;font-size:1.05rem;line-height:1.7;border:2px solid #c9c2ec;border-radius:12px;padding:10px;margin:8px 0 16px;background:#fff}
+.ss-text:focus{outline:3px solid #ffb400}
+.ss-field{display:grid;gap:6px;max-width:380px;font-weight:700}
+.ss-field select{min-height:48px;font:inherit;border-radius:12px;border:2px solid #4a3fb5;padding:6px 10px;background:#fff}
+.ss-check{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.ss-q{background:#fff;border:1px solid #d9d4f2;border-radius:18px;padding:16px;margin:12px 0}
+.ss-q header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ss-badge{display:inline-block;border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:700;background:#ece9fb;color:#3a2f9a}
+.ss-badge.solved{background:#dff5e8;color:#16643a}
+.ss-badge.check{background:#fff1cf;color:#7a4f00}
+.ss-badge.unresolved{background:#fbe4e4;color:#8a1f1f}
+.ss-original{white-space:pre-wrap;background:#f6f5fc;border-radius:12px;padding:10px;margin:10px 0;font-size:1.05rem}
+.ss-final{background:#e8f6ee;border:2px solid #16a06a;border-radius:14px;padding:12px;margin:10px 0;font-size:1.25rem;font-weight:800}
+.ss-final span{display:block;font-size:.9rem;font-weight:700;color:#16643a}
+.ss-steps{margin:8px 0;padding-left:1.2em}
+.ss-steps li{margin:4px 0;font-size:1.05rem}
+.ss-note{background:#fff8e6;border-radius:12px;padding:10px;margin:10px 0;color:#5c4300}
+.ss-notes{line-height:1.8}
+.ss-empty{color:#5b5780}
+@media (max-width:640px){
+  .ss-btn{min-width:100%}
+  .ss-row button.primary,.ss-row button.secondary{width:100%}
+  .ss-row label.ss-check{width:100%}
+}

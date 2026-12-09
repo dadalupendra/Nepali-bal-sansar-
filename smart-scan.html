@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a3fb5">
+<meta name="description" content="AI Smart Scan & Solve: scan or upload a school paper, read it on this device, and see step-by-step answers. Free and offline-first. नेपाली स्मार्ट स्क्यान र समाधान।">
+<title>AI Smart Scan &amp; Solve | नेपाली स्मार्ट स्क्यान र समाधान</title>
+<link rel="icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./practice.css">
+<link rel="stylesheet" href="./smart-scan.css">
+</head>
+<body>
+<header class="p-nav">
+  <a href="./index.html">← 🏠 Home</a>
+  <strong>📷 AI Smart Scan &amp; Solve</strong>
+  <a href="./homework.html">📚 Homework</a>
+  <a href="./games.html">🎮 60 Games</a>
+</header>
+<main id="main">
+  <section class="p-hero">
+    <p class="p-kicker">✨ AI SMART SCAN &amp; SOLVE</p>
+    <h1>नेपाली स्मार्ट स्क्यान र समाधान</h1>
+    <p>प्रश्नपत्रको फोटो खिच्नुहोस् वा फाइल छान्नुहोस्। पाठ यही उपकरणमा पढिन्छ। कुनै फोटो वा कागजात सर्भरमा पठाइँदैन।</p>
+    <div class="p-badges">
+      <span>🔒 यही उपकरणमा मात्र</span>
+      <span>💸 पूर्ण निःशुल्क</span>
+      <span>📴 पहिलो पटक पछि अफलाइन</span>
+    </div>
+  </section>
+
+  <section class="p-panel" aria-labelledby="s1">
+    <h2 id="s1">१. कागजात छान्नुहोस् <span class="muted">(Choose paper)</span></h2>
+    <div class="ss-actions">
+      <label class="p-secondary ss-btn" for="ss-camera">📷 Scan Paper<br><small>क्यामेरा</small></label>
+      <input id="ss-camera" class="ss-hidden" type="file" accept="image/*" capture="environment">
+      <label class="p-secondary ss-btn" for="ss-image">🖼️ Upload Image<br><small>JPG, PNG</small></label>
+      <input id="ss-image" class="ss-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+      <label class="p-secondary ss-btn" for="ss-pdf">📄 Upload PDF<br><small>पहिलो १० पृष्ठ</small></label>
+      <input id="ss-pdf" class="ss-hidden" type="file" accept="application/pdf">
+    </div>
+    <p class="muted" id="ss-load-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="p-panel" aria-labelledby="s2">
+    <h2 id="s2">२. पृष्ठहरू जाँच्नुहोस् <span class="muted">(Preview, crop, rotate)</span></h2>
+    <p class="muted" id="ss-pages-empty">अहिलेसम्म कुनै पृष्ठ छैन।</p>
+    <div id="ss-pages" class="ss-pages"></div>
+    <div class="ss-row">
+      <button type="button" class="primary" id="ss-extract" disabled>🔍 Extract Questions<br><small>प्रश्न निकाल्नुहोस्</small></button>
+    </div>
+    <p class="muted" id="ss-ocr-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="p-panel" aria-labelledby="s3">
+    <h2 id="s3">३. पाठ सच्याउनुहोस् <span class="muted">(Check and edit the text)</span></h2>
+    <p class="muted">⚠ चिन्ह भएका लाइन गलत हुन सक्छन्। आवश्यक परे पाठ सच्याउनुहोस्, त्यसपछि फेरि प्रश्न छुट्याउनुहोस्।</p>
+    <div id="ss-texts"></div>
+    <div class="ss-row">
+      <button type="button" class="secondary" id="ss-resplit" disabled>↻ Re-read questions<br><small>सच्याएको पाठबाट प्रश्न छुट्याउनुहोस्</small></button>
+    </div>
+  </section>
+
+  <section class="p-panel" aria-labelledby="s4">
+    <h2 id="s4">४. उत्तर र भाषा <span class="muted">(Answer language)</span></h2>
+    <label class="ss-field" for="ss-lang">भाषा / Language
+      <select id="ss-lang">
+        <option value="ne">नेपाली</option>
+        <option value="en">English</option>
+        <option value="hi" disabled>हिन्दी (अफलाइन उपलब्ध छैन)</option>
+        <option value="ja" disabled>日本語 (अफलाइन उपलब्ध छैन)</option>
+        <option value="ko" disabled>한국어 (अफलाइन उपलब्ध छैन)</option>
+      </select>
+    </label>
+    <p class="muted">यो संस्करणमा नेपाली र English मा मात्र व्याख्या दिइन्छ। अरू भाषाका लागि भविष्यमा अफलाइन अनुवाद थपिनेछ।</p>
+    <div class="ss-row">
+      <button type="button" class="primary" id="ss-solve" disabled>✨ Solve All<br><small>सबै उत्तर हेर्नुहोस्</small></button>
+    </div>
+    <p class="muted" id="ss-solve-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="p-panel" aria-labelledby="s5">
+    <h2 id="s5">५. उत्तर <span class="muted">(Answers)</span></h2>
+    <div id="ss-results-tools" class="ss-row" hidden>
+      <button type="button" class="secondary" id="ss-prev">← Previous</button>
+      <span id="ss-pos" aria-live="polite"></span>
+      <button type="button" class="secondary" id="ss-next">Next →</button>
+      <label class="ss-check"><input type="checkbox" id="ss-explain" checked> Explain Answer (चरण देखाउनुहोस्)</label>
+    </div>
+    <div id="ss-results" aria-live="polite"></div>
+    <div class="ss-row" id="ss-result-actions" hidden>
+      <button type="button" class="primary" id="ss-download">⬇️ Download Answer Sheet<br><small>उत्तर पत्र (TXT)</small></button>
+      <button type="button" class="secondary" id="ss-clear">🗑️ Clear Scan<br><small>सबै हटाउनुहोस्</small></button>
+    </div>
+  </section>
+
+  <section class="p-panel">
+    <h2>ℹ️ सीमा र जानकारी</h2>
+    <ul class="ss-notes">
+      <li>OCR: Tesseract.js (नेपाली <code>nep</code> र English <code>eng</code> डाटा) यही उपकरणमा चल्छ।</li>
+      <li>उत्तर: गणित (जोड, घटाउ, गुणन, भाग, MCQ, खाली ठाउँ, सही/गलत) गणनाबाट मात्र निकालिन्छ। अन्य प्रकार (व्याकरण, विज्ञान, पढाइ बोध) को उत्तर यो संस्करणमा दिइँदैन।</li>
+      <li>हस्तलेखन समर्थित छैन। धमिलो वा तेर्सो फोटो लिँदा परिणाम कमजोर हुन्छ।</li>
+      <li>फोटो वा पाठ कतै सुरक्षित गरिँदैन। पृष्ठ बन्द गर्दा सबै हटिन्छ।</li>
+    </ul>
+  </section>
+</main>
+<script src="./assets/ocr/tesseract.min.js"></script>
+<script src="./smart-solve.js"></script>
+<script src="./smart-ocr-core.js"></script>
+<script src="./smart-scan.js" defer></script>
+</body>
+</html>

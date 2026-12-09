@@ -1,0 +1,361 @@
+/* Smart Scan: question splitting, classification and exact solving (pure logic, no network).
+   Exposes window.BalSmartSolve (and module.exports in Node tests).
+   Answers are only given when the solver can verify them. Anything else is reported as unresolved. */
+(function(root){
+'use strict';
+
+const LANGS = ['ne', 'en'];
+const DEVA_DIGITS = '०१२३४५६७८९';
+
+/* ---------- text normalisation ---------- */
+function toAsciiDigits(s){ return String(s).replace(/[०-९]/g, c => String(DEVA_DIGITS.indexOf(c))); }
+/* Fix common OCR symbol confusions in arithmetic text. Only between digits or at operator positions. */
+function normalizeMath(s){
+  let t = toAsciiDigits(s);
+  t = t.replace(/[–—−]/g, '-').replace(/[×✕]/g, '*').replace(/÷/g, '/');
+  t = t.replace(/(\d)\s*[xX]\s*(\d)/g, '$1 * $2');
+  t = t.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');
+  return t.replace(/\s+/g, ' ').trim();
+}
+function hasDevanagari(s){ return /[ऀ-ॿ]/.test(s); }
+
+/* ---------- exact rational arithmetic (BigInt) ---------- */
+function gcd(a, b){ a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b){ [a, b] = [b, a % b]; } return a; }
+function rat(n, d){
+  if (d === 0n) throw new Error('division by zero');
+  if (d < 0n){ n = -n; d = -d; }
+  const g = gcd(n, d) || 1n;
+  return { n: n / g, d: d / g };
+}
+function ratFromDecimal(text){
+  const neg = text.startsWith('-');
+  const body = neg ? text.slice(1) : text;
+  const [whole, frac = ''] = body.split('.');
+  const r = rat(BigInt(whole + frac || '0'), 10n ** BigInt(frac.length));
+  return neg ? { n: -r.n, d: r.d } : r;
+}
+function ratOp(a, op, b){
+  switch (op){
+    case '+': return rat(a.n * b.d + b.n * a.d, a.d * b.d);
+    case '-': return rat(a.n * b.d - b.n * a.d, a.d * b.d);
+    case '*': return rat(a.n * b.n, a.d * b.d);
+    case '/': if (b.n === 0n) throw new Error('division by zero'); return rat(a.n * b.d, a.d * b.n);
+    default: throw new Error('bad operator ' + op);
+  }
+}
+function ratToString(r){
+  if (r.d === 1n) return r.n.toString();
+  /* terminating decimal? */
+  let d = r.d, twos = 0, fives = 0;
+  while (d % 2n === 0n){ d /= 2n; twos++; }
+  while (d % 5n === 0n){ d /= 5n; fives++; }
+  if (d === 1n){
+    const k = Math.max(twos, fives);
+    const scaled = r.n * (10n ** BigInt(k)) / r.d;
+    const s = (scaled < 0n ? -scaled : scaled).toString().padStart(k + 1, '0');
+    const out = s.slice(0, s.length - k) + '.' + s.slice(s.length - k);
+    return (r.n < 0n ? '-' : '') + out.replace(/\.?0+$/, '');
+  }
+  return r.n + '/' + r.d;
+}
+function ratToNumber(r){ return Number(r.n) / Number(r.d); }
+
+/* ---------- arithmetic expressions ---------- */
+const NUM = '\\d+(?:\\.\\d+)?';
+const EXPR_RE = new RegExp('(-?' + NUM + '(?:\\s*[-+*/]\\s*' + NUM + ')+)');
+const PREC = { '+': 1, '-': 1, '*': 2, '/': 2 };
+
+/* Parse "a op b op c" into tokens. Returns null if the text is not a plain expression. */
+function tokenize(expr){
+  const s = expr.replace(/\s+/g, '');
+  const toks = [];
+  let pos = 0, expectNum = true;
+  while (pos < s.length){
+    const rest = s.slice(pos);
+    if (expectNum){
+      const m = /^-?\d+(?:\.\d+)?/.exec(rest);
+      if (!m) return null;
+      toks.push({ t: 'n', v: m[0] }); pos += m[0].length; expectNum = false;
+    } else {
+      const m = /^[+\-*/]/.exec(rest);
+      if (!m) return null;
+      toks.push({ t: 'o', v: m[0] }); pos += 1; expectNum = true;
+    }
+  }
+  if (expectNum || toks.length < 3) return null;
+  return toks;
+}
+
+/* Evaluate with precedence, recording each step as text. */
+function evaluate(expr){
+  const toks = tokenize(expr);
+  if (!toks) return null;
+  const steps = [expr.replace(/\s+/g, ' ').trim()];
+  let items = toks.map(t => (t.t === 'n' ? { n: ratFromDecimal(t.v) } : { op: t.v }));
+  const show = arr => arr.map(x => (x.op ? x.op : ratToString(x.n))).join(' ');
+  while (items.length > 1){
+    /* pick the first highest-precedence operator */
+    let best = -1, bestP = -1;
+    for (let i = 1; i < items.length; i += 2){
+      const p = PREC[items[i].op];
+      if (p > bestP){ bestP = p; best = i; }
+    }
+    const a = items[best - 1].n, b = items[best + 1].n;
+    const val = ratOp(a, items[best].op, b);
+    items = items.slice(0, best - 1).concat([{ n: val }], items.slice(best + 2));
+    steps.push(show(items));
+  }
+  return { value: items[0].n, steps, text: ratToString(items[0].n), op: toks.length === 3 ? toks[1].v : null };
+}
+
+/* Find the first arithmetic expression in a line. Returns { expr, rest } or null. */
+function findExpression(line){
+  const s = normalizeMath(line);
+  const m = EXPR_RE.exec(s);
+  if (!m) return null;
+  return { expr: m[1].replace(/\s+/g, ' ').trim(), index: m.index, text: s };
+}
+
+/* ---------- splitting the scanned text into questions ---------- */
+const Q_START = /^\s*(?:Q\.?\s*)?([0-9०-९]{1,3})\s*[.)।:]\s*(.*)$/;
+const OPT_LINE = /^\s*\(?([a-dA-D]|[कखगघकख])\)\s*(.+)$/;
+const OPT_INLINE = /\(([a-dA-D]|[कखगघ])\)\s*([^()]+?)(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g;
+
+function splitQuestions(text){
+  /* A line ending with the OCR warning mark (⚠) is low confidence: the mark is removed and the question is flagged. */
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => ({ text: l.replace(/\s*⚠\s*/g, ' ').trim(), low: l.includes('⚠') })).filter(l => l.text);
+  const out = [];
+  let cur = null;
+  lines.forEach(({ text: line, low }) => {
+    const m = Q_START.exec(line);
+    if (m && Number.isFinite(Number(toAsciiDigits(m[1])))){
+      cur = { no: Number(toAsciiDigits(m[1])), lines: [m[2]], raw: [line], low };
+      out.push(cur);
+      return;
+    }
+    if (!cur){
+      cur = { no: null, lines: [line], raw: [line], low };
+      out.push(cur);
+      return;
+    }
+    cur.lines.push(line); cur.raw.push(line); cur.low = cur.low || low;
+  });
+  return out.map(q => {
+    const body = q.lines.join(' ').replace(/\s+/g, ' ').trim();
+    /* options inline, e.g. (a) cat (b) pen (c) dog; otherwise one option per line */
+    const inline = [];
+    let mm; const re = new RegExp(OPT_INLINE.source, 'g');
+    while ((mm = re.exec(body))) inline.push({ label: mm[1].toLowerCase(), text: mm[2].trim() });
+    const lineOpts = [];
+    q.lines.forEach(l => {
+      const o = OPT_LINE.exec(l);
+      if (o) lineOpts.push({ label: o[1].toLowerCase(), text: o[2].trim() });
+    });
+    const options = inline.length >= 2 ? inline : lineOpts;
+    const stem = options.length ? body.replace(/\s*\([a-dA-D कखगघ]\)\s*[^()]+?(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g, ' ').replace(/\s+/g, ' ').trim() : body;
+    return { no: q.no, text: stem || body, options, raw: q.raw.join('\n'), lowConfidence: Boolean(q.low) };
+  });
+}
+
+/* ---------- classification ---------- */
+function classify(q){
+  const t = q.text;
+  if (q.options.length >= 2) return 'mcq';
+  if (/true\s*(?:\/|or)?\s*false|सही\s*वा\s*गलत|सत्य\s*वा\s*असत्य/i.test(t)) return 'truefalse';
+  if (/_{2,}|\.{4,}|…/.test(t)) return 'blank';
+  if (findExpression(t) || /(\d)\s*[=]/.test(normalizeMath(t))) return 'arithmetic';
+  return 'other';
+}
+
+/* ---------- messages ---------- */
+const MSG = {
+  ne: {
+    otherLang: 'यो भाषाको उत्तर यो संस्करणमा अफलाइन उपलब्ध छैन। नेपाली वा English छान्नुहोस्।',
+    unclear: 'यो प्रश्न स्पष्ट छैन वा यसको उत्तर यो उपकरणमा निश्चित रूपमा निकाल्न सकिएन। कृपया प्रश्न फेरि स्क्यान गर्नुहोस् वा पाठ सच्याउनुहोस्।',
+    other: 'यो प्रकारको प्रश्न (जस्तै व्याकरण, विज्ञान वा पढाइ बोध) को उत्तर यो संस्करणमा दिन सकिँदैन। यसका लागि भविष्यमा अफलाइन AI मोडेल थपिनेछ। कुनै पनि उत्तर अनुमानले दिइएको छैन।',
+    noMatch: 'गणनाको नतिजा कुनै विकल्पसँग मिलेन। पाठ वा विकल्प जाँच्नुहोस्।',
+    step: 'चरण', final: 'अन्तिम उत्तर', concept: 'मुख्य अवधारणा', correct: 'सही विकल्प', why: 'किन',
+    divZero: 'शून्यले भाग गर्न मिल्दैन।',
+    checkRhs: 'स्क्यानमा "= {x}" देखियो, तर गणनाको नतिजा {y} हो। कृपया प्रश्न जाँच्नुहोस्।',
+    digitsWarn: 'यो लाइनमा नेपाली अङ्क छन्। OCR ले अङ्क वा चिह्न गलत पढ्न सक्छ। कृपया पाठ सच्याउनुहोस्।',
+    concepts: {
+      '+': 'जोड: दुई वा दुईभन्दा बढी सङ्ख्या मिलाएर कुल सङ्ख्या निकाल्नु।',
+      '-': 'घटाउ: ठूलो सङ्ख्याबाट सानो सङ्ख्या हटाएर बाँकी निकाल्नु।',
+      '*': 'गुणन: एउटै सङ्ख्या बारम्बार जोड्नुको छोटो तरिका।',
+      '/': 'भाग: सङ्ख्यालाई बराबर भागमा बाँड्नु।',
+      order: 'गणितको क्रम: पहिले गुणन र भाग, त्यसपछि जोड र घटाउ।'
+    },
+    truth: 'यो कथन सही हो।', falsity: 'यो कथन गलत हो।', blankWord: 'खाली ठाउँको सङ्ख्या',
+    blankSolved: 'खाली ठाउँको मान'
+  },
+  en: {
+    otherLang: 'Answers in this language are not available offline in this version. Choose Nepali or English.',
+    unclear: 'This question is unclear, or the answer could not be verified on this device. Please rescan it or correct the text.',
+    other: 'This kind of question (for example grammar, science or reading comprehension) cannot be answered in this version. An offline AI model is planned for later. No answer is guessed.',
+    noMatch: 'The result does not match any option. Please check the text and options.',
+    step: 'Step', final: 'Final answer', concept: 'Key idea', correct: 'Correct option', why: 'Why',
+    divZero: 'Division by zero is not possible.',
+    checkRhs: 'The scan shows "= {x}", but the calculation gives {y}. Please check the question.',
+    digitsWarn: 'This line has Nepali digits. OCR can misread digits or signs, so please correct the text.',
+    concepts: {
+      '+': 'Addition: combine two or more numbers to get the total.',
+      '-': 'Subtraction: take a smaller number away from a bigger one to find what is left.',
+      '*': 'Multiplication: a quick way to add the same number many times.',
+      '/': 'Division: share a number into equal groups.',
+      order: 'Order of operations: do × and ÷ first, then + and −.'
+    },
+    truth: 'This statement is true.', falsity: 'This statement is false.', blankWord: 'the missing number',
+    blankSolved: 'the missing value'
+  }
+};
+
+function langOk(lang){ return LANGS.indexOf(lang) >= 0; }
+function conceptsFor(ops, lang){
+  const c = MSG[lang].concepts;
+  const list = [];
+  ops.forEach(o => { if (c[o] && list.indexOf(c[o]) < 0) list.push(c[o]); });
+  if (ops.length > 1) list.push(c.order);
+  return list;
+}
+
+/* ---------- solving ---------- */
+function solveArithmetic(text, lang){
+  const found = findExpression(text);
+  if (!found) return null;
+  let ev;
+  try { ev = evaluate(found.expr); } catch (e){ return { error: MSG[lang].divZero }; }
+  if (!ev) return null;
+  const ops = [...new Set(found.expr.match(/[-+*/]/g) || [])];
+  return {
+    expression: found.expr, value: ev.value, text: ev.text,
+    steps: ev.steps,
+    concepts: conceptsFor(ops.map(o => (o === '-' && /^-/.test(found.expr) ? '-' : o)), lang),
+    ops
+  };
+}
+
+/* Solve a single missing value in "a op __ = c" or "__ op a = c". */
+function solveBlank(text){
+  const s = normalizeMath(text).replace(/_+|\.{4,}|…/, 'X');
+  const m2 = /(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*X\s*=\s*(-?\d+(?:\.\d+)?)/.exec(s);
+  const m3 = /X\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/.exec(s);
+  try {
+    if (m2){
+      const a = ratFromDecimal(m2[1]), op = m2[2], c = ratFromDecimal(m2[3]);
+      const x = inverseLeft(a, op, c); return x && { value: x, op, form: 'left' };
+    }
+    if (m3){
+      const op = m3[1], b = ratFromDecimal(m3[2]), c = ratFromDecimal(m3[3]);
+      const x = inverseRight(op, b, c); return x && { value: x, op, form: 'right' };
+    }
+  } catch (e){ return null; }
+  return null;
+}
+function inverseLeft(a, op, c){ /* a op X = c */
+  if (op === '+') return ratOp(c, '-', a);
+  if (op === '-') return ratOp(a, '-', c);
+  if (op === '*') return ratOp(c, '/', a);
+  if (op === '/') return ratOp(a, '/', c);
+  return null;
+}
+function inverseRight(op, b, c){ /* X op b = c */
+  if (op === '+') return ratOp(c, '-', b);
+  if (op === '-') return ratOp(c, '+', b);
+  if (op === '*') return ratOp(c, '/', b);
+  if (op === '/') return ratOp(c, '*', b);
+  return null;
+}
+
+/* Solve one question. Lines with Nepali digits are never shown as confirmed (OCR digit risk). */
+function solveQuestion(q, lang){
+  lang = langOk(lang) ? lang : 'ne';
+  const r = solveRaw(q, lang);
+  if (/[०-९]/.test(q.text) && r.status === 'solved'){
+    return Object.assign(r, { status: 'check', note: (r.note ? r.note + ' ' : '') + MSG[lang].digitsWarn });
+  }
+  return r;
+}
+
+function solveRaw(q, lang){
+  lang = langOk(lang) ? lang : 'ne';
+  const M = MSG[lang];
+  const base = { no: q.no, kind: classify(q), original: q.raw || q.text, text: q.text, status: 'unresolved', finalAnswer: null, steps: [], concepts: [], explanation: '' };
+  if (q.lowConfidence){
+    return Object.assign(base, { note: M.unclear });
+  }
+  if (base.kind === 'mcq'){
+    const r = solveArithmetic(q.text, lang);
+    if (!r || r.error){
+      return Object.assign(base, { note: r && r.error ? r.error : M.other });
+    }
+    const hit = q.options.filter(o => {
+      const v = parseNumberish(o.text);
+      return v !== null && v.equals(r.value);
+    });
+    if (hit.length !== 1) return Object.assign(base, { status: 'unresolved', steps: r.steps.map(s => s), concepts: r.concepts, note: M.noMatch });
+    const correct = hit[0];
+    const reasons = q.options.filter(o => o !== correct).map(o => ({ label: o.label, text: o.text, why: o.text + ' ≠ ' + r.text }));
+    return Object.assign(base, {
+      status: 'solved', finalAnswer: correct.label + ') ' + correct.text, steps: r.steps.slice(), concepts: r.concepts,
+      explanation: M.correct + ': ' + correct.label + ') ' + correct.text + ' — ' + r.text + '.',
+      wrongOptions: reasons
+    });
+  }
+  if (base.kind === 'truefalse'){
+    const eq = /^(.+?)=\s*(-?\d+(?:\.\d+)?)/.exec(normalizeMath(q.text));
+    if (eq){
+      try {
+        const left = evaluate(eq[1].trim());
+        if (left){
+          const right = ratFromDecimal(eq[2]);
+          const truth = left.value.n * right.d === right.n * left.value.d;
+          return Object.assign(base, { status: 'solved', finalAnswer: truth ? (lang === 'ne' ? 'सही' : 'True') : (lang === 'ne' ? 'गलत' : 'False'), steps: left.steps.concat(['= ' + eq[2]]), concepts: conceptsFor(left.op ? [left.op] : [], lang), explanation: truth ? M.truth : M.falsity });
+        }
+      } catch (e){ return Object.assign(base, { note: M.divZero }); }
+    }
+    return Object.assign(base, { note: M.other });
+  }
+  if (base.kind === 'blank'){
+    const b = solveBlank(q.text);
+    if (b){
+      const txt = (b.value.d === 1n ? ratToString(b.value) : ratToString(b.value));
+      return Object.assign(base, { status: 'solved', finalAnswer: txt, steps: [M.blankSolved + ' = ' + txt], concepts: conceptsFor([b.op], lang), explanation: M.blankWord + ' = ' + txt });
+    }
+    return Object.assign(base, { note: M.other });
+  }
+  if (base.kind === 'arithmetic'){
+    const r = solveArithmetic(q.text, lang);
+    if (!r) return Object.assign(base, { note: M.unclear });
+    if (r.error) return Object.assign(base, { note: r.error });
+    /* A scanned "= 7" can be a misread "?" for an unknown answer. Only a clear, different number is a conflict. */
+    const rhs = /=\s*(\d+(?:\.\d+)?)\s*(\?)?\s*$/.exec(normalizeMath(q.text));
+    const check = Boolean(rhs && !rhs[2] && !(ratFromDecimal(rhs[1]).n * r.value.d === r.value.n * ratFromDecimal(rhs[1]).d));
+    const status = check ? 'check' : 'solved';
+    return Object.assign(base, { status, finalAnswer: r.text, steps: r.steps.slice(), concepts: r.concepts,
+      explanation: r.expression + ' = ' + r.text,
+      note: check ? M.checkRhs.replace('{x}', rhs[1]).replace('{y}', r.text) : '' });
+  }
+  return Object.assign(base, { note: M.other });
+}
+
+/* Parse "63", "Rs. 63", "६३" into a rational-like object with equals(). */
+function parseNumberish(text){
+  const s = normalizeMath(text).replace(/rs\.?|रु\.?|\s/gi, '');
+  if (!/^-?\d+(?:\.\d+)?$/.test(s)) return null;
+  const r = ratFromDecimal(s);
+  return { value: r, equals(other){ return r.n * other.d === other.n * r.d; } };
+}
+
+/* Solve all questions in order. */
+function solveAll(questions, lang){
+  return questions.map(q => solveQuestion(q, lang));
+}
+
+const api = {
+  LANGS, toAsciiDigits, normalizeMath, hasDevanagari,
+  rat, ratFromDecimal, ratOp, ratToString, evaluate, findExpression,
+  splitQuestions, classify, solveQuestion, solveAll, solveBlank, parseNumberish, MSG
+};
+root.BalSmartSolve = api;
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
