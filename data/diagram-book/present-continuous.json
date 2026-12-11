@@ -1,0 +1,320 @@
+{
+  "id": "present-continuous",
+  "parent": "tenses-all",
+  "theme": "present",
+  "themeLabel": {
+    "en": "Present",
+    "ne": "वर्तमान"
+  },
+  "title": {
+    "en": "Present continuous",
+    "ne": "वर्तमान निरन्तर"
+  },
+  "intro": {
+    "en": "Use it for actions happening now, or around now.",
+    "ne": "अहिले हुँदैगरेको काम, वा यही समयको वरिपरि हुँदैगरेको काम जनाउन यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V-ing",
+      "ne": "V-ing (क्रिया + ing)"
+    },
+    "helper": {
+      "en": "am / is / are",
+      "ne": "am / is / are"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Happening now: She is cooking dinner.",
+      "ne": "अहिले हुँदैगरेको: उनी खाना पकाउँदैछिन्।"
+    },
+    {
+      "en": "Temporary actions: I am staying with my aunt this month.",
+      "ne": "अस्थायी काम: म यो महिना मेरी काकीसँग बस्दैछु।"
+    },
+    {
+      "en": "Changing situations: The town is growing fast.",
+      "ne": "परिवर्तन हुँदैगरेको अवस्था: सहर छिटो बढ्दैछ।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "I",
+          "ne": "I"
+        },
+        "parts": [
+          {
+            "t": "I + "
+          },
+          {
+            "t": "am",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "playing",
+            "role": "verb"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "He, she, it",
+          "ne": "He, she, it"
+        },
+        "parts": [
+          {
+            "t": "He / She / It + "
+          },
+          {
+            "t": "is",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "cooking",
+            "role": "verb"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "We, you, they",
+          "ne": "We, you, they"
+        },
+        "parts": [
+          {
+            "t": "We / You / They + "
+          },
+          {
+            "t": "are",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "studying",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Helper verb (am, is, are) + V-ing.",
+      "ne": "सहायक क्रिया (am, is, are) + V-ing।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject",
+          "ne": "१ · कर्ता"
+        },
+        "sentence": {
+          "en": "I am reading.",
+          "ne": "म पढ्दैछु।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Helper: am, is or are",
+          "ne": "२ · सहायक: am, is वा are"
+        },
+        "sentence": {
+          "en": "She is cooking.",
+          "ne": "उनी पकाउँदैछिन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Verb + ing",
+          "ne": "३ · क्रिया + ing"
+        },
+        "sentence": {
+          "en": "They are playing outside.",
+          "ne": "उनीहरू बाहिर खेलिरहेका छन्।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "am",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "reading",
+            "role": "verb"
+          },
+          {
+            "t": " a book."
+          }
+        ],
+        "ne": "म किताब पढ्दैछु।",
+        "use": {
+          "en": "Now",
+          "ne": "अहिले"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "is",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "cooking",
+            "role": "verb"
+          },
+          {
+            "t": " dinner."
+          }
+        ],
+        "ne": "उनी खाना पकाउँदैछिन्।",
+        "use": {
+          "en": "Now",
+          "ne": "अहिले"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "It "
+          },
+          {
+            "t": "is",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "raining",
+            "role": "verb"
+          },
+          {
+            "t": " now."
+          }
+        ],
+        "ne": "अहिले पानी परिरहेको छ।",
+        "use": {
+          "en": "Now",
+          "ne": "अहिले"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "We "
+          },
+          {
+            "t": "are",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "building",
+            "role": "verb"
+          },
+          {
+            "t": " a new house."
+          }
+        ],
+        "ne": "हामी नयाँ घर बनाउँदैछौं।",
+        "use": {
+          "en": "Temporary, around now",
+          "ne": "अस्थायी, यही समयको वरिपरि"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Verbs like know, like, want and have (meaning “own”) are usually not used in the continuous: say “I know”, not “I am knowing”.",
+    "ne": "know, like, want र have (स्वामित्व) जस्ता क्रियालाई सामान्यतया निरन्तरमा प्रयोग गरिँदैन: “I know” भन्नुहोस्, “I am knowing” होइन।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "Look! The children ___ football now. (play)",
+        "ne": "हेर्नुहोस्! बालबालिका अहिले फुटबल ___। (play)"
+      },
+      "options": [
+        "play",
+        "are playing",
+        "played"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "“Look!” and “now” show an action in progress: are playing.",
+        "ne": "“Look!” र “now” ले चलिरहेको काम जनाउँछ: are playing।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "She is knowing the answer.",
+        "She knows the answer.",
+        "She is know the answer."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "“Know” is a stative verb, so use the simple present.",
+        "ne": "“Know” स्थिर क्रिया हो, त्यसैले सामान्य वर्तमान प्रयोग गर्नुहोस्।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which helper verb goes with “they”?",
+        "ne": "“they” सँग कुन सहायक क्रिया जान्छ?"
+      },
+      "options": [
+        "is",
+        "am",
+        "are"
+      ],
+      "answer": 2,
+      "explain": {
+        "en": "They takes are.",
+        "ne": "They सँग are आउँछ।"
+      }
+    }
+  ]
+}

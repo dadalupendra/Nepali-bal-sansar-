@@ -12,12 +12,12 @@ const UI={
     examples:'Examples',sentence:'Sentence',use:'Use',note:'Note',quiz:'Quick quiz',right:'✓ Correct.',wrong:'Not quite. Look at the formula and try again.',
     resultTitle:'Result',result:(n,t)=>`${n} of ${t} right on the first try.`,saved:'Saved on this device.',retry:'Try the quiz again',
     coming:'Not written yet',open:'Open',back:'← Back to all tenses',error:'This page could not load. Check the link and try again.',
-    legend:'🔵 Blue and bold = verb. 🔴 Red and underlined = ending.',tagVerb:'verb',tagEnding:'s / es',tagNoun:'noun'},
+    legend:'🔵 Blue and bold = verb. 🔴 Red and underlined = ending.',tagVerb:'verb',tagEnding:'s / es',tagNoun:'noun',tagHelper:'helper verb'},
   ne:{home:'← 🏠 गृहपृष्ठ',switch:'English',meaning:'अर्थ र प्रयोग',formula:'सूत्र',diagram:'चित्र',tapHint:'वाक्य हेर्न र सुन्न चरणमा थिच्नुहोस्।',
     examples:'उदाहरण',sentence:'वाक्य',use:'प्रयोग',note:'टिप्पणी',quiz:'छोटो प्रश्नोत्तर',right:'✓ सही।',wrong:'अलि फरक छ। सूत्र हेरेर फेरि प्रयास गर्नुहोस्।',
     resultTitle:'नतिजा',result:(n,t)=>`${t} मध्ये ${n} वटा पहिलो प्रयासमै सही।`,saved:'यो उपकरणमा सुरक्षित भयो।',retry:'फेरि प्रश्नोत्तर गर्नुहोस्',
     coming:'अझै तयार छैन',open:'खोल्नुहोस्',back:'← सबै कालमा फर्कनुहोस्',error:'यो पृष्ठ खुलेन। लिंक जाँचेर फेरि प्रयास गर्नुहोस्।',
-    legend:'🔵 नीलो र मोटो = क्रिया। 🔴 रातो र रेखांकित = अन्त्य।',tagVerb:'क्रिया',tagEnding:'s / es',tagNoun:'नाम शब्द'}
+    legend:'🔵 नीलो र मोटो = क्रिया। 🔴 रातो र रेखांकित = अन्त्य।',tagVerb:'क्रिया',tagEnding:'s / es',tagNoun:'नाम शब्द',tagHelper:'सहायक क्रिया'}
 };
 const $=id=>document.getElementById(id);
 const el=kit.el;
@@ -43,13 +43,13 @@ function saveResult(pageId,first,total){
 function roleTag(role){
   const custom=state.page&&state.page.roleTags&&state.page.roleTags[role];
   if(custom)return tx(custom);
-  return role==='verb'?ui('tagVerb'):role==='ending'?ui('tagEnding'):role==='noun'?ui('tagNoun'):'';
+  return role==='verb'?ui('tagVerb'):role==='ending'?ui('tagEnding'):role==='noun'?ui('tagNoun'):role==='helper'?ui('tagHelper'):'';
 }
 function partsNode(parts,withTag){
   const wrap=el('span','db-parts');
   for(const p of parts){
     if(!p.role){wrap.append(document.createTextNode(p.t));continue}
-    const cls=p.role==='verb'?'db-verb':p.role==='ending'?'db-end':'db-noun';
+    const cls=p.role==='verb'?'db-verb':p.role==='ending'?'db-end':p.role==='helper'?'db-helper':'db-noun';
     wrap.append(el('span',cls,p.t));
     if(withTag)wrap.append(el('span','db-tag','('+roleTag(p.role)+')'));
   }
@@ -78,6 +78,7 @@ function headBlock(p){
     back.addEventListener('click',()=>open(p.parent,true));
     head.append(back);
   }
+  if(p.themeLabel)head.append(el('span','db-chip',tx(p.themeLabel)));
   head.append(heading('h1',tx(p.title),'db-title'),el('p','db-intro',tx(p.intro)));
   return head;
 }
@@ -111,7 +112,7 @@ function diagramBox(p){
   if(d.kind==='tree'){
     const grid=el('div','db-groups');
     for(const g of d.groups){
-      const gb=el('div','db-group');
+      const gb=el('div','db-group db-group-'+(g.theme||'basics'));
       gb.append(el('h3','',tx(g.name)));
       for(const n of g.nodes){
         if(n.page){
@@ -241,6 +242,7 @@ function render(){
   if(!p)return;
   document.documentElement.lang=state.lang;
   document.title=tx(p.title)+' | Diagram Book';
+  main.className='db-main'+(p.theme?' db-theme-'+p.theme:'');
   const parts=[headBlock(p)];
   if(p.meaning||p.formula){
     const two=document.createElement('div');

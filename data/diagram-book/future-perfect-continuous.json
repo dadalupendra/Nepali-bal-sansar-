@@ -1,0 +1,272 @@
+{
+  "id": "future-perfect-continuous",
+  "parent": "tenses-all",
+  "theme": "future",
+  "themeLabel": {
+    "en": "Future",
+    "ne": "भविष्य"
+  },
+  "title": {
+    "en": "Future perfect continuous",
+    "ne": "भविष्य पूर्ण निरन्तर"
+  },
+  "intro": {
+    "en": "Use it for an action that will have been going on for some time by a future point.",
+    "ne": "भविष्यको कुनै बिन्दुसम्म कुनै काम कति समयदेखि चलिरहेको हुनेछ भन्ने जनाउन यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V-ing",
+      "ne": "V-ing"
+    },
+    "helper": {
+      "en": "will have been",
+      "ne": "will have been"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Length of time up to a future point: By June, I will have been learning English for five years.",
+      "ne": "भविष्यको बिन्दुसम्मको अवधि: जुनसम्ममा म पाँच वर्षदेखि अंग्रेजी सिकिरहेको हुनेछु।"
+    },
+    {
+      "en": "Often used with for and by: They will have been travelling for a week by Sunday.",
+      "ne": "प्रायः for र by सँग: आइतबारसम्ममा उनीहरू एक हप्तादेखि यात्रा गरिरहेका हुनेछन्।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "All persons",
+          "ne": "सबै पुरुष/पक्ष"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "will have been",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "working",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Will have been + V-ing is the same for every subject.",
+      "ne": "Will have been + V-ing सबै subject का लागि एउटै हुन्छ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + will have been",
+          "ne": "१ · कर्ता + will have been"
+        },
+        "sentence": {
+          "en": "I will have been working.",
+          "ne": "म काम गरिरहेको हुनेछु।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb + ing",
+          "ne": "२ · क्रिया + ing"
+        },
+        "sentence": {
+          "en": "She will have been studying for ten years.",
+          "ne": "उनी दस वर्षदेखि पढिरहेकी हुनेछिन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Add for and by",
+          "ne": "३ · for र by थप्नुहोस्"
+        },
+        "sentence": {
+          "en": "By next year, we will have been living here for twenty years.",
+          "ne": "अर्को वर्षसम्ममा हामी बीस वर्षदेखि यहाँ बसिरहेका हुनेछौं।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "will have been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "learning",
+            "role": "verb"
+          },
+          {
+            "t": " English for five years by June."
+          }
+        ],
+        "ne": "जुनसम्ममा म पाँच वर्षदेखि अंग्रेजी सिकिरहेको हुनेछु।",
+        "use": {
+          "en": "Duration up to a future point",
+          "ne": "भविष्यको बिन्दुसम्मको अवधि"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "will have been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "working",
+            "role": "verb"
+          },
+          {
+            "t": " here for ten years by next year."
+          }
+        ],
+        "ne": "अर्को वर्षसम्ममा उनी दस वर्षदेखि यहाँ काम गरिरहेकी हुनेछिन्।",
+        "use": {
+          "en": "With for",
+          "ne": "for सँग"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "will have been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "travelling",
+            "role": "verb"
+          },
+          {
+            "t": " for a week by Sunday."
+          }
+        ],
+        "ne": "आइतबारसम्ममा उनीहरू एक हप्तादेखि यात्रा गरिरहेका हुनेछन्।",
+        "use": {
+          "en": "With by",
+          "ne": "by सँग"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "It "
+          },
+          {
+            "t": "will have been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "raining",
+            "role": "verb"
+          },
+          {
+            "t": " for hours by evening."
+          }
+        ],
+        "ne": "साँझसम्ममा घण्टौंदेखि पानी परिरहेको हुनेछ।",
+        "use": {
+          "en": "Duration",
+          "ne": "अवधि"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Use for with a length of time and by with the future point; since is not used here.",
+    "ne": "अवधिका लागि for र भविष्यको बिन्दुका लागि by प्रयोग गर्नुहोस्; यहाँ since प्रयोग गरिँदैन।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "By June, I ___ English for five years. (learn)",
+        "ne": "जुनसम्ममा म पाँच वर्षदेखि अंग्रेजी ___। (learn)"
+      },
+      "options": [
+        "will have been learning",
+        "will learn",
+        "have been learning"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "A future point plus a duration: will have been learning.",
+        "ne": "भविष्यको बिन्दु र अवधि: will have been learning।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which word shows a length of time?",
+        "ne": "समयको लम्बाइ जनाउने शब्द कुन हो?"
+      },
+      "options": [
+        "since",
+        "for",
+        "tomorrow"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "For shows how long.",
+        "ne": "For ले कति समय भयो भन्ने जनाउँछ।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "They will have been working.",
+        "They will have be working.",
+        "They will been working."
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Use will have been + V-ing.",
+        "ne": "Will have been + V-ing प्रयोग गर्नुहोस्।"
+      }
+    }
+  ]
+}

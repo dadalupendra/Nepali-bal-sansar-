@@ -1,0 +1,298 @@
+{
+  "id": "past-continuous",
+  "parent": "tenses-all",
+  "theme": "past",
+  "themeLabel": {
+    "en": "Past",
+    "ne": "विगत"
+  },
+  "title": {
+    "en": "Past continuous",
+    "ne": "विगत निरन्तर"
+  },
+  "intro": {
+    "en": "Use it for an action in progress at a point in the past, or for two actions happening together.",
+    "ne": "विगतको कुनै समयमा चलिरहेको काम, वा दुई काम एकसाथ चलिरहेको अवस्था जनाउन प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V-ing",
+      "ne": "V-ing"
+    },
+    "helper": {
+      "en": "was / were",
+      "ne": "was / were"
+    }
+  },
+  "meaning": [
+    {
+      "en": "A background action: I was sleeping at nine o’clock.",
+      "ne": "पृष्ठभूमिको काम: म नौ बजे सुतिरहेको थिएँ।"
+    },
+    {
+      "en": "Two actions at once: She was cooking while I was reading.",
+      "ne": "एकसाथ दुई काम: म पढिरहेको बेला उनी खाना पकाइरहेकी थिइन्।"
+    },
+    {
+      "en": "An interrupted action: We were walking when it started to rain.",
+      "ne": "बाधा परेको काम: पानी पर्न थालेको बेला हामी हिँडिरहेका थियौं।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "I, he, she, it",
+          "ne": "I, he, she, it"
+        },
+        "parts": [
+          {
+            "t": "I / He / She / It + "
+          },
+          {
+            "t": "was",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "sleeping",
+            "role": "verb"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "You, we, they",
+          "ne": "You, we, they"
+        },
+        "parts": [
+          {
+            "t": "You / We / They + "
+          },
+          {
+            "t": "were",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "playing",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Use when and while to connect two past actions.",
+      "ne": "दुई विगतका कामलाई when वा while ले जोड्नुहोस्।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + was / were",
+          "ne": "१ · कर्ता + was / were"
+        },
+        "sentence": {
+          "en": "I was sleeping. They were playing.",
+          "ne": "म सुतिरहेको थिएँ। उनीहरू खेलिरहेका थिए।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb + ing",
+          "ne": "२ · क्रिया + ing"
+        },
+        "sentence": {
+          "en": "She was reading a book.",
+          "ne": "उनी किताब पढिरहेकी थिइन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Join with when or while",
+          "ne": "३ · when वा while ले जोड्नुहोस्"
+        },
+        "sentence": {
+          "en": "I was cooking when the phone rang.",
+          "ne": "फोन बजेको बेला म खाना पकाइरहेको थिएँ।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "was",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "sleeping",
+            "role": "verb"
+          },
+          {
+            "t": " at nine o’clock."
+          }
+        ],
+        "ne": "म नौ बजे सुतिरहेको थिएँ।",
+        "use": {
+          "en": "Time in the past",
+          "ne": "विगतको समय"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "was",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "cooking",
+            "role": "verb"
+          },
+          {
+            "t": " while I was reading."
+          }
+        ],
+        "ne": "म पढिरहेको बेला उनी खाना पकाइरहेकी थिइन्।",
+        "use": {
+          "en": "Two actions together",
+          "ne": "दुई काम एकसाथ"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "were",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "playing",
+            "role": "verb"
+          },
+          {
+            "t": " outside when it rained."
+          }
+        ],
+        "ne": "पानी पर्दा उनीहरू बाहिर खेलिरहेका थिए।",
+        "use": {
+          "en": "Interrupted action",
+          "ne": "बाधा परेको काम"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "We "
+          },
+          {
+            "t": "were",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "walking",
+            "role": "verb"
+          },
+          {
+            "t": " home at 6 pm."
+          }
+        ],
+        "ne": "हामी साँझ ६ बजे घर फर्किँदै थियौं।",
+        "use": {
+          "en": "Time in the past",
+          "ne": "विगतको समय"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not use a state verb in the continuous: say “I knew the answer”, not “I was knowing the answer”.",
+    "ne": "स्थिर क्रिया (know) निरन्तरमा प्रयोग गरिँदैन: “I knew the answer” भन्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "At 7 pm, we ___ dinner. (eat)",
+        "ne": "साँझ ७ बजे हामी खाना ___। (eat)"
+      },
+      "options": [
+        "were eating",
+        "ate",
+        "are eating"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "A time in the past with an action in progress: were eating.",
+        "ne": "विगतको समयमा चलिरहेको काम: were eating।"
+      }
+    },
+    {
+      "q": {
+        "en": "Choose the word that joins two past actions.",
+        "ne": "दुई विगतका कामलाई जोड्ने शब्द छान्नुहोस्।"
+      },
+      "options": [
+        "tomorrow",
+        "while",
+        "soon"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "While joins two actions happening at the same time.",
+        "ne": "While ले एकै समयमा चलिरहेका दुई काम जोड्छ।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "I was sleeping when you called.",
+        "I sleeping when you called.",
+        "I was slept when you called."
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Use was + V-ing.",
+        "ne": "was + V-ing प्रयोग गर्नुहोस्।"
+      }
+    }
+  ]
+}

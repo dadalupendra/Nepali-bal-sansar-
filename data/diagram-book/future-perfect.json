@@ -1,0 +1,272 @@
+{
+  "id": "future-perfect",
+  "parent": "tenses-all",
+  "theme": "future",
+  "themeLabel": {
+    "en": "Future",
+    "ne": "भविष्य"
+  },
+  "title": {
+    "en": "Future perfect",
+    "ne": "भविष्य पूर्ण"
+  },
+  "intro": {
+    "en": "Use it for an action that will be finished before a time or event in the future.",
+    "ne": "भविष्यको कुनै समय वा घटनाअघि सकिएको हुनेछ भन्ने काम जनाउन यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V3",
+      "ne": "V3 (भूतकालिक कृदन्त)"
+    },
+    "helper": {
+      "en": "will have",
+      "ne": "will have"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Finished before a future time: I will have finished by five.",
+      "ne": "भविष्यको समयअघि सकिने: म पाँच बजेसम्ममा सकिसकेको हुनेछु।"
+    },
+    {
+      "en": "Often used with by: She will have arrived by noon tomorrow.",
+      "ne": "प्रायः by सँग: भोलि दिउँसोसम्ममा उनी आइपुगेकी हुनेछिन्।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "All persons",
+          "ne": "सबै पुरुष/पक्ष"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "will have",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "finished",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Will have + V3 is the same for every subject.",
+      "ne": "Will have + V3 सबै subject का लागि एउटै हुन्छ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + will have",
+          "ne": "१ · कर्ता + will have"
+        },
+        "sentence": {
+          "en": "I will have finished.",
+          "ne": "म सकिसकेको हुनेछु।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb in V3 form",
+          "ne": "२ · V3 रूपमा क्रिया"
+        },
+        "sentence": {
+          "en": "They will have built the house.",
+          "ne": "उनीहरूले घर बनाइसकेका हुनेछन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Add a deadline with by",
+          "ne": "३ · by सँग समयसीमा थप्नुहोस्"
+        },
+        "sentence": {
+          "en": "By next year, he will have learned English.",
+          "ne": "अर्को वर्षसम्ममा उसले अंग्रेजी सिकिसकेको हुनेछ।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "will have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "finished",
+            "role": "verb"
+          },
+          {
+            "t": " by five."
+          }
+        ],
+        "ne": "म पाँच बजेसम्ममा सकिसकेको हुनेछु।",
+        "use": {
+          "en": "Deadline",
+          "ne": "समयसीमा"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "will have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "arrived",
+            "role": "verb"
+          },
+          {
+            "t": " by noon tomorrow."
+          }
+        ],
+        "ne": "भोलि दिउँसोसम्ममा उनी आइपुगेकी हुनेछिन्।",
+        "use": {
+          "en": "With by",
+          "ne": "by सँग"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "will have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "built",
+            "role": "verb"
+          },
+          {
+            "t": " the house by next year."
+          }
+        ],
+        "ne": "अर्को वर्षसम्ममा उनीहरूले घर बनाइसकेका हुनेछन्।",
+        "use": {
+          "en": "Finished by a time",
+          "ne": "समयअघि पूरा हुने"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "He "
+          },
+          {
+            "t": "will have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "learned",
+            "role": "verb"
+          },
+          {
+            "t": " English by June."
+          }
+        ],
+        "ne": "जुनसम्ममा उसले अंग्रेजी सिकिसकेको हुनेछ।",
+        "use": {
+          "en": "Deadline",
+          "ne": "समयसीमा"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "With future perfect, use by or before for a deadline, not in or at.",
+    "ne": "Future perfect मा समयसीमाका लागि by वा before प्रयोग गर्नुहोस्; in वा at होइन।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "By Friday, I ___ my project. (finish)",
+        "ne": "शुक्रबारसम्ममा म मेरो परियोजना ___। (finish)"
+      },
+      "options": [
+        "will have finished",
+        "will finish",
+        "finished"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "A future deadline with a finished action: will have finished.",
+        "ne": "भविष्यको समयसीमा र सकिने काम: will have finished।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which word fits a deadline?",
+        "ne": "समयसीमा जनाउने शब्द कुन हो?"
+      },
+      "options": [
+        "by",
+        "during",
+        "yesterday"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "By shows the deadline.",
+        "ne": "By ले समयसीमा जनाउँछ।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "She will have went.",
+        "She will have gone.",
+        "She will have go."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "After will have, use V3: gone.",
+        "ne": "Will have पछि V3 प्रयोग गर्नुहोस्: gone।"
+      }
+    }
+  ]
+}

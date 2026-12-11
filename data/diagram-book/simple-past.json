@@ -1,0 +1,264 @@
+{
+  "id": "simple-past",
+  "parent": "tenses-all",
+  "theme": "past",
+  "themeLabel": {
+    "en": "Past",
+    "ne": "विगत"
+  },
+  "title": {
+    "en": "Simple past",
+    "ne": "सामान्य विगत"
+  },
+  "intro": {
+    "en": "Use it for actions that started and finished at a known time in the past.",
+    "ne": "विगतमा कुनै निश्चित समयमा सुरु भएर सकिएका कामका लागि यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V2",
+      "ne": "V2 (विगत रूप)"
+    },
+    "ending": {
+      "en": "ed",
+      "ne": "ed"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Finished actions: I visited my grandmother yesterday.",
+      "ne": "सकिएका काम: म हिजो हजुरआमालाई भेट्न गएँ।"
+    },
+    {
+      "en": "A series of past actions: She woke up, brushed her teeth and went to school.",
+      "ne": "विगतका कामको शृंखला: उनी उठिन्, दाँत माझिन् र विद्यालय गइन्।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "Regular verbs",
+          "ne": "नियमित क्रिया"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "visit",
+            "role": "verb"
+          },
+          {
+            "t": "ed",
+            "role": "ending"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Irregular verbs",
+          "ne": "अनियमित क्रिया"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "went",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Regular verbs add ed. Irregular verbs have their own V2 form (go → went, eat → ate).",
+      "ne": "नियमित क्रियामा ed लाग्छ। अनियमित क्रियाको V2 फरक हुन्छ (go → went, eat → ate)।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject",
+          "ne": "१ · कर्ता"
+        },
+        "sentence": {
+          "en": "I visited. She went.",
+          "ne": "म गएँ। उनी गइन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Regular: add ed",
+          "ne": "२ · नियमित: ed थप्नुहोस्"
+        },
+        "sentence": {
+          "en": "We played football.",
+          "ne": "हामीले फुटबल खेल्यौं।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Irregular: use V2",
+          "ne": "३ · अनियमित: V2 प्रयोग गर्नुहोस्"
+        },
+        "sentence": {
+          "en": "They ate rice.",
+          "ne": "उनीहरूले भात खाए।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "visit",
+            "role": "verb"
+          },
+          {
+            "t": "ed",
+            "role": "ending"
+          },
+          {
+            "t": " my grandmother yesterday."
+          }
+        ],
+        "ne": "म हिजो हजुरआमालाई भेट्न गएँ।",
+        "use": {
+          "en": "Finished time",
+          "ne": "सकिएको समय"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "went",
+            "role": "verb"
+          },
+          {
+            "t": " to school last week."
+          }
+        ],
+        "ne": "उनी गत हप्ता विद्यालय गइन्।",
+        "use": {
+          "en": "Irregular verb",
+          "ne": "अनियमित क्रिया"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "We "
+          },
+          {
+            "t": "play",
+            "role": "verb"
+          },
+          {
+            "t": "ed",
+            "role": "ending"
+          },
+          {
+            "t": " cricket in 2020."
+          }
+        ],
+        "ne": "हामीले सन् २०२० मा क्रिकेट खेल्यौं।",
+        "use": {
+          "en": "Year in the past",
+          "ne": "विगतको वर्ष"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "He "
+          },
+          {
+            "t": "wrote",
+            "role": "verb"
+          },
+          {
+            "t": " a letter."
+          }
+        ],
+        "ne": "उसले चिठी लेख्यो।",
+        "use": {
+          "en": "Irregular verb",
+          "ne": "अनियमित क्रिया"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not use did together with the past form: say “I went”, not “I did went”.",
+    "ne": "did सँग V2 प्रयोग गरिँदैन: “I went” भन्नुहोस्, “I did went” होइन।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "Yesterday, I ___ a movie. (watch)",
+        "ne": "हिजो मैले चलचित्र ___। (watch)"
+      },
+      "options": [
+        "watch",
+        "watched",
+        "watching"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Yesterday shows the past: watched (regular, add ed).",
+        "ne": "Yesterday ले विगत जनाउँछ: watched (नियमित, ed थपियो)।"
+      }
+    },
+    {
+      "q": {
+        "en": "Choose the past form of “eat”.",
+        "ne": "“eat” को विगत रूप छान्नुहोस्।"
+      },
+      "options": [
+        "eated",
+        "ate",
+        "eaten"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Eat is irregular: eat, ate, eaten. Use ate in the simple past.",
+        "ne": "Eat अनियमित हो: eat, ate, eaten। सामान्य विगतमा ate प्रयोग हुन्छ।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "She did went home.",
+        "She went home.",
+        "She goed home."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Use the V2 form alone: went.",
+        "ne": "V2 रूप एक्लै प्रयोग गर्नुहोस्: went।"
+      }
+    }
+  ]
+}

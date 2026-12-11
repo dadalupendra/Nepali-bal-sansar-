@@ -56,3 +56,19 @@
 @media (min-width:1100px){
   .db-groups{grid-template-columns:repeat(4,1fr)}
 }
+
+/* Tense themes: colour is always paired with a text chip (Present, Past, Future) and a text label on the roles. */
+.db-theme-present{--accent:#0d47a1}
+.db-theme-past{--accent:#b35400}
+.db-theme-future{--accent:#2e7d32}
+.db-theme-present .db-head,.db-theme-past .db-head,.db-theme-future .db-head{border-left:8px solid var(--accent)}
+.db-chip{display:inline-block;margin-bottom:6px;padding:3px 12px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:0.9rem}
+.db-step.db-active{border-color:var(--accent)}
+.db-helper{font-style:italic;color:#4e342e;text-decoration:underline dotted}
+.db-group-present h3{color:#0d47a1}
+.db-group-past h3{color:#b35400}
+.db-group-future h3{color:#2e7d32}
+.db-group-present .db-node,.db-group-past .db-node,.db-group-future .db-node{border-color:var(--gc,#6b5fd1)}
+.db-group-present{--gc:#0d47a1}
+.db-group-past{--gc:#b35400}
+.db-group-future{--gc:#2e7d32}

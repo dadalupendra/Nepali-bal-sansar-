@@ -1,0 +1,298 @@
+{
+  "id": "present-perfect",
+  "parent": "tenses-all",
+  "theme": "present",
+  "themeLabel": {
+    "en": "Present",
+    "ne": "वर्तमान"
+  },
+  "title": {
+    "en": "Present perfect",
+    "ne": "वर्तमान पूर्ण"
+  },
+  "intro": {
+    "en": "Use it for past actions that connect to now: experience, a result, or something that started before and is still true.",
+    "ne": "विगतमा भएको काम अहिलेसँग जोडिएको हो भने (अनुभव, असर, वा अहिलेसम्म रहेको अवस्था) यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V3",
+      "ne": "V3 (भूतकालिक कृदन्त)"
+    },
+    "helper": {
+      "en": "have / has",
+      "ne": "have / has"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Life experience: I have visited Pokhara.",
+      "ne": "जीवनको अनुभव: म पोखरा गएको छु।"
+    },
+    {
+      "en": "A result now: She has lost her pen, so she cannot write.",
+      "ne": "अहिलेको असर: उसको कलम हरायो, त्यसैले ऊ लेख्न सक्दिन।"
+    },
+    {
+      "en": "With since or for: We have lived here for five years.",
+      "ne": "since वा for सँग: हामी पाँच वर्षदेखि यहाँ बसेका छौं।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "I, you, we, they",
+          "ne": "I, you, we, they"
+        },
+        "parts": [
+          {
+            "t": "I / You / We / They + "
+          },
+          {
+            "t": "have",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "visited",
+            "role": "verb"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "He, she, it",
+          "ne": "He, she, it"
+        },
+        "parts": [
+          {
+            "t": "He / She / It + "
+          },
+          {
+            "t": "has",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "finished",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "V3 is the past participle. Regular verbs add ed (visit → visited); irregular verbs change (go → gone).",
+      "ne": "V3 भूतकालिक कृदन्त हो। नियमित क्रियामा ed थपिन्छ (visit → visited); अनियमितमा रूप फेरिन्छ (go → gone)।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + have / has",
+          "ne": "१ · कर्ता + have / has"
+        },
+        "sentence": {
+          "en": "I have finished. She has finished.",
+          "ne": "मैले सकेको छु। उनले सकेकी छिन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Past participle (V3)",
+          "ne": "२ · भूतकालिक कृदन्त (V3)"
+        },
+        "sentence": {
+          "en": "We have visited Chitwan.",
+          "ne": "हामी चितवन गएका छौं।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Link it to now",
+          "ne": "३ · अहिलेसँग जोड्नुहोस्"
+        },
+        "sentence": {
+          "en": "I have lost my key, so I cannot open the door.",
+          "ne": "मेरो साँचो हरायो, त्यसैले म ढोका खोल्न सक्दिनँ।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "visited",
+            "role": "verb"
+          },
+          {
+            "t": " Pokhara."
+          }
+        ],
+        "ne": "म पोखरा गएको छु।",
+        "use": {
+          "en": "Experience",
+          "ne": "अनुभव"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "has",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "finished",
+            "role": "verb"
+          },
+          {
+            "t": " her homework."
+          }
+        ],
+        "ne": "उनले गृहकार्य सकेकी छिन्।",
+        "use": {
+          "en": "Result now",
+          "ne": "अहिलेको असर"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "We "
+          },
+          {
+            "t": "have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "lived",
+            "role": "verb"
+          },
+          {
+            "t": " here for five years."
+          }
+        ],
+        "ne": "हामी पाँच वर्षदेखि यहाँ बसेका छौं।",
+        "use": {
+          "en": "For + period",
+          "ne": "for + समयावधि"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "have",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "gone",
+            "role": "verb"
+          },
+          {
+            "t": " already."
+          }
+        ],
+        "ne": "उनीहरू पहिल्यै गइसकेका छन्।",
+        "use": {
+          "en": "Already",
+          "ne": "पहिल्यै"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not use the present perfect with a finished time (yesterday, last year): say “I visited him yesterday”, not “I have visited him yesterday”.",
+    "ne": "सकिएको समय (yesterday, last year) सँग present perfect प्रयोग गरिँदैन: “I visited him yesterday” भन्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "She ___ her homework. (finish)",
+        "ne": "उनले गृहकार्य ___। (finish)"
+      },
+      "options": [
+        "has finished",
+        "finished",
+        "finishes"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "She takes has; the V3 is finished.",
+        "ne": "She सँग has आउँछ; V3 finished हो।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "I have seen him yesterday.",
+        "I saw him yesterday.",
+        "I have saw him yesterday."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "With a finished time (yesterday), use the simple past.",
+        "ne": "समय सकिएको (yesterday) भए सामान्य विगत प्रयोग गर्नुहोस्।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which is the V3 of “go”?",
+        "ne": "“go” को V3 कुन हो?"
+      },
+      "options": [
+        "went",
+        "gone",
+        "goed"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Go is irregular: go, went, gone.",
+        "ne": "Go अनियमित हो: go, went, gone।"
+      }
+    }
+  ]
+}

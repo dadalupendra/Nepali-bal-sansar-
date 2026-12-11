@@ -1,0 +1,298 @@
+{
+  "id": "present-perfect-continuous",
+  "parent": "tenses-all",
+  "theme": "present",
+  "themeLabel": {
+    "en": "Present",
+    "ne": "वर्तमान"
+  },
+  "title": {
+    "en": "Present perfect continuous",
+    "ne": "वर्तमान पूर्ण निरन्तर"
+  },
+  "intro": {
+    "en": "Use it for an action that started in the past and is still going on, or has just stopped and left a visible result.",
+    "ne": "विगतमा सुरु भएर अहिलेसम्म चलिरहेको, वा भर्खरै रोकिएर देखिने असर भएको काम जनाउन यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V-ing",
+      "ne": "V-ing"
+    },
+    "helper": {
+      "en": "have / has been",
+      "ne": "have / has been"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Still going on: I have been studying for two hours.",
+      "ne": "अहिलेसम्म चलिरहेको: म दुई घण्टादेखि पढ्दैछु।"
+    },
+    {
+      "en": "A visible result: Your hands are dirty because you have been painting.",
+      "ne": "देखिने असर: तपाईंको हात फोहोर छ, किनभने तपाईं रंग लगाउँदै हुनुहुन्थ्यो।"
+    },
+    {
+      "en": "With since or for: She has been waiting since noon.",
+      "ne": "since वा for सँग: उनी दिउँसोदेखि पर्खिरहेकी छिन्।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "I, you, we, they",
+          "ne": "I, you, we, they"
+        },
+        "parts": [
+          {
+            "t": "I / You / We / They + "
+          },
+          {
+            "t": "have been",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "studying",
+            "role": "verb"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "He, she, it",
+          "ne": "He, she, it"
+        },
+        "parts": [
+          {
+            "t": "He / She / It + "
+          },
+          {
+            "t": "has been",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "raining",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Use this tense for an action that started earlier and continues. State verbs such as know are not used with it.",
+      "ne": "पहिले सुरु भई अहिलेसम्म चलिरहेको कामका लागि यो काल प्रयोग गरिन्छ। know जस्ता स्थिर क्रियासँग प्रयोग गरिँदैन।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + have / has been",
+          "ne": "१ · कर्ता + have / has been"
+        },
+        "sentence": {
+          "en": "I have been waiting.",
+          "ne": "म पर्खिरहेको छु।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb + ing",
+          "ne": "२ · क्रिया + ing"
+        },
+        "sentence": {
+          "en": "We have been learning English.",
+          "ne": "हामी अंग्रेजी सिकिरहेका छौं।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Add since or for",
+          "ne": "३ · since वा for थप्नुहोस्"
+        },
+        "sentence": {
+          "en": "It has been raining since morning.",
+          "ne": "बिहानदेखि पानी परिरहेको छ।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "have been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "waiting",
+            "role": "verb"
+          },
+          {
+            "t": " for an hour."
+          }
+        ],
+        "ne": "म एक घण्टादेखि पर्खिरहेको छु।",
+        "use": {
+          "en": "For + period",
+          "ne": "for + समयावधि"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "has been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "working",
+            "role": "verb"
+          },
+          {
+            "t": " since 8 am."
+          }
+        ],
+        "ne": "उनी बिहान ८ बजेदेखि काम गरिरहेकी छिन्।",
+        "use": {
+          "en": "Since + start",
+          "ne": "since + सुरु समय"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "It "
+          },
+          {
+            "t": "has been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "raining",
+            "role": "verb"
+          },
+          {
+            "t": " all day."
+          }
+        ],
+        "ne": "दिनभरि पानी परिरहेको छ।",
+        "use": {
+          "en": "Still going on",
+          "ne": "अझै चलिरहेको"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "We "
+          },
+          {
+            "t": "have been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "painting",
+            "role": "verb"
+          },
+          {
+            "t": " the wall."
+          }
+        ],
+        "ne": "हामी भित्ता रंगाउँदै छौं।",
+        "use": {
+          "en": "Visible result",
+          "ne": "देखिने असर"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not use how many times with this tense: say “I have visited three times”, not “I have been visiting three times”.",
+    "ne": "कति पटक भयो भन्ने कुरा (three times) सँग यो काल प्रयोग गरिँदैन: “I have visited three times” भन्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "They ___ since morning. (play)",
+        "ne": "उनीहरू बिहानदेखि ___। (play)"
+      },
+      "options": [
+        "have been playing",
+        "have played",
+        "are played"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Since morning shows an action that continues: have been playing.",
+        "ne": "since morning ले चलिरहेको काम जनाउँछ: have been playing।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which word shows a starting point?",
+        "ne": "सुरु बिन्दु जनाउने शब्द कुन हो?"
+      },
+      "options": [
+        "since",
+        "for",
+        "yesterday"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Since shows a starting point; for shows a length of time.",
+        "ne": "since ले सुरु बिन्दु, for ले समयको लम्बाइ जनाउँछ।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "I have been knowing him for years.",
+        "I have known him for years.",
+        "I have been know him for years."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Know is a state verb, so use the present perfect: have known.",
+        "ne": "Know स्थिर क्रिया हो, त्यसैले present perfect: have known।"
+      }
+    }
+  ]
+}
