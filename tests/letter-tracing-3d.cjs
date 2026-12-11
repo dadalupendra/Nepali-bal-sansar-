@@ -27,7 +27,7 @@ const sandbox={window:win,document,setTimeout:fn=>{timeouts.push(fn);return time
  requestAnimationFrame:fn=>{frames.push(fn);return frames.length},cancelAnimationFrame(){},
  performance:{now:()=>Date.now()},Date,Math,Number,String,Set,Array,Object,Map,Promise,console};
 vm.createContext(sandbox);
-for(const file of ['game-kit.js','nepali-games.js','arcade-modes.js','letter-tracing-3d.js'])
+for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','arcade-modes.js','letter-tracing-3d.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const K=win.BalGameKit,T=win.BalLetterTracing3D;
 
@@ -78,6 +78,23 @@ function walkPath(tr,jitter=0){
  assert.equal(p1.count,1);assert.equal(p10.count,3);
  assert(p1.pool.length<p10.pool.length,'more letters at higher levels');
  assert(p10.tol<p1.tol,'tolerance tightens with the level');
+}
+
+/* Every barnamala letter (अ–ज्ञ) has stroke data and can be completed at the hardest tolerance (level 10). */
+{
+ const N=win.BalNepaliStrokes;
+ assert(N&&N.ORDER.length===49,'the full barnamala (13 vowels + 36 consonants + 2 conjuncts) must be listed');
+ const plan10=T.levelPlan(10,N.ORDER);
+ assert.equal(plan10.pool.length,N.ORDER.length,'level 10 must reach every Nepali letter');
+ for(const ch of N.ORDER){
+  const strokes=N.STROKES[ch];
+  assert(strokes&&strokes.length>=1,ch+' has no strokes');
+  const tr=new T.Tracker(strokes,plan10.tol);
+  assert(tr.total>=5&&tr.total<=400,ch+' has an unreasonable number of guide dots: '+tr.total);
+  walkPath(tr);
+  assert(tr.complete(),ch+' cannot be completed by tracing its strokes');
+  assert.equal(tr.stars(),3,ch+' should earn 3 stars for a clean trace');
+ }
 }
 
 /* ---- 2. Registration and a full playthrough through the game entry point ---- */

@@ -11,7 +11,7 @@ assert(bump>=49,'cache version must be bumped for the 3D game (found '+version+'
 const listSrc=(sw.match(/const APP_FILES=(\[[\s\S]*?\]);/)||[])[1];
 assert(listSrc,'APP_FILES not found');
 const files=eval(listSrc);
-const required=['./letter-tracing-3d.js','./vendor/three/three.module.min.js','./vendor/three/three.core.min.js','./vendor/three/LICENSE.txt','./english-himalaya-games.js','./nepali-games.js','./games.html','./game-kit.js'];
+const required=['./letter-tracing-3d.js','./nepali-strokes.js','./vendor/three/three.module.min.js','./vendor/three/three.core.min.js','./vendor/three/LICENSE.txt','./english-himalaya-games.js','./nepali-games.js','./games.html','./game-kit.js'];
 for(const f of required)assert(files.includes(f),'precache is missing '+f);
 for(const f of files){
  if(f==='./')continue;

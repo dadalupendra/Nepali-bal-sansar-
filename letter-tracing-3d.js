@@ -48,7 +48,10 @@ const LATIN={
 /* Order from simplest to hardest; levels grow the pool (same order idea as the 2D tracing game). */
 const LATIN_ORDER=['I','L','T','O','X','A','H','E','F','K','M','N','W','Z','V','U','Y','J','C','G','S','D','B','P','R','Q'];
 /* Nepali letters with stroke data today (from the 2D tracing game). The full अ–ज्ञ set needs more stroke data. */
+/* Full barnamala (nepali-strokes.js) in traditional order; falls back to the 2D tracing data if that file is missing. */
 function nepaliStrokes(){
+ const full=root.BalNepaliStrokes;
+ if(full)return Object.fromEntries(full.ORDER.map(ch=>[ch,full.STROKES[ch]]));
  const src=root.BalNepaliLearnGames&&root.BalNepaliLearnGames.TRACE_STROKES;
  return src?Object.fromEntries(Object.entries(src).filter(([ch])=>ch!=='।')):{};
 }

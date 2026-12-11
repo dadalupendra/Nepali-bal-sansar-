@@ -31,7 +31,7 @@ const sandbox={window:win,document,setTimeout:fn=>{timeouts.push(fn);return time
  requestAnimationFrame:fn=>{frames.push(fn);return frames.length},cancelAnimationFrame(){},
  performance:{now:()=>Date.now()},Date,Math,Number,String,Set,Array,Object,Map,Promise,console};
 vm.createContext(sandbox);
-for(const file of ['game-kit.js','nepali-games.js','arcade-modes.js','letter-tracing-3d.js'])
+for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','arcade-modes.js','letter-tracing-3d.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const K=win.BalGameKit,T=win.BalLetterTracing3D;
 
@@ -58,13 +58,13 @@ const THREE={
 };
 
 /* Play one letter through the game's real pointer handlers, then flush timers and frames until the level ends. */
-async function playLetter(host,ch,is3d){
+async function playLetter(host,ch,is3d,strokes){
  const canvas=host.descendants().find(n=>n.tagName==='CANVAS');
  assert(canvas,'a canvas should exist');
  // 2D draws the letter inside the middle 80% of the canvas; the stand-in 3D raycast maps the full canvas.
  const toPx=is3d?(u,v)=>({clientX:640*u,clientY:480*v}):(u,v)=>({clientX:640*(0.1+0.8*u),clientY:480*(0.1+0.8*v)});
  canvas.fire('pointerdown',{clientX:0,clientY:0});
- for(const pts of T.LATIN[ch]){
+ for(const pts of strokes){
   const tr=new T.Tracker([pts],0.1);
   for(const d of tr.strokes[0].dots)canvas.fire('pointermove',toPx(d.u,d.v));
   const e=pts[pts.length-1];canvas.fire('pointermove',toPx(e[0],e[1]));
@@ -73,19 +73,20 @@ async function playLetter(host,ch,is3d){
 }
 const flush=async()=>{for(let i=0;i<6;i++){await new Promise(r=>setImmediate(r));const run=timeouts;timeouts=[];run.forEach(fn=>fn());const fr=frames;frames=[];fr.forEach(fn=>fn(0))}};
 
-async function runGame(label,is3d=false){
+async function runGame(label,is3d=false,mode='en-trace-3d'){
  const host=new Elem('section');let result=null;
- const stage=K.levelStage({id:'english-trace-3d',mode:'en-trace-3d',subject:'english',level:1,standalone:true},1);
+ const isNe=mode==='ne-trace-3d';
+ const stage=K.levelStage({id:isNe?'nepali-trace-3d':'english-trace-3d',mode,subject:isNe?'nepali':'english',level:1,standalone:true},1);
  const cleanups=[];
  const ctx={stage,host,rand:()=>0.37,mixed:a=>[...a],finish:(win,score,max,extra)=>{result={win,score,max,...extra}},later:fn=>{timeouts.push(fn);return timeouts.length},cleanups,tr:(ne,en)=>en};
- T.run('en-trace-3d',ctx);
+ T.run(mode,ctx);
  const status=()=>host.descendants().find(n=>n.className==='g-status');
  // Wait for the backend to start (3D: loader promise; 2D: immediate).
  for(let i=0;i<20&&!host.descendants().some(n=>n.tagName==='CANVAS');i++)await flush();
  for(let i=0;i<10;i++)await flush();
  const m=String(status()&&status().textContent).match(/: (\S)$/);
  if(!m)return{label,started:false,status:status()&&status().textContent,result};
- await playLetter(host,m[1],is3d);
+ await playLetter(host,m[1],is3d,isNe?win.BalNepaliStrokes.STROKES[m[1]]:T.LATIN[m[1]]);
  for(let i=0;i<200&&!result;i++)await flush();
  return{label,started:true,result,canvasCount:host.descendants().filter(n=>n.tagName==='CANVAS').length,cleanups};
 }
@@ -104,6 +105,13 @@ async function runGame(label,is3d=false){
  assert(a.result.stars>=1&&a.result.stars<=3&&typeof a.result.timeMs==='number','3D: stars and time reported');
  report.push('3D backend (stand-in THREE): started, '+stats.renders+' frames rendered, letter completed, stars '+a.result.stars+', gameId '+a.result.gameId);
  for(const f of a.cleanups)f();
+
+ /* (a2) Nepali letter through the same 3D path. */
+ const n3=await runGame('3d-nepali',true,'ne-trace-3d');
+ assert(n3.started&&n3.result&&n3.result.win,'3D Nepali: letter should complete: '+JSON.stringify(n3.result));
+ assert.equal(n3.result.gameId,'nepali-trace-3d');
+ report.push('3D Nepali (stand-in THREE): letter completed, gameId '+n3.result.gameId);
+ for(const f of n3.cleanups)f();
 
  /* (b) WebGL present, but the module fails to load -> 2D fallback still playable. */
  T.loadThree=async()=>{throw new Error('network down')};
