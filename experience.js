@@ -241,7 +241,7 @@
   function mount3d(){
     const host=document.getElementById('exp-3d-view'),fallback=document.getElementById('exp-3d-fallback');if(!host)return;
     let live=true,dispose=()=>{};sceneCleanup=()=>{live=false;dispose()};
-    import('https://cdn.jsdelivr.net/npm/three@0.179.0/build/three.module.js').then(THREE=>{
+    import('./vendor/three/three.module.min.js').then(THREE=>{
       if(!live||!host.isConnected)return;
       let renderer;
       try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){throw e}
