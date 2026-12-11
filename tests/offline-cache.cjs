@@ -51,5 +51,5 @@ for(const f of rootJs){
  const src=fs.readFileSync(f,'utf8');
  for(const m of src.matchAll(/import\(\s*'\.\/([^']+)'\s*\)/g))assert(files.includes('./'+m[1]),f+' imports '+m[1]+' which is not precached');
 }
-for(const f of ['./vendor/three/addons/loaders/GLTFLoader.js','./vendor/three/addons/controls/OrbitControls.js','./vendor/three/addons/utils/BufferGeometryUtils.js'])assert(files.includes(f)&&fs.existsSync('.'+f.slice(1)),'missing vendored addon '+f);
+for(const f of ['./vendor/three/addons/controls/OrbitControls.js'])assert(files.includes(f)&&fs.existsSync('.'+f.slice(1)),'missing vendored addon '+f);
 console.log('PASS: offline cache: '+version+' lists the 3D game, Three.js (module + core + license) and all '+files.length+' precache entries exist.');

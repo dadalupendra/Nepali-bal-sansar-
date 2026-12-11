@@ -185,12 +185,12 @@ console.log('Question pools:',poolCounts,'60 working stages, per-child homework.
 const groups=lessonSandbox.window.LIFE_CONTENT;
 const models=lessonSandbox.window.LIFE_MODEL_TYPES;
 assert(groups.length >= 15,'Daily life must include at least 15 essential learning topics');
-assert(models.length === 35,'Expected 35 original daily life Blender models');
+assert(models.length === 35,'Expected 35 original daily life picture objects');
 const lessons=groups.flatMap(group=>group.items);
 assert(lessons.length >= 75,'Daily life lesson coverage is incomplete');
 for(const [icon,en,ne,enNote,neNote,model,minAge] of lessons){
   assert(icon && en && ne && enNote && neNote,'Every lesson needs a picture and bilingual explanation');
-  assert(models.includes(model),'Missing Blender model category for '+en);
+  assert(models.includes(model),'Missing 3D picture object for '+en);
   assert([4,7,10].includes(minAge),'Invalid age group '+en);
 }
 for(const file of ['life.html','life.js','life-data.js','life.css']){
@@ -199,8 +199,7 @@ for(const file of ['life.html','life.js','life-data.js','life.css']){
 assert(dailyLife.includes('src="./life-data.js"') && dailyLife.includes('src="./life.js"'),'Daily-life scripts not linked');
 assert(dailyLife.includes('id="daily-list"') && dailyLife.includes('id="game-feedback"'),'Daily habits or quiz missing');
 assert(!dailyLife.includes('id="sources-heading"') && !dailyLife.includes('class="source-links"'), 'Removed caregiver section still present');
-assert(read('scripts/blender_life.py').includes('bpy.ops.export_scene.gltf'),'Life model generator missing');
-assert(read('scripts/check_life_models.py').includes('len(expected) == 35'),'Life model build validator missing');
+assert(read('procedural-objects.js').includes('window.BalProcedural'),'Procedural 3D object builder missing');
 
 assert(html.includes('href="./english.html"'), 'English lessons link missing');
 assert(english.includes('data-age="4"') && english.includes('data-age="7"') && english.includes('data-age="10"'), 'Age groups missing');
@@ -218,10 +217,9 @@ assert(english.includes('href="./3d-world.html"'), 'English app missing 3D world
 assert(english.includes("model.href='./3d-world.html?letter='"), 'Alphabet cards missing individual 3D links');
 assert(world.includes('id="model-viewport"') && world.includes('id="game-options"'), '3D viewer or game missing');
 assert(world.includes('type="importmap"') && world.includes('src="./world3d.js"'), '3D loader setup missing');
-assert(worldJS.includes("dynamicURL = i => './models/'"), 'GLB URL not configured');
-assert(worldJS.includes("import('three/addons/loaders/GLTFLoader.js')"), 'GLTF loader missing');
+assert(worldJS.includes('BalProcedural.build('), 'World objects must be built by procedural-objects.js');
+assert(!worldJS.includes('.glb') && !worldJS.includes('GLTFLoader'), 'World must not request GLB files');
 assert(worldJS.includes("mode==='count'") && worldJS.includes("mode==='letter'"), '3D games missing');
-assert(read('scripts/blender_generate.py').includes('bpy.ops.export_scene.gltf'), 'Blender export generator missing');
 const sw = read('sw.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const core = html.match(/<script>([\s\S]*?)<\/script>/);

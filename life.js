@@ -1,4 +1,4 @@
-/* Daily life learning, ages 4-12. Offline-first text/pictures; Blender GLB when available.
+/* Daily life learning, ages 4-12. Offline-first text/pictures; 3D objects are built in code (procedural-objects.js).
    Never upload progress, request child details or ask for account registration. */
 'use strict';
 const CATEGORIES=window.LIFE_CONTENT || [];
@@ -10,7 +10,7 @@ let lang=read('bal-sansar-language','ne')==='en'?'en':'ne';
 let age=4,category='all',search='',selected=null,question=null,answered=false;
 let wins=Math.max(0,Math.min(100000,Number(read('bal-sansar-life-score','0'))||0));
 const rand=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
-let THREE,glTFLoader,renderer,scene,camera,orbit,modelGroup,currentModel=null,animation=0,loadToken=0;
+let THREE,renderer,scene,camera,orbit,modelGroup,currentModel=null,animation=0,loadToken=0;
 const say=text=>{if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='ne'?'ne-NP':'en-US';u.rate=age===4?.82:1;speechSynthesis.speak(u)}catch{}};
 const allCards=()=>CATEGORIES.flatMap(cat=>cat.items.filter(item=>item[6]<=age).map((item,index)=>({id:cat.id+'-'+index,cat,item})));
 function filteredCards(){
@@ -161,8 +161,8 @@ function answerQuestion(choice,button){
 let modelState='loading';
 async function initialize3d(){
   try{
-    const [three,{GLTFLoader},{OrbitControls}]=await Promise.all([
-      import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/controls/OrbitControls.js')]);
+    const [three,{OrbitControls}]=await Promise.all([
+      import('three'),import('three/addons/controls/OrbitControls.js')]);
     THREE=three;
     const mount=$('model-space');
     renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
@@ -178,7 +178,6 @@ async function initialize3d(){
     modelGroup=new THREE.Group();scene.add(modelGroup);
     scene.add(new THREE.HemisphereLight(0xffffff,0xaaa1df,2.5));
     const lamp=new THREE.DirectionalLight(0xffffff,2.6);lamp.position.set(4,8,5);scene.add(lamp);
-    glTFLoader=new GLTFLoader();
     function resize(){const w=mount.clientWidth||340,h=mount.clientHeight||300;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
     new ResizeObserver(resize).observe(mount);resize();
     function animate(){animation=requestAnimationFrame(animate);if(document.hidden)return;modelGroup.rotation.y+=.003;orbit.update();renderer.render(scene,camera)}
@@ -189,11 +188,11 @@ function loadModel(model){
   const token=++loadToken;
   $('fallback-picture').hidden=false;
   $('model-status').textContent=tr('3D वस्तु लोड हुँदैछ…','Loading 3D object…');
-  if(!glTFLoader||!THREE||!modelGroup){if(modelState==='fallback')$('model-status').textContent=tr('चित्र मोड','Picture mode');return}
-  glTFLoader.load('./models/life/'+model+'.glb',glb=>{
+  if(!THREE||!modelGroup){if(modelState==='fallback')$('model-status').textContent=tr('चित्र मोड','Picture mode');return}
+  try{
     if(token!==loadToken)return;
     modelGroup.clear();
-    currentModel=glb.scene;
+    currentModel=BalProcedural.build(THREE,model);
     const bbox=new THREE.Box3().setFromObject(currentModel);
     const size=bbox.getSize(new THREE.Vector3()),center=bbox.getCenter(new THREE.Vector3());
     const scale=3.5/Math.max(.01,size.x,size.y,size.z);
@@ -202,11 +201,11 @@ function loadModel(model){
     modelGroup.add(currentModel);
     $('fallback-picture').hidden=true;
     $('model-status').textContent=tr('औँलाले घुमाएर हेर्नुहोस्।','Drag to rotate.');
-  },undefined,()=>{
-    if(token!==loadToken)return;
+  }catch(error){
     modelGroup.clear();currentModel=null;$('fallback-picture').hidden=false;
     $('model-status').textContent=tr('3D नखुले चित्र हेर्नुहोस्।','3D unavailable — picture shown.');
-  });
+    console.warn('3D object could not be built; picture fallback active.',error?.message);
+  }
 }
 $('life-lang').addEventListener('change',event=>{
   lang=event.target.value==='en'?'en':'ne';write('bal-sansar-language',lang);
