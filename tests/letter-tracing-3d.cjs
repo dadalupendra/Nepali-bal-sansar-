@@ -27,7 +27,7 @@ const sandbox={window:win,document,setTimeout:fn=>{timeouts.push(fn);return time
  requestAnimationFrame:fn=>{frames.push(fn);return frames.length},cancelAnimationFrame(){},
  performance:{now:()=>Date.now()},Date,Math,Number,String,Set,Array,Object,Map,Promise,console};
 vm.createContext(sandbox);
-for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','arcade-modes.js','letter-tracing-3d.js'])
+for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','three-kit.js','arcade-modes.js','letter-tracing-3d.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const K=win.BalGameKit,T=win.BalLetterTracing3D;
 

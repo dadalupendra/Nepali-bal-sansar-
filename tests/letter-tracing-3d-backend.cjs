@@ -31,7 +31,7 @@ const sandbox={window:win,document,setTimeout:fn=>{timeouts.push(fn);return time
  requestAnimationFrame:fn=>{frames.push(fn);return frames.length},cancelAnimationFrame(){},
  performance:{now:()=>Date.now()},Date,Math,Number,String,Set,Array,Object,Map,Promise,console};
 vm.createContext(sandbox);
-for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','arcade-modes.js','letter-tracing-3d.js'])
+for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','three-kit.js','arcade-modes.js','letter-tracing-3d.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const K=win.BalGameKit,T=win.BalLetterTracing3D;
 
@@ -95,7 +95,7 @@ async function runGame(label,is3d=false,mode='en-trace-3d'){
  const report=[];
  /* (a) 3D backend with a stand-in THREE. */
  let loaderCalls=0;
- T.loadThree=async()=>{loaderCalls++;return THREE};
+ win.BalThreeKit.loadThree=async()=>{loaderCalls++;return THREE};
  const a=await runGame('3d',true);
  assert(a.started,'3D game should start: '+a.status);
  assert.equal(loaderCalls,1,'THREE should be loaded exactly once, when the game opens');
@@ -114,7 +114,7 @@ async function runGame(label,is3d=false,mode='en-trace-3d'){
  for(const f of n3.cleanups)f();
 
  /* (b) WebGL present, but the module fails to load -> 2D fallback still playable. */
- T.loadThree=async()=>{throw new Error('network down')};
+ win.BalThreeKit.loadThree=async()=>{throw new Error('network down')};
  const b=await runGame('fallback-load-failed');
  assert(b.started&&b.result&&b.result.win,'fallback after load failure must be playable: '+JSON.stringify(b.result));
  report.push('Load failure: fell back to 2D canvas, letter completed.');
@@ -122,7 +122,7 @@ async function runGame(label,is3d=false,mode='en-trace-3d'){
 
  /* (c) No WebGL at all -> 2D fallback, and the module is never loaded. */
  webglAvailable=false;
- let c_calls=0;T.loadThree=async()=>{c_calls++;return THREE};
+ let c_calls=0;win.BalThreeKit.loadThree=async()=>{c_calls++;return THREE};
  const c=await runGame('no-webgl');
  webglAvailable=true;
  assert(c.started&&c.result&&c.result.win,'no-WebGL device must still be playable: '+JSON.stringify(c.result));

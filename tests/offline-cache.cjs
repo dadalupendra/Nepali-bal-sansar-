@@ -7,11 +7,11 @@ const version=(sw.match(/const VERSION='([^']+)'/)||[])[1];
 assert(version,'VERSION not found in sw.js');
 assert.match(version,/^nepali-bal-sansar-v(\d+)$/);
 const bump=Number(version.match(/v(\d+)$/)[1]);
-assert(bump>=49,'cache version must be bumped for the 3D game (found '+version+')');
+assert(bump>=51,'cache version must be bumped for the 3D game (found '+version+')');
 const listSrc=(sw.match(/const APP_FILES=(\[[\s\S]*?\]);/)||[])[1];
 assert(listSrc,'APP_FILES not found');
 const files=eval(listSrc);
-const required=['./letter-tracing-3d.js','./nepali-strokes.js','./vendor/three/three.module.min.js','./vendor/three/three.core.min.js','./vendor/three/LICENSE.txt','./english-himalaya-games.js','./nepali-games.js','./games.html','./game-kit.js'];
+const required=['./three-kit.js','./letter-tracing-3d.js','./nepali-strokes.js','./vendor/three/three.module.min.js','./vendor/three/three.core.min.js','./vendor/three/LICENSE.txt','./english-himalaya-games.js','./nepali-games.js','./games.html','./game-kit.js'];
 for(const f of required)assert(files.includes(f),'precache is missing '+f);
 for(const f of files){
  if(f==='./')continue;
@@ -21,6 +21,8 @@ for(const f of files){
 const mod=fs.readFileSync('vendor/three/three.module.min.js','utf8');
 assert(/from"\.\/three\.core\.min\.js"/.test(mod),'three.module.min.js should import ./three.core.min.js');
 // The game loads Three.js with this exact path; it must match the cached file.
+const kit=fs.readFileSync('three-kit.js','utf8');
+assert(kit.includes("const THREE_URL='./vendor/three/three.module.min.js'"),'three-kit must load the vendored module path');
 const game=fs.readFileSync('letter-tracing-3d.js','utf8');
-assert(game.includes("const THREE_URL='./vendor/three/three.module.min.js'"),'game must load the vendored module path');
+assert(game.includes('BalThreeKit.load()'),'the game must load Three.js through the shared kit');
 console.log('PASS: offline cache: '+version+' lists the 3D game, Three.js (module + core + license) and all '+files.length+' precache entries exist.');

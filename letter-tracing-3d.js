@@ -9,7 +9,6 @@
 (function(root){
 'use strict';
 const K=root.BalGameKit;
-const THREE_URL='./vendor/three/three.module.min.js';
 const MODES=['en-trace-3d','ne-trace-3d'];
 
 /* ---- Stroke data: normalised coordinates in a 0..1 box, y pointing down. ---- */
@@ -132,14 +131,9 @@ function canvas2D(host,onPointer){
  };
 }
 function webgl3D(THREE,host,onPointer){
- const wrap=document.createElement('div');wrap.className='t3-wrap';host.append(wrap);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(root.devicePixelRatio||1,2));
- renderer.setClearColor(0xeaf6ff,1);
- const canvas=renderer.domElement;canvas.className='t3-canvas';canvas.setAttribute('role','img');canvas.style.touchAction='none';
- wrap.append(canvas);
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(40,4/3,0.1,50);camera.position.set(0,0,4.2);camera.lookAt(0,0,0);
+ /* Renderer, canvas, camera and scene come from the shared three-kit.js. */
+ const stage=root.BalThreeKit.createStage(THREE,host,{bg:0xeaf6ff,fov:40,camZ:4.2});
+ const {wrap,canvas,renderer,scene,camera,resize}=stage;
  scene.add(new THREE.HemisphereLight(0xffffff,0x8899bb,1.0));
  const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(2,3,4);scene.add(sun);
  const board=new THREE.Group();scene.add(board);
@@ -152,21 +146,8 @@ function webgl3D(THREE,host,onPointer){
  const slab=new THREE.Mesh(slabGeo,new THREE.MeshStandardMaterial({color:0xfff7e6,roughness:0.6}));
  slab.position.z=-bd/2;
  board.add(slab);
- /* Low-poly Himalayan scenery behind the board: snowy peaks and clouds that drift slowly. */
- const scenery=new THREE.Group();scene.add(scenery);
- const peakGeo=new THREE.ConeGeometry(0.55,1.1,5),snowGeo=new THREE.ConeGeometry(0.22,0.38,5);
- const peakMat=new THREE.MeshStandardMaterial({color:0x7aa6c8,roughness:0.9,flatShading:true}),snowMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7,flatShading:true});
- const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.9});
- [[-1.9,-0.55,-1.4,1.0],[1.85,-0.7,-1.6,1.2],[0.2,-0.9,-1.9,0.8]].forEach(([x,y,z,k])=>{
-  const pk=new THREE.Mesh(peakGeo,peakMat);pk.position.set(x,y,z);pk.scale.setScalar(k);
-  const sn=new THREE.Mesh(snowGeo,snowMat);sn.position.set(x,y+0.6*k,z);sn.scale.setScalar(k);
-  scenery.add(pk,sn);
- });
- const cloudGeo=new THREE.SphereGeometry(0.28,7,5);
- const clouds=[[-1.2,1.1,-1.8],[1.0,1.25,-2.1],[1.9,0.3,-1.7]].map(([x,y,z])=>{
-  const g=new THREE.Group();[[0,0,0,1],[0.24,0.05,0,0.75],[-0.24,0.03,0,0.7]].forEach(([dx,dy,dz,k])=>{const m=new THREE.Mesh(cloudGeo,cloudMat);m.position.set(dx,dy,dz);m.scale.setScalar(k);g.add(m)});
-  g.position.set(x,y,z);scenery.add(g);return g;
- });
+ /* Low-poly Himalayan scenery behind the board (shared with other 3D games). */
+ const sceneryKit=root.BalThreeKit.scenery(THREE,scene,-1.5);
  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),new THREE.LineBasicMaterial({color:0x7ec8ff}));
  board.add(edge);
  const Z=0.07,S=1.6;
@@ -199,11 +180,6 @@ function webgl3D(THREE,host,onPointer){
  scene.add(burst);let burstT=-1;
  const raycaster=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),-Z),hit=new THREE.Vector3();
  onPointer(canvas);
- function resize(){
-  const w=wrap.clientWidth||640,h=Math.round(w*3/4);
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
- }
- resize();
  return{
   kind:'3d',
   resize,
@@ -240,8 +216,7 @@ function webgl3D(THREE,host,onPointer){
    });
    board.position.y=Math.sin(t*1.2)*0.04;board.rotation.x=-0.1+Math.sin(t*0.7)*0.02;
    // Slow drift for the scenery; the glow of the path breathes in time with it.
-   scenery.rotation.y=Math.sin(t*0.3)*0.05;
-   clouds.forEach((g,i)=>{g.position.x+=Math.sin(t*0.2+i)*0.0005});
+   sceneryKit.update(t);
    strokeGroup.children.forEach(m=>{if(m.material&&m.material.emissive)m.material.emissiveIntensity=0.8+0.4*Math.sin(t*2)});
    if(st.finger){
     const p=toWorld(st.finger.u,st.finger.v);
@@ -265,11 +240,9 @@ function webgl3D(THREE,host,onPointer){
    renderer.render(scene,camera);
   },
   dispose(){
-   renderer.dispose();
    [dotGeo,trailGeo,burstGeo].forEach(g=>g.dispose());
-scene.traverse(o=>{if(o.geometry&&o.geometry!==dotGeo&&o.geometry.dispose)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});
    Object.values(dotMats).forEach(m=>m.dispose());
-   wrap.remove();
+   stage.dispose();
   }
  };
 }
@@ -362,13 +335,10 @@ view.draw({strokes:tracker?tracker.strokes:[],
  }
  /* Load Three.js only now. Any failure falls back to the 2D canvas, so the game always plays. */
  const startBackend=async()=>{
-  const hasGL=(()=>{try{const cv=document.createElement('canvas');return Boolean(cv.getContext&&(cv.getContext('webgl2')||cv.getContext('webgl')))}catch{return false}})();
-
-  if(hasGL){
+  if(root.BalThreeKit.hasWebGL()){
    try{
-    /* Tests can supply a stand-in for the module through loadThree; the browser uses the real vendored file. */
-    const load=(root.BalLetterTracing3D&&root.BalLetterTracing3D.loadThree)||(()=>import(THREE_URL));
-    const THREE=await load();
+    /* Tests can supply a stand-in for the module through BalThreeKit.loadThree; the browser uses the vendored file. */
+    const THREE=await root.BalThreeKit.load();
     if(cancelled)return;
     return webgl3D(THREE,host,onPointer);
    }catch(err){/* fall through to 2D */}
