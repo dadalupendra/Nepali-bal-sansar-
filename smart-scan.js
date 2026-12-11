@@ -6,110 +6,26 @@
 'use strict';
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
-const PDF_LIMIT_CHOICES = [5, 10, 20, 40];
-const MAX_PAGES = 40;
+const PDF_LIMIT_CHOICES = [5, 10, 20, 50, 100];
+const MAX_PAGES = 100;
 const OCR_MIN_WIDTH = 1400;
 const CAMERA_MAX_SIDE = 2000;
 const VERSION_PREFIX = 'nepali-bal-sansar-';
 
 const $ = id => document.getElementById(id);
-const L = {
-  ne: {
-    pageNo: 'पृष्ठ', remove: 'हटाउनुहोस्', up: 'माथि', down: 'तल', rotate: 'घुमाउनुहोस्', rescan: 'फेरि स्क्यान', crop: 'काट्नुहोस्',
-    bright: 'उज्यालो', contrast: 'कन्ट्रास्ट', cropT: 'माथिबाट काट्नुहोस्', cropB: 'तलबाट काट्नुहोस्', cropL: 'बायाँबाट काट्नुहोस्', cropR: 'दायाँबाट काट्नुहोस्',
-    tooMany: 'एकपटकमा {n} वटासम्म मात्र राख्न सकिन्छ।', tooBig: 'फाइल धेरै ठूलो छ (१५ MB सम्म)।', badType: 'यो फाइल प्रकार समर्थित छैन।',
-    pdfFail: 'PDF पढ्न सकिएन। फाइल बिग्रिएको वा पासवर्ड लगाइएको हुन सक्छ।', imgFail: 'यो फोटो पढ्न सकिएन।',
-    pdfOnePerTime: 'एकपटक एउटै PDF छान्नुहोस्। बाँकी फाइलहरू छोडिए।', pdfInfo: 'यो PDF मा {n} पृष्ठ छन्। छान्नुहोस् (अधिकतम {m})।',
-    pdfRangeBad: 'पृष्ठ नम्बर मिलेन। उदाहरण: 1-3, 5 (PDF मा {n} पृष्ठसम्म)।', pdfRangeLimit: 'एकपटकमा अधिकतम {m} पृष्ठ मात्र।',
-    pdfKept: 'मूल PDF परिवर्तन गरिएको छैन।',
-    loading: 'लोड हुँदैछ…', none: 'अहिलेसम्म कुनै पृष्ठ छैन।', noText: 'कुनै पाठ भेटिएन। फोटो फेरि खिच्नुहोस्।',
-    ocrProgress: 'पृष्ठ {i} / {n} पढ्दै… ({lang})', ocrDone: 'पढाइ सकियो। ⚠ लाइन जाँच गर्नुहोस्।',
-    ocrLoadFail: 'भाषा डाटा डाउनलोड हुन सकेन। इन्टरनेट जडान गरेर फेरि प्रयास गर्नुहोस्। (OCR ले भाषा फाइल खोज्न सकेन)',
-    ocrLangFiles: 'फाइल {files} अफलाइनका लागि तयार छन्।',
-    noQ: 'कुनै प्रश्न भेटिएन। पाठ सच्याएर फेरि प्रयास गर्नुहोस्।', solving: 'उत्तर निकाल्दै…', solved: 'उत्तर तयार छ।',
-    qCount: '{n} वटा प्रश्न भेटियो।',
-    finalLabel: 'अन्तिम उत्तर', stepsLabel: 'चरणहरू', conceptsLabel: 'मुख्य अवधारणा', original: 'मूल प्रश्न', lowLabel: 'OCR ले स्पष्ट पढ्न सकेन',
-    sheetTitle: 'AI Smart Scan & Solve — उत्तर पत्र', sheetDate: 'मिति', sheetNote: 'यो उत्तर यही उपकरणमा तयार भएको हो। जाँच गर्न आमाबाबु वा शिक्षकलाई देखाउनुहोस्।',
-    prev: '← अघिल्लो', next: 'अर्को →', pos: '{i} / {n}', explain: 'चरण देखाउनुहोस्', cleared: 'सबै हटाइयो।',
-    wrong: 'अन्य विकल्प', pdfLoading: 'PDF पढ्दै…', pdfPage: 'PDF पृष्ठ {i} / {n} तयार हुँदैछ…',
-    phase: { idle: 'तयार', uploading: 'अपलोड हुँदैछ', loadingOcr: 'OCR लोड हुँदैछ', extracting: 'पाठ निकाल्दै', processingAi: 'AI प्रशोधन', solving: 'उत्तर निकाल्दै', completed: 'सकियो', failed: 'असफल' },
-    cropInfo: 'काटिएको भाग: माथि {t}%, तल {b}%, बायाँ {l}%, दायाँ {r}%',
-    camNoApi: 'यो ब्राउजरले क्यामेरा खोल्न सक्दैन। "Scan Paper" वा Upload Image प्रयोग गर्नुहोस्।',
-    camDenied: 'क्यामेरा अनुमति दिइएन। ब्राउजरको सेटिङमा क्यामेरा अनुमति दिनुहोस्, वा फोटो अपलोड गर्नुहोस्।',
-    camNone: 'यो उपकरणमा क्यामेरा भेटिएन। फोटो अपलोड गर्नुहोस्।', camBusy: 'क्यामेरा अर्को एपले प्रयोगमा छ। अर्को एप बन्द गरेर फेरि प्रयास गर्नुहोस्।',
-    camFail: 'क्यामेरा खुलेन। फोटो अपलोड गर्नुहोस्।', camOn: 'क्यामेरा तयार छ। फोटो खिच्नुहोस्।', camCaptured: 'फोटो हेर्नुहोस्। राख्न "Use photo" वा फेरि "Retake" थिच्नुहोस्।',
-    camNotReady: 'क्यामेरा अझै तयार छैन। केही सेकेन्ड पर्खनुहोस्।', camAdded: 'फोटो थपियो।',
-    netOn: '🌐 इन्टरनेट जडान छ', netOff: '📴 अफलाइन: तयार भएका फाइलले काम गर्छ',
-    cacheReady: '✅ अफलाइन तयार: {lang}', cacheMissing: '⬇️ पहिलो पटक इन्टरनेट चाहिन्छ: {lang}',
-    cacheNone: 'Offline भण्डारण उपलब्ध छैन।',
-    uncHead: 'शंकास्पद शब्दहरू', uncEmpty: 'कुनै शंकास्पद शब्द छैन।', uncReplace: 'बदल्नुहोस्', uncNotFound: 'यो शब्द पाठमा फेला परेन।',
-    dupNote: 'यस्तै {n} वटा प्रश्न दोहोरिएका छन्; तिनलाई गणना गरिएको छैन।',
-    aiChecking: 'AI सहायक जाँच हुँदैछ…', aiNoWebgpu: 'यो ब्राउजरमा WebGPU छैन, त्यसैले AI सहायक चल्दैन। गणित र MCQ गणनाले काम गर्छ। कुनै पनि उत्तर अनुमानले दिइँदैन।',
-    aiNoAdapter: 'WebGPU छ, तर यो उपकरणको ग्राफिक्स कार्डले सहयोग गरेन। AI सहायक बन्द छ; गणनाका उत्तर उपलब्ध छन्।',
-    aiReady: '✅ AI सहायक तयार छ। यो उपकरणमा मोडेल चल्छ।', aiF16: 'यो उपकरणमा shader-f16 छैन; 1.5B मोडेल उपलब्ध छैन।',
-    aiLoad: 'मोडेल डाउनलोड/लोड हुँदैछ…', aiDownloading: 'मोडेल डाउनलोड हुँदैछ: {p}%', aiError: 'AI मोडेल लोड हुन सकेन: {msg}। इन्टरनेट वा मेमोरी जाँच गर्नुहोस्।',
-    aiStopped: 'AI बन्द गरियो। मेमोरी खाली भयो।', aiOff: 'AI बन्द छ।', aiBusy: 'AI अहिले काम गर्दैछ। केही पर्खनुहोस्।',
-    aiAsk: '🤖 AI सँग सोध्नुहोस्', aiLabel: 'AI सुझाव (गणकले जाँचेको होइन)', aiNote: 'यो AI सुझाव हो, जाँचिएको उत्तर होइन। आमाबाबु वा शिक्षकले जाँच्नुहोस्।',
-    aiNeedReady: 'पहिले AI सहायक लोड गर्नुहोस्।', aiNoAnswerLine: 'AI ले अन्तिम उत्तर स्पष्ट रूपमा दिएन।',
-    aiNeedMB: 'पहिलो पटक लगभग {mb} MB डाउनलोड हुन सक्छ।'
-  },
-  en: {
-    pageNo: 'Page', remove: 'Remove', up: 'Up', down: 'Down', rotate: 'Rotate', rescan: 'Scan again', crop: 'Crop',
-    bright: 'Brightness', contrast: 'Contrast', cropT: 'Crop top', cropB: 'Crop bottom', cropL: 'Crop left', cropR: 'Crop right',
-    tooMany: 'You can add up to {n} pages at a time.', tooBig: 'This file is too large (up to 15 MB).', badType: 'This file type is not supported.',
-    pdfFail: 'Could not read this PDF. It may be damaged or password-protected.', imgFail: 'Could not read this image.',
-    pdfOnePerTime: 'Please choose one PDF at a time. The other files were skipped.', pdfInfo: 'This PDF has {n} pages. Choose up to {m}.',
-    pdfRangeBad: 'Page numbers not understood. Example: 1-3, 5 (PDF has {n} pages).', pdfRangeLimit: 'You can read up to {m} pages at a time.',
-    pdfKept: 'The original PDF is not changed.',
-    loading: 'Loading…', none: 'No pages yet.', noText: 'No text found. Please take the photo again.',
-    ocrProgress: 'Reading page {i} of {n} ({lang})…', ocrDone: 'Reading finished. Check the lines marked ⚠.',
-    ocrLoadFail: 'Language data could not be downloaded. Connect to the internet once and try again. (OCR could not fetch the language file.)',
-    ocrLangFiles: 'Files ready for offline use: {files}.',
-    noQ: 'No questions found. Edit the text and try again.', solving: 'Working out answers…', solved: 'Answers are ready.',
-    qCount: '{n} question(s) found.',
-    finalLabel: 'Final answer', stepsLabel: 'Steps', conceptsLabel: 'Key idea', original: 'Original question', lowLabel: 'OCR was not sure about this line',
-    sheetTitle: 'AI Smart Scan & Solve — Answer sheet', sheetDate: 'Date', sheetNote: 'These answers were made on this device. Ask a parent or teacher to check them.',
-    prev: '← Previous', next: 'Next →', pos: '{i} / {n}', explain: 'Explain Answer', cleared: 'Everything was cleared.',
-    wrong: 'Other options', pdfLoading: 'Reading PDF…', pdfPage: 'Preparing PDF page {i} of {n}…',
-    phase: { idle: 'Ready', uploading: 'Uploading', loadingOcr: 'Loading OCR', extracting: 'Extracting text', processingAi: 'Processing AI', solving: 'Solving', completed: 'Completed', failed: 'Failed' },
-    cropInfo: 'Cropped area: top {t}%, bottom {b}%, left {l}%, right {r}%',
-    camNoApi: 'This browser cannot open the camera. Use "Scan Paper" or Upload Image.',
-    camDenied: 'Camera permission was not allowed. Allow the camera in browser settings, or upload a photo.',
-    camNone: 'No camera was found on this device. Please upload a photo.', camBusy: 'The camera is being used by another app. Close it and try again.',
-    camFail: 'The camera could not start. Please upload a photo.', camOn: 'Camera is ready. Take the photo.', camCaptured: 'Check the photo. Press "Use photo" to keep it, or "Retake".',
-    camNotReady: 'The camera is not ready yet. Wait a moment.', camAdded: 'Photo added.',
-    netOn: '🌐 Online (only files are downloaded)', netOff: '📴 Offline: files already saved on this device are used',
-    cacheReady: '✅ Ready offline: {lang}', cacheMissing: '⬇️ Needs internet the first time: {lang}',
-    cacheNone: 'Offline storage is not available in this browser.',
-    uncHead: 'Uncertain words', uncEmpty: 'No uncertain words.', uncReplace: 'Replace', uncNotFound: 'This word was not found in the text.',
-    dupNote: 'Found {n} repeated question(s); they are not counted.',
-    aiChecking: 'Checking the AI helper…', aiNoWebgpu: 'This browser has no WebGPU, so the AI helper cannot run. Maths and multiple-choice answers still work. No answer is guessed.',
-    aiNoAdapter: 'WebGPU exists, but this device\'s graphics did not provide an adapter. The AI helper is off; calculated answers still work.',
-    aiReady: '✅ AI helper is ready. The model runs on this device.', aiF16: 'This device has no shader-f16; the 1.5B model is not available.',
-    aiLoad: 'Downloading / loading the model…', aiDownloading: 'Downloading model: {p}%', aiError: 'The AI model could not load: {msg}. Check the internet connection and device memory.',
-    aiStopped: 'AI stopped and memory was freed.', aiOff: 'AI is off.', aiBusy: 'AI is busy. Please wait.',
-    aiAsk: '🤖 Ask AI', aiLabel: 'AI suggestion (not checked by the calculator)', aiNote: 'This is an AI suggestion, not a checked answer. A parent or teacher should check it.',
-    aiNeedReady: 'Load the AI helper first.', aiNoAnswerLine: 'The AI did not give a clear final answer.',
-    aiNeedMB: 'The first download may be about {mb} MB.'
-  }
-};
-
 const OCR_FILE_LABEL = { ne: 'नेपाली', en: 'English', hi: 'हिन्दी', ja: '日本語', ko: '한국어', zh: '中文' };
 
 const state = {
   pages: [], nextId: 1, texts: [], questions: [], results: [], current: 0,
   lang: 'ne', resultLang: 'ne', ocrLang: 'ne', ui: 'ne', busy: false, workers: {}, uncertain: [],
+  phase: { key: 'idle', detail: '', pct: null }, stopRequested: false, enhancedCount: 0,
   pdfPending: null, pdfDoc: null, pdfjs: null,
   live: { stream: null, captured: null, facing: 'environment' },
   ai: { engine: null, status: 'off', model: null, busy: false, cap: null }
 };
 
-function t(key, vars){
-  const dict = L[state.ui] || L.ne;
-  let s = dict[key] !== undefined ? dict[key] : (L.ne[key] !== undefined ? L.ne[key] : key);
-  if (vars) Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
-  return s;
-}
+/* Interface text comes from smart-ui-i18n.js in the page language (state.ui), not the answer language. */
+function t(key, vars){ return BalSmartI18n.t(state.ui, key, vars); }
 function setStatus(id, msg){ $(id).textContent = msg || ''; }
 function el(tag, attrs, children){
   const n = document.createElement(tag);
@@ -127,6 +43,7 @@ function yieldFrame(){ return new Promise(r => setTimeout(r, 0)); }
 
 /* Progress states: Uploading, Loading OCR, Extracting Text, Processing AI, Solving, Completed, Failed. */
 function setPhase(key, detail, pct){
+  state.phase = { key, detail: detail || '', pct: pct === undefined ? null : pct };
   const p = t('phase')[key] || key;
   $('ss-phase').textContent = p + (detail ? ' — ' + detail : '');
   const bar = $('ss-progress');
@@ -145,7 +62,7 @@ function canvasFrom(source, maxSide){
 }
 /* Output size after crop and rotation (before any enlargement). */
 function baseSize(page){
-  const src = page.source;
+  const src = srcOf(page);
   const cw = Math.max(1, Math.round(src.width * (100 - page.crop.l - page.crop.r) / 100));
   const ch = Math.max(1, Math.round(src.height * (100 - page.crop.t - page.crop.b) / 100));
   const swap = page.rotation % 360 === 90 || page.rotation % 360 === 270;
@@ -154,7 +71,7 @@ function baseSize(page){
 /* Crop, rotate and adjust brightness/contrast. scale > 1 enlarges small text for OCR.
    The original upload (page.source) is never changed. */
 function renderPage(page, scale){
-  const src = page.source, k = scale || 1;
+  const src = srcOf(page), k = scale || 1;
   const cx = Math.round(src.width * page.crop.l / 100), cy = Math.round(src.height * page.crop.t / 100);
   const cw = Math.max(1, Math.round(src.width * (100 - page.crop.l - page.crop.r) / 100));
   const ch = Math.max(1, Math.round(src.height * (100 - page.crop.t - page.crop.b) / 100));
@@ -184,7 +101,18 @@ function renderPage(page, scale){
   g.putImageData(img, 0, 0);
   return out;
 }
-function previewCanvas(page){ return renderPage(page, Math.min(1, 900 / Math.max(page.source.width, page.source.height))); }
+function previewCanvas(page){ return renderPage(page, Math.min(1, 900 / Math.max(srcOf(page).width, srcOf(page).height))); }
+
+/* Page storage: each page keeps a JPEG copy and a small thumbnail. The full picture is decoded only when it is
+   needed (crop, OCR) and released again after OCR, so long PDFs do not keep hundreds of large canvases in memory. */
+function srcOf(page){ return page.source || page.thumb; }
+async function ensureSource(page){
+  if (page.source || !page.blob) return page.source || page.thumb;
+  const bmp = await createImageBitmap(page.blob);
+  page.source = canvasFrom(bmp, 2600);
+  return page.source;
+}
+function releaseSource(page){ if (page.blob) page.source = null; }
 
 /* ---------- loading files ---------- */
 async function loadImageFile(file){
@@ -235,6 +163,7 @@ async function readPdfPages(){
   try {
     const n = parsed.pages.length;
     for (let k = 0; k < n; k++){
+      if (state.stopRequested){ setStatus('ss-load-msg', t('pdfStopped')); break; }
       const pageNo = parsed.pages[k];
       setPhase('uploading', t('pdfPage', { i: k + 1, n }), Math.round((k / n) * 100));
       setStatus('ss-load-msg', t('pdfLoading'));
@@ -245,7 +174,7 @@ async function readPdfPages(){
       const c = document.createElement('canvas');
       c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      addPage(c, pending.name + ' · ' + pageNo);
+      await addPage(c, pending.name + ' · ' + pageNo);
       await yieldFrame();
     }
     setStatus('ss-load-msg', t('pdfKept'));
@@ -257,11 +186,12 @@ async function readPdfPages(){
     setStatus('ss-load-msg', e.message || t('pdfFail'));
     setPhase('failed', e.message || '');
   } finally {
-    state.busy = false; renderPages();
+    state.busy = false; state.stopRequested = false; renderPages();
   }
 }
-function addPage(source, name){
-  state.pages.push({ id: state.nextId++, name, source, rotation: 0, brightness: 100, contrast: 100, crop: { t: 0, b: 0, l: 0, r: 0 }, text: null });
+async function addPage(source, name){
+  const blob = await new Promise(r => source.toBlob(r, 'image/jpeg', 0.92));
+  state.pages.push({ id: state.nextId++, name, source: null, blob, thumb: canvasFrom(source, 320), rotation: 0, brightness: 100, contrast: 100, crop: { t: 0, b: 0, l: 0, r: 0 }, text: null });
 }
 
 async function handleFiles(files, kind){
@@ -277,7 +207,7 @@ async function handleFiles(files, kind){
       if (state.pages.length >= MAX_PAGES){ setStatus('ss-load-msg', t('tooMany', { n: MAX_PAGES })); break; }
       setPhase('uploading', file.name);
       const c = await loadImageFile(file);
-      addPage(c, file.name || ('Photo ' + state.nextId));
+      await addPage(c, file.name || ('Photo ' + state.nextId));
     }
     if (pdfs.length){
       state.busy = false;
@@ -357,9 +287,9 @@ function captureFrame(){
   showLiveView(true);
   $('ss-live-msg').textContent = t('camCaptured');
 }
-function useCaptured(){
+async function useCaptured(){
   if (!state.live.captured) return;
-  addPage(state.live.captured, 'Camera ' + state.nextId);
+  await addPage(state.live.captured, 'Camera ' + state.nextId);
   state.live.captured = null;
   showLiveView(true);
   $('ss-live-msg').textContent = t('camAdded');
@@ -420,14 +350,21 @@ function refreshPage(page, cv){
   cv.width = pv.width; cv.height = pv.height;
   cv.getContext('2d').drawImage(pv, 0, 0);
 }
-function openCrop(page, cv){
+async function openCrop(page, cv){
+  await ensureSource(page);
   if (!window.BalSmartCrop) return;
   window.BalSmartCrop.open({
     page,
     t: t,
     sourceCanvas: p => p.source,
-    previewCanvas: (p, rot, crop) => renderPage(Object.assign({}, p, { rotation: rot, crop }), Math.min(1, 700 / Math.max(p.source.width, p.source.height))),
-    onApply: (crop, rot) => { page.crop = crop; page.rotation = rot; state.texts = []; resetAnswers(false); refreshPage(page, cv); renderPages(); setStatus('ss-ocr-status', ''); }
+    previewCanvas: (p, rot, crop) => renderPage(Object.assign({}, p, { rotation: rot, crop }), Math.min(1, 700 / Math.max(srcOf(p).width, srcOf(p).height))),
+    onApply: (crop, rot) => {
+      page.crop = crop; page.rotation = rot; state.texts = []; resetAnswers(false);
+      /* release the full picture first so the card preview is drawn from the thumbnail, as before cropping */
+      releaseSource(page);
+      refreshPage(page, cv); renderPages(); setStatus('ss-ocr-status', '');
+    },
+    onClose: () => releaseSource(page)
   });
 }
 function move(idx, dir){
@@ -472,41 +409,75 @@ async function ensureWorkers(plan){
     throw new Error(t('ocrLoadFail'));
   }
 }
+/* One image through the OCR passes. Returns the lines (in reading order) and the primary pass's uncertain words. */
+async function recognizeImage(img, workers){
+  const ra = await workers.primary.recognize(img, {}, { blocks: true });
+  const uncertain = BalSmartOcr.uncertainWords(ra.data);
+  if (workers.secondary){
+    const rb = await workers.secondary.recognize(img, {}, { blocks: true });
+    return { lines: BalSmartOcr.combineLines(BalSmartOcr.linesFromResult(ra.data), BalSmartOcr.linesFromResult(rb.data)), uncertain };
+  }
+  const lines = BalSmartOcr.linesFromResult(ra.data).map(l => ({ text: l.text, conf: l.conf, y0: l.bbox.y0, source: 'primary', low: l.conf < BalSmartOcr.LOW_CONFIDENCE }));
+  return { lines, uncertain };
+}
+function meanConf(lines){ return lines.length ? lines.reduce((s, l) => s + l.conf, 0) / lines.length : 0; }
+/* Photo improvement (checkbox ss-pre). Only for photos that look blurry, dark, washed out or over-bright.
+   Both readings are compared by mean OCR confidence and the better one is kept, so a bad enhancement
+   can never replace a good reading. Returns { text, uncertain, enhanced }. enhanced = true when the improved reading won. */
 async function ocrPage(page, workers){
   const base = baseSize(page);
   const scale = Math.max(1, Math.min(2, OCR_MIN_WIDTH / Math.max(1, Math.min(base.w, base.h))));
   const img = renderPage(page, scale);
-  const ra = await workers.primary.recognize(img, {}, { blocks: true });
-  let lines;
-  if (workers.secondary){
-    const rb = await workers.secondary.recognize(img, {}, { blocks: true });
-    lines = BalSmartOcr.combineLines(BalSmartOcr.linesFromResult(ra.data), BalSmartOcr.linesFromResult(rb.data));
-  } else {
-    lines = BalSmartOcr.linesFromResult(ra.data).map(l => ({ text: l.text, conf: l.conf, y0: l.bbox.y0, source: 'primary', low: l.conf < BalSmartOcr.LOW_CONFIDENCE }));
+  const original = await recognizeImage(img, workers);
+  let best = original, enhanced = false;
+  const improve = $('ss-pre') ? $('ss-pre').checked : true;
+  if (improve){
+    const ctx = img.getContext('2d');
+    const data = ctx.getImageData(0, 0, img.width, img.height).data;
+    const q = BalSmartPre.quality(BalSmartPre.toGray(data, img.width, img.height), img.width, img.height);
+    if (BalSmartPre.needsPreprocessing(q)){
+      const pre = BalSmartPre.preprocess(data, img.width, img.height, { binarize: true });
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      c.getContext('2d').putImageData(new ImageData(pre.rgba, img.width, img.height), 0, 0);
+      const trial = await recognizeImage(c, workers);
+      if (meanConf(trial.lines) > meanConf(original.lines)){ best = trial; enhanced = true; }
+    }
   }
-  return { text: BalSmartOcr.toEditorText(lines), uncertain: BalSmartOcr.uncertainWords(ra.data) };
+  return { text: BalSmartOcr.toEditorText(best.lines), uncertain: best.uncertain, enhanced };
 }
 async function extractAll(){
   if (state.busy || !state.pages.length) return;
   const plan = BalSmartOcr.ocrPlan(state.ocrLang) || BalSmartOcr.ocrPlan('ne');
   state.busy = true; updateButtons();
+  state.stopRequested = false;
+  $('ss-ocr-stop').hidden = false;
   resetAnswers(true);
   try {
     setPhase('loadingOcr', t('ocrLangFiles', { files: plan.files.join(', ') }), 0);
     setStatus('ss-ocr-status', t('loading'));
     const workers = await ensureWorkers(plan);
-    state.texts = []; state.uncertain = [];
+    state.texts = []; state.uncertain = []; state.enhancedCount = 0;
     setPhase('extracting', '', 0);
     for (let i = 0; i < state.pages.length; i++){
+      if (state.stopRequested) break;
       setStatus('ss-ocr-status', t('ocrProgress', { i: i + 1, n: state.pages.length, lang: langLabel(state.ocrLang) }));
       setPhase('extracting', (i + 1) + ' / ' + state.pages.length, Math.round((i / state.pages.length) * 100));
+      await ensureSource(state.pages[i]);
       const r = await ocrPage(state.pages[i], workers);
+      releaseSource(state.pages[i]);
       state.texts.push(r.text);
       state.uncertain.push(r.uncertain);
+      if (r.enhanced) state.enhancedCount = (state.enhancedCount || 0) + 1;
       await yieldFrame();
     }
-    setStatus('ss-ocr-status', t('ocrDone'));
-    setPhase('completed', '', 100);
+    if (state.stopRequested){
+      setStatus('ss-ocr-status', t('ocrStopped'));
+      setPhase('stopped', state.texts.length + ' / ' + state.pages.length, 100);
+    } else {
+      setStatus('ss-ocr-status', t('ocrDone') + (state.enhancedCount ? ' ' + t('preUsed', { n: state.enhancedCount }) : ''));
+      setPhase('completed', '', 100);
+    }
     renderTexts();
     resplit();
     refreshCacheStatus();
@@ -514,7 +485,7 @@ async function extractAll(){
     setStatus('ss-ocr-status', (e && e.message) || t('ocrLoadFail'));
     setPhase('failed', (e && e.message) || '');
   } finally {
-    state.busy = false; updateButtons();
+    state.busy = false; state.stopRequested = false; $('ss-ocr-stop').hidden = true; updateButtons();
   }
 }
 async function rescanPage(idx){
@@ -525,7 +496,9 @@ async function rescanPage(idx){
     setPhase('loadingOcr', '', 0);
     const workers = await ensureWorkers(plan);
     setPhase('extracting', (idx + 1) + ' / ' + state.pages.length, 0);
+    await ensureSource(state.pages[idx]);
     const r = await ocrPage(state.pages[idx], workers);
+    releaseSource(state.pages[idx]);
     state.texts[idx] = r.text; state.uncertain[idx] = r.uncertain;
     renderTexts();
     resetAnswers(true);
@@ -588,7 +561,40 @@ function resplit(){
     setStatus('ss-solve-status', t('qCount', { n: state.questions.length - dups }) + (dups ? ' ' + t('dupNote', { n: dups }) : ''));
   }
   renderResults();
+  renderDups();
   updateButtons();
+}
+
+/* ---------- near-duplicate review ---------- */
+/* Likely duplicates (same numbers and words, small OCR differences) stay in the list until the user decides.
+   "Yes, repeated" leaves the question out of the count; "No, different" keeps it. Nothing is removed silently. */
+function renderDups(){
+  const box = $('ss-dups'), list = $('ss-dups-list');
+  list.innerHTML = '';
+  const pending = [];
+  state.questions.forEach((q, i) => { if (q.likely && q.userDup === null) pending.push(i); });
+  box.hidden = state.questions.length === 0;
+  pending.forEach(i => {
+    const q = state.questions[i];
+    list.appendChild(el('div', { class: 'ss-dup-row' }, [
+      el('p', { text: t('dupLine', { a: q.no, b: q.page, c: q.likely.no, d: q.likely.page, p: Math.round(q.likely.similarity * 100) }) }),
+      el('div', { class: 'ss-row' }, [
+        el('button', { type: 'button', class: 'primary', text: t('dupConfirm'), onclick: () => decideDup(i, true) }),
+        el('button', { type: 'button', class: 'secondary', text: t('dupReject'), onclick: () => decideDup(i, false) })
+      ])
+    ]));
+  });
+  const counted = state.questions.filter(q => !q.duplicate && q.userDup !== true).length;
+  const excluded = state.questions.length - counted;
+  $('ss-dups-count').textContent = state.questions.length ? t('dupsCount', { c: counted, d: excluded }) : '';
+}
+function decideDup(i, isDup){
+  state.questions[i].userDup = isDup;
+  if (state.results.length){
+    state.results = BalSmartSolve.solveAll(state.questions, state.resultLang);
+    renderResults();
+  }
+  renderDups();
 }
 
 /* ---------- solving and results ---------- */
@@ -653,6 +659,7 @@ function renderResults(){
     cardChildren.push(el('div', { class: 'ss-final', role: 'status' }, [el('span', { text: resLabels().final }), document.createTextNode(String(r.finalAnswer))]));
   }
   if (r.note) cardChildren.push(el('p', { class: 'ss-note', text: r.note }));
+  if (r.likely && r.status !== 'duplicate') cardChildren.push(el('p', { class: 'ss-note', text: '⚠ ' + r.likely.note }));
   if (explain && r.steps && r.steps.length){
     cardChildren.push(el('p', { class: 'muted', text: resLabels().steps }));
     cardChildren.push(el('ol', { class: 'ss-steps' }, r.steps.map(s => el('li', { text: s }))));
@@ -797,6 +804,7 @@ function answerSheetText(){
     if (r.aiBody) lines.push(t('aiLabel') + ': ' + r.aiBody);
     if (r.concepts && r.concepts.length) lines.push(lab.concepts + ': ' + r.concepts.join(' | '));
     if (r.note) lines.push('⚠ ' + r.note);
+    if (r.likely && r.status !== 'duplicate') lines.push('⚠ ' + r.likely.note);
     lines.push('');
   });
   return lines.join('\n');
@@ -855,8 +863,12 @@ function clearScan(){
 
 /* ---------- wiring ---------- */
 function init(){
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'ne';
-  state.ui = lang;
+  const html = document.documentElement.lang;
+  state.ui = BalSmartI18n.UI_LANGS.some(l => l.code === html) ? html : 'ne';
+  $('ss-ui').value = state.ui;
+  applyStaticText();
+  $('ss-ui').addEventListener('change', e => setUiLanguage(e.target.value));
+  $('ss-ocr-stop').addEventListener('click', () => { state.stopRequested = true; setStatus('ss-ocr-status', t('ocrStopped')); });
   $('ss-camera').addEventListener('change', e => handleFiles(e.target.files, 'camera'));
   $('ss-image').addEventListener('change', e => handleFiles(e.target.files, 'image'));
   $('ss-pdf').addEventListener('change', e => handleFiles(e.target.files, 'pdf'));
@@ -873,7 +885,10 @@ function init(){
   $('ss-live-close').addEventListener('click', () => stopCamera(true));
   window.addEventListener('pagehide', () => stopCamera(false));
   $('ss-pdf-read').addEventListener('click', readPdfPages);
-  $('ss-pdf-cancel').addEventListener('click', () => { state.pdfPending = null; $('ss-pdf-opts').hidden = true; });
+  $('ss-pdf-cancel').addEventListener('click', () => {
+    if (state.busy){ state.stopRequested = true; setStatus('ss-load-msg', t('pdfStopped')); return; }
+    state.pdfPending = null; $('ss-pdf-opts').hidden = true;
+  });
   $('ss-pdf-limit').addEventListener('change', () => {
     if (!state.pdfPending) return;
     const limit = Number($('ss-pdf-limit').value) || 10;
@@ -905,8 +920,28 @@ function init(){
   updateNet();
   refreshCacheStatus();
   setPhase('idle');
-  renderPages(); renderResults(); renderUncertain();
+  renderPages(); renderResults(); renderUncertain(); renderDups();
   initAi();
+}
+
+/* Page text: every element with data-i18n (or -html / -aria) is filled from smart-ui-i18n.js. */
+function applyStaticText(){
+  document.documentElement.lang = state.ui;
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-html]').forEach(n => { n.innerHTML = t(n.getAttribute('data-i18n-html')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(n => { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
+}
+/* Changing the page language redraws the page and all cards. Status lines written in the old language are
+   cleared; they are written again in the new language on the next action. The answer language is not changed. */
+function setUiLanguage(code){
+  if (BalSmartI18n.UI_LANGS.every(l => l.code !== code)) return;
+  state.ui = code;
+  applyStaticText();
+  ['ss-load-msg', 'ss-ocr-status', 'ss-solve-status', 'ss-ai-status', 'ss-live-msg', 'ss-crop-status'].forEach(id => setStatus(id, ''));
+  setPhase(state.phase.key, '', state.phase.pct);
+  renderPages(); renderTexts(); renderUncertain(); renderResults(); renderDups();
+  renderAiCap(); renderAiModels(); updateNet(); refreshCacheStatus();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

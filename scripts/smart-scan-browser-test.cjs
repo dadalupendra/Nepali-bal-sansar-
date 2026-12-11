@@ -114,6 +114,25 @@ async function main(){
   rec('repeated question is reported as 重複 and is not solved', /重複/.test(dupBadge) && (await page.locator('.ss-final').count()) === 0, dupBadge);
   await page.locator('#ss-lang').selectOption('ne');
 
+  /* page language Hindi: every static button changes, the answer language stays as it was */
+  await page.locator('#ss-ui').selectOption('hi');
+  const hiSolve = await page.locator('#ss-solve').textContent();
+  const hiExtract = await page.locator('#ss-extract').textContent();
+  rec('page language Hindi: buttons and page language attribute change', /सभी उत्तर/.test(hiSolve) && /प्रश्न निकालें/.test(hiExtract) && (await page.evaluate(() => document.documentElement.lang)) === 'hi', hiSolve.slice(0, 40));
+  rec('page language Hindi: no English button text left on the upload buttons', !/Scan Paper|Upload Image|Upload PDF/.test(await page.locator('#ss-camera').evaluate(() => document.querySelector('label[for="ss-camera"]').textContent)));
+  await page.locator('#ss-lang').selectOption('ne');
+  await page.locator('#ss-ui').selectOption('en');
+
+  /* likely duplicate (one OCR letter differs): shown for review, confirming removes it from the count */
+  await page.locator('textarea.ss-text').first().fill('1. Which animal gives us milk? (a) cow (b) pen\n2. Which animal gives us mlik? (a) cow (b) pen\n3. 25 + 38 = ?');
+  await page.locator('#ss-resplit').click();
+  rec('likely duplicate panel appears', await page.locator('#ss-dups').isVisible());
+  rec('review list shows one likely repeat with its match percentage', (await page.locator('#ss-dups-list .ss-dup-row').count()) === 1);
+  await page.locator('#ss-dups-list .ss-dup-row button.primary').first().click();
+  const dupCount = await page.locator('#ss-dups-count').textContent();
+  rec('confirmed repeat is excluded from the count', /2/.test(dupCount) && /1/.test(dupCount), dupCount);
+  rec('review list is empty after the decision', (await page.locator('#ss-dups-list .ss-dup-row').count()) === 0);
+
   /* AI helper panel: without WebGPU it must say so, and must not claim AI answers */
   rec('AI panel shows a capability message', (await page.locator('#ss-ai-cap').textContent()).length > 10, (await page.locator('#ss-ai-cap').textContent()).slice(0, 90));
   const gpuOk = await page.evaluate(async () => { try { return Boolean(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) { return false; } });
@@ -163,6 +182,8 @@ async function main(){
   rec('live camera starts (fake device)', /तयार|ready/i.test(camMsg), camMsg);
   await page.locator('#ss-live-capture').click();
   await page.locator('#ss-live-use').click();
+  /* adding the photo is asynchronous (JPEG encode), so wait for the card instead of counting at once */
+  await page.waitForFunction(() => document.querySelectorAll('.ss-page').length === 1, null, { timeout: 15000 }).catch(() => {});
   rec('captured camera photo becomes a page', (await pageCount(page)) === 1);
   await page.locator('#ss-live-close').click();
   rec('closing the camera hides the panel', await page.locator('#ss-live').isHidden());

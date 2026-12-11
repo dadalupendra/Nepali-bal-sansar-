@@ -163,6 +163,56 @@ const Q_START_MISREAD = /^\s*([¥¢§€£$%&*|!RrgSOIlBZ])\s*[.)।]\s*(.*)$/;
 const OPT_LINE = /^\s*\(?([a-dA-D]|[कखगघकख])\)\s*(.+)$/;
 const OPT_INLINE = /\(([a-dA-D]|[कखगघ])\)\s*([^()]+?)(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g;
 
+/* ---------- near-duplicate detection ---------- */
+const LIKELY_DUP = 0.9;
+/* Levenshtein similarity 0..1 (1 = identical). Strings are short (one question), so O(n*m) is fine. */
+function textSimilarity(a, b){
+  const m = a.length, n = b.length;
+  if (!m && !n) return 1;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++){
+    const cur = [i];
+    for (let j = 1; j <= n; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return 1 - prev[n] / Math.max(m, n);
+}
+/* Text used for comparison: Devanagari digits as ASCII, lower case, no spaces or punctuation.
+   Chandrabindu and anusvara are treated as the same (OCR often swaps them). */
+function compareKey(body){
+  return toAsciiDigits(body).replace(/[\u200c\u200d]/g, '').replace(/ँ/g, 'ं').toLowerCase()
+    .replace(/[\s.,।:;!?()\[\]{}\-–—'"“”‘’]+/g, '');
+}
+/* The unknown on the right of "=" is a placeholder on a question paper ("?", a blank, or a misread "7" or quote).
+   Duplicate checks ignore it, so "13 + 30 = ?" and "13 + 30 = \"" are the same question. Solving never uses this. */
+function dupBody(body){
+  return String(body).replace(/=\s*[?"'`_…\s]*7?[?"'`_…\s]*$/, '=');
+}
+/* Numbers and operators in order. Two questions can only be near-duplicates when these are identical,
+   so "25 + 38" and "25 + 83", or "7 + 6" and "7 × 6", are never merged. */
+function mathSignature(body){
+  const t = toAsciiDigits(body).replace(/[×✕]/g, '*').replace(/÷/g, '/').replace(/[–—−]/g, '-');
+  return (t.match(/\d+|[+\-*/=]/g) || []).join(' ');
+}
+
+/* Options (a) (b) ... either inline on one line or one per line, and the question stem without them. */
+function parseOptions(lines){
+  const body = lines.join(' ').replace(/\s+/g, ' ').trim();
+  const inline = [];
+  let mm; const re = new RegExp(OPT_INLINE.source, 'g');
+  while ((mm = re.exec(body))) inline.push({ label: mm[1].toLowerCase(), text: mm[2].trim() });
+  const lineOpts = [];
+  lines.forEach(l => {
+    const o = OPT_LINE.exec(l);
+    if (o) lineOpts.push({ label: o[1].toLowerCase(), text: o[2].trim() });
+  });
+  const options = inline.length >= 2 ? inline : lineOpts;
+  const stem = options.length ? body.replace(/\s*\([a-dA-D कखगघ]\)\s*[^()]+?(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g, ' ').replace(/\s+/g, ' ').trim() : body;
+  return { body, options, stem };
+}
+
 /* Split pages of OCR text into questions. pages: [{ page, text }] in paper order.
    Questions may continue onto the next page. Identical questions are kept but marked as duplicates
    and are not numbered or counted. */
@@ -197,7 +247,7 @@ function splitPages(pages){
   const seen = new Map();
   blocks.forEach(b => {
     const body = b.lines.join(' ');
-    b.key = toAsciiDigits(body).toLowerCase().replace(/[\s.,।:;!?()\[\]{}\-–—'"“”‘’]+/g, '');
+    b.key = compareKey(dupBody(body));
     const prev = b.key ? seen.get(b.key) : undefined;
     if (prev && (prev.page !== b.page || (b.no !== null && prev.no === b.no))){
       b.duplicate = true;
@@ -207,25 +257,36 @@ function splitPages(pages){
     }
   });
   numberQuestions(blocks.filter(b => !b.duplicate));
-  blocks.forEach(b => { if (b.duplicate){ b.header = false; b.no = null; } });
+  blocks.forEach(b => { if (b.duplicate){ b.printedNo = b.no; b.header = false; b.no = null; } });
   if (blocks.some(b => b.duplicate)){
     blocks.forEach(b => { if (b.duplicate){ b.dupNo = b.dupOf.no; b.dupPage = b.dupOf.page; } });
   }
+  /* likely duplicates: same numbers and operators, very similar words (small OCR errors, other numbering).
+     They stay in the list and are solved; the user confirms or rejects them. Nothing is removed here. */
+  const uniq = blocks.filter(b => !b.duplicate && !b.header && b.key);
+  uniq.forEach((b, i) => {
+    const pb = parseOptions(b.lines);
+    b.sig = mathSignature(dupBody(b.lines.join(' ')));
+    b.stemKey = compareKey(dupBody(pb.stem));
+    b.optKeys = pb.options.map(o => compareKey(o.text));
+    b.likely = null;
+    for (let j = 0; j < i; j++){
+      const a = uniq[j];
+      if (a.sig !== b.sig || a.stemKey.length < 12 || b.stemKey.length < 12) continue;
+      /* a changed option ("pen" -> "bag") makes a different question, so each option must also match */
+      if (a.optKeys.length !== b.optKeys.length) continue;
+      if (a.optKeys.some((k, n) => textSimilarity(k, b.optKeys[n]) < LIKELY_DUP)) continue;
+      const sim = textSimilarity(a.stemKey, b.stemKey);
+      if (sim >= LIKELY_DUP && (!b.likely || sim > b.likely.similarity)){
+        b.likely = { no: a.no, page: a.page, similarity: Math.round(sim * 100) / 100 };
+      }
+    }
+  });
   return blocks.filter(b => !b.header).map(q => {
-    const body = q.lines.join(' ').replace(/\s+/g, ' ').trim();
-    /* options inline, e.g. (a) cat (b) pen (c) dog; otherwise one option per line */
-    const inline = [];
-    let mm; const re = new RegExp(OPT_INLINE.source, 'g');
-    while ((mm = re.exec(body))) inline.push({ label: mm[1].toLowerCase(), text: mm[2].trim() });
-    const lineOpts = [];
-    q.lines.forEach(l => {
-      const o = OPT_LINE.exec(l);
-      if (o) lineOpts.push({ label: o[1].toLowerCase(), text: o[2].trim() });
-    });
-    const options = inline.length >= 2 ? inline : lineOpts;
-    const stem = options.length ? body.replace(/\s*\([a-dA-D कखगघ]\)\s*[^()]+?(?=\s*\([a-dA-D कखगघ]\)|\s*$)/g, ' ').replace(/\s+/g, ' ').trim() : body;
+    const { body, options, stem } = parseOptions(q.lines);
     return { no: q.no, printedNo: q.printedNo, numberCheck: Boolean(q.numberCheck), page: q.page,
       duplicate: Boolean(q.duplicate), dupNo: q.dupNo, dupPage: q.dupPage,
+      likely: q.likely || null, userDup: null,
       text: stem || body, options, raw: q.raw.join('\n'), lowConfidence: Boolean(q.low) };
   });
 }
@@ -278,6 +339,7 @@ const MSG = {
     },
     truth: 'यो कथन सही हो।', falsity: 'यो कथन गलत हो।', blankWord: 'खाली ठाउँको सङ्ख्या',
     blankSolved: 'खाली ठाउँको मान',
+    duplicateLikely: 'यो सम्भवतः {p} पृष्ठको प्रश्न {n} जस्तै हो। कृपया जाँच गर्नुहोस्।',
     duplicate: 'यो {p} पृष्ठको प्रश्न {n} सँग मिल्छ, त्यसैले यसलाई गणना गरिएको छैन र फेरि उत्तर दिइएको छैन।',
     trueLabel: 'सही', falseLabel: 'गलत',
     labels: { solved: '✅ उत्तर', check: '⚠ जाँच गर्नुहोस्', unresolved: '❔ निकाल्न सकिएन', ai: '🤖 AI सुझाव (जाँचिएको छैन)', final: 'अन्तिम उत्तर', steps: 'चरणहरू', concepts: 'मुख्य अवधारणा', original: 'मूल प्रश्न', page: 'पृष्ठ', duplicate: 'दोहोरिएको (गणना गरिएन)' }
@@ -301,6 +363,7 @@ const MSG = {
     },
     truth: 'This statement is true.', falsity: 'This statement is false.', blankWord: 'the missing number',
     blankSolved: 'the missing value',
+    duplicateLikely: 'Possibly the same as question {n} on page {p}. Please check it.',
     duplicate: 'This repeats question {n} on page {p}, so it is not counted or answered again.',
     trueLabel: 'True', falseLabel: 'False',
     labels: { solved: '✅ Answer', check: '⚠ Please check', unresolved: '❔ Not solved', ai: '🤖 AI suggestion (not checked)', final: 'Final answer', steps: 'Steps', concepts: 'Key idea', original: 'Original question', page: 'Page', duplicate: 'Repeated (not counted)' }
@@ -324,6 +387,7 @@ const MSG = {
     },
     truth: 'この文は正しいです。', falsity: 'この文は誤りです。', blankWord: '空欄の数',
     blankSolved: '空欄の値',
+    duplicateLikely: '{p} ページの問題 {n} と同じ可能性があります。確認してください。',
     duplicate: '{p} ページの問題 {n} と同じ問題のため、数えず、もう一度解答もしていません。',
     trueLabel: '正しい', falseLabel: '誤り',
     labels: { solved: '✅ 答え', check: '⚠ 確認してください', unresolved: '❔ 解けませんでした', ai: '🤖 AI の提案（未確認）', final: '最終的な答え', steps: '手順', concepts: '重要な考え方', original: '元の問題', page: 'ページ', duplicate: '重複（数えていません）' }
@@ -347,6 +411,7 @@ const MSG = {
     },
     truth: 'यह कथन सही है।', falsity: 'यह कथन गलत है।', blankWord: 'रिक्त स्थान की संख्या',
     blankSolved: 'रिक्त स्थान का मान',
+    duplicateLikely: 'यह संभवतः पेज {p} के प्रश्न {n} जैसा है। कृपया जाँचें।',
     duplicate: 'यह पेज {p} के प्रश्न {n} की प्रति है, इसलिए इसे न गिना गया है और न दोबारा हल किया गया है।',
     trueLabel: 'सही', falseLabel: 'गलत',
     labels: { solved: '✅ उत्तर', check: '⚠ कृपया जाँचें', unresolved: '❔ हल नहीं हुआ', ai: '🤖 AI सुझाव (जाँचा नहीं गया)', final: 'अंतिम उत्तर', steps: 'चरण', concepts: 'मुख्य अवधारणाएँ', original: 'मूल प्रश्न', page: 'पेज', duplicate: 'दोहराव (गिना नहीं गया)' }
@@ -370,6 +435,7 @@ const MSG = {
     },
     truth: '이 문장은 참입니다.', falsity: '이 문장은 거짓입니다.', blankWord: '빈칸의 수',
     blankSolved: '빈칸의 값',
+    duplicateLikely: '{p} 페이지의 문제 {n}과 비슷할 수 있습니다. 확인해 주세요.',
     duplicate: '{p} 페이지의 문제 {n}과 같은 문제이므로 세지 않았고 다시 풀지 않았습니다.',
     trueLabel: '참', falseLabel: '거짓',
     labels: { solved: '✅ 답', check: '⚠ 확인 필요', unresolved: '❔ 풀지 못함', ai: '🤖 AI 제안 (확인되지 않음)', final: '최종 답', steps: '단계', concepts: '핵심 개념', original: '원래 문제', page: '페이지', duplicate: '중복 (세지 않음)' }
@@ -393,6 +459,7 @@ const MSG = {
     },
     truth: '这个陈述是正确的。', falsity: '这个陈述是错误的。', blankWord: '空格中的数',
     blankSolved: '空格中的值',
+    duplicateLikely: '可能与第 {p} 页第 {n} 题相同，请检查。',
     duplicate: '与第 {p} 页第 {n} 题相同，因此不计入题数，也不重复作答。',
     trueLabel: '正确', falseLabel: '错误',
     labels: { solved: '✅ 答案', check: '⚠ 请检查', unresolved: '❔ 未能解答', ai: '🤖 AI 建议（未核实）', final: '最终答案', steps: '步骤', concepts: '关键概念', original: '原题', page: '页', duplicate: '重复（未计入）' }
@@ -459,13 +526,20 @@ function inverseRight(op, b, c){ /* X op b = c */
 /* Solve one question. Lines with Nepali digits are never shown as confirmed (OCR digit risk). */
 function solveQuestion(q, lang){
   lang = langOk(lang) ? lang : 'ne';
-  if (q.duplicate){
+  if (q.duplicate || q.userDup === true){
     const M = MSG[lang];
+    const of = q.duplicate ? { no: q.dupNo, page: q.dupPage } : (q.likely || { no: '?', page: '?' });
     return { no: null, page: q.page, kind: 'duplicate', original: q.raw || q.text, text: q.text, status: 'duplicate',
-      finalAnswer: null, steps: [], concepts: [], explanation: '', note: M.duplicate.replace('{n}', q.dupNo).replace('{p}', q.dupPage) };
+      finalAnswer: null, steps: [], concepts: [], explanation: '', note: M.duplicate.replace('{n}', of.no).replace('{p}', of.page) };
   }
   const r = solveRaw(q, lang);
   if (q.page !== undefined) r.page = q.page;
+  /* OCR was not sure about this line: a calculated answer is still shown, but only as "check" */
+  if (q.lowConfidence){
+    if (r.status === 'solved') return Object.assign(r, { status: 'check', note: (r.note ? r.note + ' ' : '') + MSG[lang].unclear });
+    return Object.assign(r, { note: MSG[lang].unclear });
+  }
+  if (q.likely) r.likely = { no: q.likely.no, page: q.likely.page, similarity: q.likely.similarity, note: MSG[lang].duplicateLikely.replace('{n}', q.likely.no).replace('{p}', q.likely.page) };
   if (q.numberCheck && r.status === 'solved'){
     return Object.assign(r, { status: 'check', note: (r.note ? r.note + ' ' : '') + MSG[lang].numberCheck.replace('{p}', q.printedNo).replace('{s}', q.no) });
   }
@@ -479,9 +553,6 @@ function solveRaw(q, lang){
   lang = langOk(lang) ? lang : 'ne';
   const M = MSG[lang];
   const base = { no: q.no, page: q.page, kind: classify(q), original: q.raw || q.text, text: q.text, status: 'unresolved', finalAnswer: null, steps: [], concepts: [], explanation: '' };
-  if (q.lowConfidence){
-    return Object.assign(base, { note: M.unclear });
-  }
   if (base.kind === 'mcq'){
     const r = solveArithmetic(q.text, lang);
     if (!r || r.error){
@@ -551,7 +622,7 @@ function solveAll(questions, lang){
 }
 
 const api = {
-  LANGS, toAsciiDigits, normalizeMath, hasDevanagari, splitPages,
+  LANGS, toAsciiDigits, normalizeMath, hasDevanagari, splitPages, textSimilarity, compareKey, mathSignature, LIKELY_DUP,
   rat, ratFromDecimal, ratOp, ratToString, evaluate, findExpression,
   splitQuestions, classify, solveQuestion, solveAll, solveBlank, parseNumberish, MSG
 };

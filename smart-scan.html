@@ -13,94 +13,106 @@
 </head>
 <body>
 <header class="p-nav">
-  <a href="./index.html">← 🏠 Home</a>
-  <strong>📷 AI Smart Scan &amp; Solve</strong>
-  <a href="./homework.html">📚 Homework</a>
-  <a href="./games.html">🎮 60 Games</a>
+  <a href="./index.html" data-i18n="navHome">← 🏠 Home</a>
+  <strong data-i18n="navTitle">📷 AI Smart Scan &amp; Solve</strong>
+  <a href="./homework.html" data-i18n="navHomework">📚 Homework</a>
+  <a href="./games.html" data-i18n="navGames">🎮 60 Games</a>
 </header>
 <main id="main">
   <section class="p-hero">
-    <p class="p-kicker">✨ AI SMART SCAN &amp; SOLVE</p>
-    <h1>नेपाली स्मार्ट स्क्यान र समाधान</h1>
-    <p>प्रश्नपत्रको फोटो खिच्नुहोस् वा फाइल छान्नुहोस्। पाठ यही उपकरणमा पढिन्छ। कुनै फोटो वा कागजात सर्भरमा पठाइँदैन।</p>
+    <p class="p-kicker" data-i18n="kicker">✨ AI SMART SCAN &amp; SOLVE</p>
+    <h1 data-i18n="h1">नेपाली स्मार्ट स्क्यान र समाधान</h1>
+    <p data-i18n="lead">प्रश्नपत्रको फोटो खिच्नुहोस् वा फाइल छान्नुहोस्। पाठ यही उपकरणमा पढिन्छ। कुनै पनि फोटो वा कागजात सर्भरमा पठाइँदैन।</p>
     <div class="p-badges">
-      <span>🔒 यही उपकरणमा मात्र</span>
-      <span>💸 पूर्ण निःशुल्क</span>
-      <span id="ss-net" role="status">📴 अफलाइन जाँच हुँदैछ…</span>
+      <span data-i18n="badgeLocal">🔒 यही उपकरणमा मात्र</span>
+      <span data-i18n="badgeFree">💸 पूर्ण निःशुल्क</span>
+      <span id="ss-net" role="status">📴</span>
     </div>
+    <label class="ss-field" for="ss-ui"><span data-i18n="uiLang">पृष्ठको भाषा / Page language</span>
+      <select id="ss-ui">
+        <option value="ne">नेपाली</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="zh">中文</option>
+      </select>
+    </label>
     <p class="muted" id="ss-cache-status" role="status" aria-live="polite"></p>
   </section>
 
   <section class="p-panel" aria-labelledby="s1">
-    <h2 id="s1">१. कागजात छान्नुहोस् <span class="muted">(Choose paper)</span></h2>
+    <h2 id="s1"><span data-i18n="s1">१. कागजात छान्नुहोस्</span> <span class="muted" data-i18n="s1sub">(Choose paper)</span></h2>
     <div class="ss-actions">
-      <label class="p-secondary ss-btn" for="ss-camera">📷 Scan Paper<br><small>क्यामेरा (फोटो)</small></label>
+      <label class="p-secondary ss-btn" for="ss-camera" data-i18n-html="btnScan">📷 Scan Paper<br><small>क्यामेरा (फोटो)</small></label>
       <input id="ss-camera" class="ss-hidden" type="file" accept="image/*" capture="environment">
-      <label class="p-secondary ss-btn" for="ss-image">🖼️ Upload Image<br><small>JPG, PNG</small></label>
+      <label class="p-secondary ss-btn" for="ss-image" data-i18n-html="btnImage">🖼️ Upload Image<br><small>JPG, PNG</small></label>
       <input id="ss-image" class="ss-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-      <label class="p-secondary ss-btn" for="ss-pdf">📄 Upload PDF<br><small>पृष्ठ छान्न सकिन्छ</small></label>
+      <label class="p-secondary ss-btn" for="ss-pdf" data-i18n-html="btnPdf">📄 Upload PDF<br><small>पृष्ठ छान्न सकिन्छ</small></label>
       <input id="ss-pdf" class="ss-hidden" type="file" accept="application/pdf">
-      <button type="button" class="p-secondary ss-btn-live" id="ss-live-open" aria-expanded="false" aria-controls="ss-live">🎥 Live Camera<br><small>सिधै क्यामेरा खोल्नुहोस्</small></button>
+      <button type="button" class="p-secondary ss-btn-live" id="ss-live-open" aria-expanded="false" aria-controls="ss-live" data-i18n-html="btnLive">🎥 Live Camera<br><small>सिधै क्यामेरा खोल्नुहोस्</small></button>
     </div>
     <section id="ss-live" class="ss-live" hidden aria-labelledby="ss-live-h">
-      <h3 id="ss-live-h">🎥 Live Camera <span class="muted">(Camera)</span></h3>
+      <h3 id="ss-live-h" data-i18n="liveH">🎥 Live Camera</h3>
       <div class="ss-live-view">
         <video id="ss-video" playsinline muted autoplay></video>
-        <canvas id="ss-live-preview" class="ss-hidden" aria-label="Captured photo preview"></canvas>
+        <canvas id="ss-live-preview" class="ss-hidden" data-i18n-aria="livePreviewAria" aria-label="Captured photo preview"></canvas>
       </div>
       <div class="ss-row">
-        <label class="ss-field" for="ss-facing">क्यामेरा / Camera
+        <label class="ss-field" for="ss-facing"><span data-i18n="facing">क्यामेरा / Camera</span>
           <select id="ss-facing">
-            <option value="environment">पछाडिको (Rear)</option>
-            <option value="user">अगाडिको (Front)</option>
+            <option value="environment" data-i18n="facingRear">पछाडिको (Rear)</option>
+            <option value="user" data-i18n="facingFront">अगाडिको (Front)</option>
           </select>
         </label>
-        <button type="button" class="primary" id="ss-live-capture">📸 Capture<br><small>फोटो खिच्नुहोस्</small></button>
-        <button type="button" class="secondary" id="ss-live-use" hidden>✔ Use photo<br><small>यो फोटो थप्नुहोस्</small></button>
-        <button type="button" class="secondary" id="ss-live-retake" hidden>↺ Retake<br><small>फेरि खिच्नुहोस्</small></button>
-        <button type="button" class="secondary" id="ss-live-close">✕ Close camera<br><small>क्यामेरा बन्द</small></button>
+        <button type="button" class="primary" id="ss-live-capture" data-i18n-html="btnCapture">📸 Capture<br><small>फोटो खिच्नुहोस्</small></button>
+        <button type="button" class="secondary" id="ss-live-use" hidden data-i18n-html="btnUse">✔ Use photo<br><small>यो फोटो थप्नुहोस्</small></button>
+        <button type="button" class="secondary" id="ss-live-retake" hidden data-i18n-html="btnRetake">↺ Retake<br><small>फेरि खिच्नुहोस्</small></button>
+        <button type="button" class="secondary" id="ss-live-close" data-i18n-html="btnCloseCam">✕ Close camera<br><small>क्यामेरा बन्द</small></button>
       </div>
       <p class="muted" id="ss-live-msg" role="status" aria-live="polite"></p>
     </section>
     <section id="ss-pdf-opts" class="ss-pdf-opts" hidden aria-labelledby="ss-pdf-h">
-      <h3 id="ss-pdf-h">📄 PDF पृष्ठ छान्नुहोस् <span class="muted">(Choose PDF pages)</span></h3>
+      <h3 id="ss-pdf-h" data-i18n="pdfH">📄 PDF पृष्ठ छान्नुहोस्</h3>
       <p class="muted" id="ss-pdf-info"></p>
       <div class="ss-row">
-        <label class="ss-field" for="ss-pdf-range">पृष्ठ (जस्तै: 1-3, 5)
+        <label class="ss-field" for="ss-pdf-range"><span data-i18n="pdfRangeLabel">पृष्ठ (जस्तै: 1-3, 5)</span>
           <input id="ss-pdf-range" type="text" inputmode="numeric" value="1-10" autocomplete="off">
         </label>
-        <label class="ss-field" for="ss-pdf-limit">अधिकतम पृष्ठ
+        <label class="ss-field" for="ss-pdf-limit"><span data-i18n="pdfLimitLabel">अधिकतम पृष्ठ</span>
           <select id="ss-pdf-limit">
             <option value="5">5</option>
             <option value="10" selected>10</option>
             <option value="20">20</option>
-            <option value="40">40</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
           </select>
         </label>
-        <button type="button" class="primary" id="ss-pdf-read">📄 Add selected pages<br><small>छानिएका पृष्ठ थप्नुहोस्</small></button>
-        <button type="button" class="secondary" id="ss-pdf-cancel">✕ Cancel<br><small>रद्द</small></button>
+        <button type="button" class="primary" id="ss-pdf-read" data-i18n-html="btnPdfRead">📄 Add selected pages<br><small>छानिएका पृष्ठ थप्नुहोस्</small></button>
+        <button type="button" class="secondary" id="ss-pdf-cancel" data-i18n-html="btnCancel">✕ Cancel<br><small>रद्द</small></button>
       </div>
     </section>
     <p class="muted" id="ss-load-msg" role="status" aria-live="polite"></p>
     <div class="ss-phase-row">
       <strong id="ss-phase" role="status" aria-live="polite"></strong>
-      <progress id="ss-progress" max="100" value="0" hidden aria-label="Progress"></progress>
+      <progress id="ss-progress" max="100" value="0" hidden data-i18n-aria="progressAria" aria-label="Progress"></progress>
     </div>
   </section>
 
   <section class="p-panel" aria-labelledby="s2">
-    <h2 id="s2">२. पृष्ठहरू जाँच्नुहोस् <span class="muted">(Preview, crop, rotate)</span></h2>
-    <p class="muted" id="ss-pages-empty">अहिलेसम्म कुनै पृष्ठ छैन।</p>
+    <h2 id="s2"><span data-i18n="s2">२. पृष्ठहरू जाँच्नुहोस्</span> <span class="muted" data-i18n="s2sub">(Preview, crop, rotate)</span></h2>
+    <p class="muted" id="ss-pages-empty" data-i18n="none">अहिलेसम्म कुनै पृष्ठ छैन।</p>
     <div id="ss-pages" class="ss-pages"></div>
     <div class="ss-row">
-      <button type="button" class="primary" id="ss-extract" disabled>🔍 Extract Questions<br><small>प्रश्न निकाल्नुहोस्</small></button>
+      <button type="button" class="primary" id="ss-extract" disabled data-i18n-html="btnExtract">🔍 Extract Questions<br><small>प्रश्न निकाल्नुहोस्</small></button>
+      <button type="button" class="secondary" id="ss-ocr-stop" hidden data-i18n-html="btnStop">⏹ Stop reading<br><small>पढाइ रोक्नुहोस्</small></button>
     </div>
     <p class="muted" id="ss-ocr-status" role="status" aria-live="polite"></p>
   </section>
 
   <section class="p-panel" aria-labelledby="s3">
-    <h2 id="s3">३. पाठ सच्याउनुहोस् <span class="muted">(Check and edit the text)</span></h2>
-    <label class="ss-field" for="ss-ocr-lang">OCR भाषा / Text language
+    <h2 id="s3"><span data-i18n="s3">३. पाठ सच्याउनुहोस्</span> <span class="muted" data-i18n="s3sub">(Check and edit the text)</span></h2>
+    <label class="ss-field" for="ss-ocr-lang"><span data-i18n="ocrLangLabel">OCR भाषा / Text language</span>
       <select id="ss-ocr-lang">
         <option value="ne">नेपाली + English</option>
         <option value="en">English</option>
@@ -110,22 +122,23 @@
         <option value="zh">中文（简体）+ English</option>
       </select>
     </label>
-    <p class="muted" id="ss-ocr-lang-note">नयाँ भाषाको डाटा पहिलो पटक मात्र डाउनलोड हुन्छ। त्यसपछि यही उपकरणमा रहन्छ।</p>
-    <p class="muted">⚠ चिन्ह भएका लाइन गलत हुन सक्छन्। आवश्यक परे पाठ सच्याउनुहोस्, त्यसपछि फेरि प्रश्न छुट्याउनुहोस्।</p>
+    <p class="muted" id="ss-ocr-lang-note" data-i18n="ocrLangNote">नयाँ भाषाको डाटा पहिलो पटक मात्र डाउनलोड हुन्छ। त्यसपछि यही उपकरणमा रहन्छ।</p>
+    <label class="ss-check"><input type="checkbox" id="ss-pre" checked> <span data-i18n="preLabel">फोटो सुधार: धमिलो, अँध्यारो वा फिक्का फोटोमा पहिले सुधारेर पढ्छ</span></label>
+    <p class="muted" data-i18n="warnNote">⚠ चिन्ह भएका लाइन गलत हुन सक्छन्। आवश्यक परे पाठ सच्याउनुहोस्, त्यसपछि फेरि प्रश्न छुट्याउनुहोस्।</p>
     <div id="ss-texts"></div>
     <section id="ss-uncertain" class="ss-uncertain" hidden aria-labelledby="ss-unc-h">
-      <h3 id="ss-unc-h">शंकास्पद शब्दहरू <span class="muted">(Uncertain words)</span></h3>
-      <p class="muted">OCR ले निश्चित नभएका शब्दहरू यहाँ देखाइन्छ। सही शब्द लेखेर बदल्नुहोस्। स्वतः बदलिँदैन।</p>
+      <h3 id="ss-unc-h"><span data-i18n="uncH">शंकास्पद शब्दहरू</span> <span class="muted" data-i18n="uncSub">(Uncertain words)</span></h3>
+      <p class="muted" data-i18n="uncHelp">OCR ले निश्चित नभएका शब्दहरू यहाँ देखाइन्छ। सही शब्द लेखेर बदल्नुहोस्। स्वतः बदलिँदैन।</p>
       <div id="ss-uncertain-list"></div>
     </section>
     <div class="ss-row">
-      <button type="button" class="secondary" id="ss-resplit" disabled>↻ Re-read questions<br><small>सच्याएको पाठबाट प्रश्न छुट्याउनुहोस्</small></button>
+      <button type="button" class="secondary" id="ss-resplit" disabled data-i18n-html="btnResplit">↻ Re-read questions<br><small>सच्याएको पाठबाट प्रश्न छुट्याउनुहोस्</small></button>
     </div>
   </section>
 
   <section class="p-panel" aria-labelledby="s4">
-    <h2 id="s4">४. उत्तर र भाषा <span class="muted">(Answer language)</span></h2>
-    <label class="ss-field" for="ss-lang">भाषा / Language
+    <h2 id="s4"><span data-i18n="s4">४. उत्तर र भाषा</span> <span class="muted" data-i18n="s4sub">(Answer language)</span></h2>
+    <label class="ss-field" for="ss-lang"><span data-i18n="ansLang">उत्तरको भाषा / Answer language</span>
       <select id="ss-lang">
         <option value="ne">नेपाली</option>
         <option value="en">English</option>
@@ -135,75 +148,81 @@
         <option value="zh">中文</option>
       </select>
     </label>
-    <p class="muted" id="ss-lang-note">नेपाली, English, हिन्दी, 日本語, 한국어 र 中文 मा गणनाबाट निकालिएको उत्तर र व्याख्या छ। गणना नहुने प्रश्नका लागि मात्र AI सहायक चलाउनुहोस्; AI को उत्तर जाँचिएको हुँदैन।</p>
+    <p class="muted" id="ss-lang-note" data-i18n="ansNote">नेपाली, English, हिन्दी, 日本語, 한국어 र 中文 मा गणनाबाट निकालिएको उत्तर र व्याख्या छ। गणना नहुने प्रश्नका लागि मात्र AI सहायक चलाउनुहोस्; AI को उत्तर जाँचिएको हुँदैन।</p>
     <div class="ss-row">
-      <button type="button" class="primary" id="ss-solve" disabled>✨ Solve All<br><small>सबै उत्तर हेर्नुहोस्</small></button>
+      <button type="button" class="primary" id="ss-solve" disabled data-i18n-html="btnSolve">✨ Solve All<br><small>सबै उत्तर हेर्नुहोस्</small></button>
     </div>
     <p class="muted" id="ss-solve-status" role="status" aria-live="polite"></p>
   </section>
 
   <section class="p-panel" aria-labelledby="s6">
-    <h2 id="s6">🤖 AI सहायक <span class="muted">(Optional local AI, WebGPU)</span></h2>
-    <p id="ss-ai-cap" class="ss-note" role="status" aria-live="polite">AI सहायक जाँच हुँदैछ…</p>
+    <h2 id="s6"><span data-i18n="s6">🤖 AI सहायक</span> <span class="muted" data-i18n="s6sub">(Optional local AI, WebGPU)</span></h2>
+    <p id="ss-ai-cap" class="ss-note" role="status" aria-live="polite" data-i18n="aiCapInit">AI सहायक जाँच हुँदैछ…</p>
     <div class="ss-row">
-      <label class="ss-field" for="ss-ai-model">मोडेल / Model
+      <label class="ss-field" for="ss-ai-model"><span data-i18n="aiModel">मोडेल / Model</span>
         <select id="ss-ai-model"></select>
       </label>
-      <button type="button" class="secondary" id="ss-ai-load" disabled>⬇️ AI लोड गर्नुहोस्<br><small>पहिलो पटक डाउनलोड हुन्छ</small></button>
-      <button type="button" class="secondary" id="ss-ai-stop" disabled>⏹ AI बन्द गर्नुहोस्<br><small>मेमोरी खाली</small></button>
+      <button type="button" class="secondary" id="ss-ai-load" disabled data-i18n-html="btnAiLoad">⬇️ AI लोड गर्नुहोस्<br><small>पहिलो पटक डाउनलोड हुन्छ</small></button>
+      <button type="button" class="secondary" id="ss-ai-stop" disabled data-i18n-html="btnAiStop">⏹ AI बन्द गर्नुहोस्<br><small>मेमोरी खाली</small></button>
     </div>
-    <progress id="ss-ai-progress" max="100" value="0" hidden aria-label="AI model download progress"></progress>
+    <progress id="ss-ai-progress" max="100" value="0" hidden data-i18n-aria="aiProgressAria" aria-label="AI model download progress"></progress>
     <p class="muted" id="ss-ai-status" role="status" aria-live="polite"></p>
     <ul class="ss-notes">
-      <li>AI मोडेल खुला स्रोतको Qwen2.5 हो (Apache-2.0)। यो निःशुल्क हो। कुनै API key, खाता वा भुक्तानी चाहिँदैन।</li>
-      <li>मोडेल फाइल पहिलो पटक Hugging Face बाट डाउनलोड हुन्छ। त्यसपछि ब्राउजरमा राखिन्छ। तपाईंले बटन थिचेपछि मात्र डाउनलोड सुरु हुन्छ।</li>
-      <li>AI को उत्तर "AI सुझाव" हो। गणकले जाँचेको होइन। यसलाई आमाबाबु वा शिक्षकले जाँच्नुपर्छ।</li>
+      <li data-i18n="aiNote1">AI मोडेल खुला स्रोतको Qwen2.5 हो (Apache-2.0)। यो निःशुल्क हो। कुनै API key, खाता वा भुक्तानी चाहिँदैन।</li>
+      <li data-i18n="aiNote2">मोडेल फाइल पहिलो पटक Hugging Face बाट डाउनलोड हुन्छ। त्यसपछि ब्राउजरमा राखिन्छ। तपाईंले बटन थिचेपछि मात्र डाउनलोड सुरु हुन्छ।</li>
+      <li data-i18n="aiNote3">AI को उत्तर "AI सुझाव" हो। गणकले जाँचेको होइन। यसलाई आमाबाबु वा शिक्षकले जाँच्नुपर्छ।</li>
     </ul>
   </section>
 
   <section class="p-panel" aria-labelledby="s5">
-    <h2 id="s5">५. उत्तर <span class="muted">(Answers)</span></h2>
+    <h2 id="s5"><span data-i18n="s5">५. उत्तर</span> <span class="muted" data-i18n="s5sub">(Answers)</span></h2>
     <div id="ss-results-tools" class="ss-row" hidden>
-      <button type="button" class="secondary" id="ss-prev">← Previous</button>
+      <button type="button" class="secondary" id="ss-prev" data-i18n="prev">← Previous</button>
       <span id="ss-pos" aria-live="polite"></span>
-      <button type="button" class="secondary" id="ss-next">Next →</button>
-      <label class="ss-check"><input type="checkbox" id="ss-explain" checked> Explain Answer (चरण देखाउनुहोस्)</label>
+      <button type="button" class="secondary" id="ss-next" data-i18n="next">Next →</button>
+      <label class="ss-check"><input type="checkbox" id="ss-explain" checked> <span data-i18n="explain">Explain Answer</span></label>
     </div>
+    <section id="ss-dups" class="ss-dups" hidden aria-labelledby="ss-dups-h">
+      <h3 id="ss-dups-h" data-i18n="dupH">संभावित दोहोरिएका प्रश्न</h3>
+      <p class="muted" data-i18n="dupHelp">यी प्रश्न मिल्दाजुल्दा देखिन्छन्। दोहोरो भए गणना बाहिर राखिन्छ; फरक भए दुवै राखिन्छ। स्वतः हटाइँदैन।</p>
+      <div id="ss-dups-list"></div>
+      <p class="muted" id="ss-dups-count" role="status" aria-live="polite"></p>
+    </section>
     <div id="ss-results" aria-live="polite"></div>
     <div class="ss-row" id="ss-result-actions" hidden>
-      <button type="button" class="primary" id="ss-download">⬇️ Download Answer Sheet<br><small>उत्तर पत्र (TXT)</small></button>
-      <button type="button" class="secondary" id="ss-clear">🗑️ Clear Scan<br><small>सबै हटाउनुहोस्</small></button>
+      <button type="button" class="primary" id="ss-download" data-i18n-html="btnDownload">⬇️ Download Answer Sheet<br><small>उत्तर पत्र (TXT)</small></button>
+      <button type="button" class="secondary" id="ss-clear" data-i18n-html="btnClear">🗑️ Clear Scan<br><small>सबै हटाउनुहोस्</small></button>
     </div>
   </section>
 
   <section class="p-panel">
-    <h2>ℹ️ सीमा र जानकारी</h2>
+    <h2 data-i18n="infoH">ℹ️ सीमा र जानकारी</h2>
     <ul class="ss-notes">
-      <li>OCR: Tesseract.js (नेपाली, English, हिन्दी,日本語, 한국어, 中文) यही उपकरणमा चल्छ। भाषा डाटा पहिलो पटक प्रयोग गर्दा मात्र डाउनलोड हुन्छ।</li>
-      <li>उत्तर: गणित (जोड, घटाउ, गुणन, भाग, कोष्ठ, MCQ, खाली ठाउँ, सही/गलत) गणनाबाट मात्र निकालिन्छ। अरू प्रकारका प्रश्नका लागि AI सहायक चलाउन सकिन्छ; त्यसको उत्तर जाँचिएको हुँदैन।</li>
-      <li>हस्तलेखन OCR समर्थित छैन। शंकास्पद शब्द हातले सच्याउन सकिन्छ।</li>
-      <li>फोटो वा पाठ कतै सुरक्षित गरिँदैन। पृष्ठ बन्द गर्दा सबै हटिन्छ।</li>
+      <li data-i18n="lim1">OCR: Tesseract.js (नेपाली, English, हिन्दी,日本語, 한국어, 中文) यही उपकरणमा चल्छ। भाषा डाटा पहिलो पटक प्रयोग गर्दा मात्र डाउनलोड हुन्छ।</li>
+      <li data-i18n="lim2">उत्तर: गणित (जोड, घटाउ, गुणन, भाग, कोष्ठ, MCQ, खाली ठाउँ, सही/गलत) गणनाबाट मात्र निकालिन्छ। अरू प्रकारका प्रश्नका लागि AI सहायक चलाउन सकिन्छ; त्यसको उत्तर जाँचिएको हुँदैन।</li>
+      <li data-i18n="lim3">हस्तलेखन OCR समर्थित छैन। शंकास्पद शब्द हातले सच्याउन सकिन्छ।</li>
+      <li data-i18n="lim4">फोटो वा पाठ कतै सुरक्षित गरिँदैन। पृष्ठ बन्द गर्दा सबै हटिन्छ।</li>
     </ul>
   </section>
 </main>
 
 <div id="ss-crop" class="ss-crop-dialog" role="dialog" aria-modal="true" aria-labelledby="ss-crop-h" hidden>
   <div class="ss-crop-box">
-    <h2 id="ss-crop-h">✂️ प्रश्न काट्नुहोस् <span class="muted">(Crop question)</span></h2>
-    <p class="muted">कुनाको किनारा तान्नुहोस् वा कुनै भागमा तान्नुहोस्। ठूलो पार्न दुई औंला फैलाउनुहोस्। मूल फोटो बदलिँदैन।</p>
-    <div class="ss-crop-scroll"><canvas id="ss-crop-canvas" aria-label="Crop area" role="img"></canvas></div>
+    <h2 id="ss-crop-h"><span data-i18n="cropH">✂️ प्रश्न काट्नुहोस्</span> <span class="muted" data-i18n="cropSub">(Crop question)</span></h2>
+    <p class="muted" data-i18n="cropHelp">कुनाको किनारा तान्नुहोस् वा कुनै भागमा तान्नुहोस्। ठूलो पार्न दुई औंला फैलाउनुहोस्। मूल फोटो बदलिँदैन।</p>
+    <div class="ss-crop-scroll"><canvas id="ss-crop-canvas" data-i18n-aria="cropAria" aria-label="Crop area" role="img"></canvas></div>
     <div class="ss-row">
-      <button type="button" class="secondary" id="ss-crop-zoom-out" aria-label="Zoom out">－ Zoom</button>
-      <button type="button" class="secondary" id="ss-crop-zoom-in" aria-label="Zoom in">＋ Zoom</button>
-      <button type="button" class="secondary" id="ss-crop-rot">⟳ Rotate</button>
-      <button type="button" class="secondary" id="ss-crop-reset">↺ Reset</button>
+      <button type="button" class="secondary" id="ss-crop-zoom-out" data-i18n="zoomOut" data-i18n-aria="zoomOutAria" aria-label="Zoom out">－ Zoom</button>
+      <button type="button" class="secondary" id="ss-crop-zoom-in" data-i18n="zoomIn" data-i18n-aria="zoomInAria" aria-label="Zoom in">＋ Zoom</button>
+      <button type="button" class="secondary" id="ss-crop-rot" data-i18n="btnRotate">⟳ Rotate</button>
+      <button type="button" class="secondary" id="ss-crop-reset" data-i18n="btnReset">↺ Reset</button>
     </div>
     <p class="muted" id="ss-crop-status" role="status" aria-live="polite"></p>
-    <p><strong>पूर्वावलोकन / Preview</strong></p>
-    <canvas id="ss-crop-preview" class="ss-crop-preview" aria-label="Crop preview"></canvas>
+    <p><strong data-i18n="previewLabel">पूर्वावलोकन / Preview</strong></p>
+    <canvas id="ss-crop-preview" class="ss-crop-preview" data-i18n-aria="cropPreviewAria" aria-label="Crop preview"></canvas>
     <div class="ss-row">
-      <button type="button" class="primary" id="ss-crop-apply">✔ Apply crop<br><small>लागू गर्नुहोस्</small></button>
-      <button type="button" class="secondary" id="ss-crop-cancel">✕ Cancel<br><small>रद्द</small></button>
+      <button type="button" class="primary" id="ss-crop-apply" data-i18n-html="btnApply">✔ Apply crop<br><small>लागू गर्नुहोस्</small></button>
+      <button type="button" class="secondary" id="ss-crop-cancel" data-i18n-html="btnCancel">✕ Cancel<br><small>रद्द</small></button>
     </div>
   </div>
 </div>
@@ -211,6 +230,8 @@
 <script src="./assets/ocr/tesseract.min.js"></script>
 <script src="./smart-solve.js"></script>
 <script src="./smart-ocr-core.js"></script>
+<script src="./smart-preprocess.js"></script>
+<script src="./smart-ui-i18n.js"></script>
 <script src="./smart-crop.js"></script>
 <script src="./smart-ai.js"></script>
 <script src="./smart-scan.js" defer></script>

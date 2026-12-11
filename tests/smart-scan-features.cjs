@@ -113,10 +113,10 @@ const A = require('../smart-ai.js');
 /* 5. wiring: service worker, vendored assets, page IDs */
 (function(){
   const sw = read('sw.js');
-  assert.ok(/nepali-bal-sansar-v50/.test(sw), 'cache version bumped (v50: Smart Scan files changed)');
+  assert.ok(/nepali-bal-sansar-v52/.test(sw), 'cache version bumped (v52: i18n file precached)');
   assert.ok(sw.indexOf("k.indexOf('nepali-bal-sansar-')===0&&k!==VERSION") >= 0, 'only our old caches are deleted');
   assert.ok(sw.indexOf('/assets\\/(ocr|pdf|webllm)\\//.test') >= 0, 'runtime cache covers WebLLM files');
-  ['./smart-crop.js', './smart-ai.js', './smart-scan.html', './smart-scan.js'].forEach(f => assert.ok(sw.indexOf("'" + f + "'") >= 0, 'precached ' + f));
+  ['./smart-preprocess.js', './smart-ui-i18n.js', './smart-crop.js', './smart-ai.js', './smart-scan.html', './smart-scan.js'].forEach(f => assert.ok(sw.indexOf("'" + f + "'") >= 0, 'precached ' + f));
   const html = read('smart-scan.html');
   ['ss-camera', 'ss-image', 'ss-pdf', 'ss-live-open', 'ss-video', 'ss-facing', 'ss-live-capture', 'ss-pdf-range', 'ss-pdf-limit', 'ss-ocr-lang',
     'ss-uncertain-list', 'ss-phase', 'ss-progress', 'ss-ai-model', 'ss-ai-load', 'ss-ai-stop', 'ss-ai-status', 'ss-ai-cap',
