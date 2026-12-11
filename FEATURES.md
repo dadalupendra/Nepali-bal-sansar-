@@ -93,7 +93,7 @@ Status key: **Main** = in main; **Unity** = only on unity; **Smart** = only on s
 | Class 2 exam pattern engine and content bank | `exam-pattern.js`, `exam-class2-data.js`, `docs/EXAM_PATTERN.md` | class2 | Class2, pushed; engine only | **No UI** | Not in precache | `tests/exam-pattern.cjs` |
 
 Test files: `tests/` on unity has about 35 entries; the `npm test` chain on main names 26 test files. The smart-scan branch's `npm test` adds its three smart tests; the class-2 branch's `npm test` adds `exam-pattern.cjs`.
-| Diagram Book (tenses map, simple present, grade 1–3 noun, verb, singular/plural) | `diagram-book.html`, `diagram-book.js`, `diagram-book.css`, `data/diagram-book/*.json` | unity | One renderer for JSON pages: meaning, formula (V1 blue, s/es red, with labels), tappable steps that show and speak the sentence, examples table, red note, 2–3 question quiz, EN/NE toggle. 11 of 12 tenses are marked “Not written yet”. | Yes once linked from the menu; **not linked from Home yet** | Yes (precached v57) | `tests/diagram-book.cjs` |
+| Diagram Book: all 12 tenses, grade 1–3 noun, verb, singular/plural (16 JSON pages) | `diagram-book.html`, `diagram-book.js`, `diagram-book.css`, `data/diagram-book/*.json`; entry cards in `index.html` and `games.html` | unity | One renderer for JSON pages: meaning, formula (helper, V1/V2/V3/V-ing, s/es, labelled), tappable steps that show and speak the sentence (BalGameKit.speak), examples table, red note, 2–3 question quiz, EN/NE toggle. Tenses use blue (present), orange (past), green (future), each with a text chip. | Yes: 64px cards on Home and Games | Yes (precached v59) | `tests/diagram-book.cjs` |
 
 ## 3. Built but not visible
 
