@@ -4,7 +4,7 @@
 (function(root){
 'use strict';
 const kit=root.BalGameKit;
-const PAGES=['tenses-all','simple-present','grade1-noun','grade2-verb','grade3-singular-plural'];
+const PAGES=['future-continuous','future-perfect','future-perfect-continuous','grade1-noun','grade2-verb','grade3-singular-plural','past-continuous','past-perfect','past-perfect-continuous','present-continuous','present-perfect','present-perfect-continuous','simple-future','simple-past','simple-present','tenses-all'];
 const KEY='bal-sansar-diagram-v1';
 const LANG_KEY='bal-sansar-language';
 const UI={

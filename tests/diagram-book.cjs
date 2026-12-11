@@ -124,6 +124,15 @@ for(const f of ['index.html','games.html']){
 }
 console.log('PASS: diagram-book entry points: Home and Games each have a 64px+ card with EN and NE labels.');
 
+/* The engine's allow-list must match the JSON pages exactly; otherwise a new page silently opens the hub. */
+{
+  const m=read('diagram-book.js').match(/const PAGES=\[([^\]]*)\];/);
+  assert.ok(m,'the engine must declare PAGES');
+  const listed=m[1].split(',').map(x=>x.trim().replace(/^'|'$/g,'')).sort();
+  assert.deepEqual(listed,[...ids].sort(),'diagram-book.js PAGES must list exactly the JSON pages');
+  console.log('PASS: diagram-book allow-list: the engine opens all '+ids.length+' JSON pages (no page falls back to the hub).');
+}
+
 /* Engine and page: no HTML injection, no remote resources, same-origin data only. */
 const engineFiles=['diagram-book.js','diagram-book.html','diagram-book.css'];
 const allText=[...engineFiles,...files.map(f=>path.join(DIR,f))].map(f=>[f,read(f)]);
