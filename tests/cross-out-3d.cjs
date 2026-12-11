@@ -87,6 +87,8 @@ function answer(host,value){
   }
   answer(g.host,a-b);
   assert(await waitFor(()=>advances>before||g.result),'round '+(round+1)+' should advance after the right answer');
+  // Regression: the solved round's keypad must be removed, so the next answer box starts empty.
+  assert(!inputOf(g.host)||!inputOf(g.host).parentNode,'solved round must hide its keypad (no stale digits)');
  }
  assert(await waitFor(()=>g.result),'the 3D game should finish after four rounds');
  assert(g.result.win,'winning needs three right first tries: '+JSON.stringify(g.result));

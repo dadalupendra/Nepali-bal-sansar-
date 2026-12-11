@@ -99,6 +99,7 @@ function build(THREE,c,stage3,board,onRoundReady){
    if(v===total-target){
     if(firstTry)score++;
     K.sfx(true);round++;
+    hideQuestion();
     st.textContent=tr('✅ सही! ','✅ Correct! ')+total+' − '+target+' = '+(total-target);
     climbY=climbBottom+(climbTop-climbBottom)*round/ROUNDS;
     busy=true;
