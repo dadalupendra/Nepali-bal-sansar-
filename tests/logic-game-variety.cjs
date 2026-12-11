@@ -6,7 +6,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 
 const sandbox={window:{},console};
 vm.createContext(sandbox);
-for(const file of ["life-data.js","practice-bank.js","game-kit.js","logic-games.js","arcade-modes.js"])
+for(const file of ["life-data.js","practice-bank.js","game-kit.js","logic-games.js","three-kit.js","logic-pattern-3d.js","arcade-modes.js"])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const B=sandbox.window.BalPractice,A=sandbox.window.BalArcade;
 
@@ -16,6 +16,7 @@ const TYPE_OF_MODE={
  "logic-robot": "drag-drop",
  "logic-maze": "drag-drop",
  "logic-pattern": "typing",
+ "logic-pattern-3d": "quiz",
  "logic-memory": "quiz",
  "logic-puzzle": "drag-drop",
  "logic-blocks": "drag-drop",

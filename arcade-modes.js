@@ -5,14 +5,13 @@
 (function(root){
 'use strict';
 
-const TYPES=root.BalGameKit.modes();
 const MAP={
  english:['en-abc','en-word-builder','en-picture-match','en-spelling-bee','en-sentence-puzzle','en-listening','en-alphabet-tracing','en-vocab-memory','en-reading','en-word-catch'],
  nepali:['ne-alphabet','ne-tracing','ne-word-builder','ne-picture-vocab','ne-sentence','ne-spelling','ne-word-match','ne-story','ne-reading','ne-listening'],
  math:['math-count','math-bridge','math-crossout-3d','math-race','math-deal','math-pizza','math-coins','math-geometry','math-path','math-treasure'],
  science:['sci-body','sci-solar','sci-animals','sci-plants','sci-water','sci-weather','sci-food','sci-living','sci-environment','sci-experiment'],
- life:['life-teeth','life-eating','life-handwash','life-road','life-school','life-routine','life-habits','life-phone','life-home','life-shopping'],
- logic:['logic-robot','logic-maze','logic-pattern','logic-memory','logic-puzzle','logic-blocks','logic-traffic','logic-building','logic-treasure','logic-problem']
+ life:['life-teeth','life-eating','life-handwash-3d','life-road','life-school','life-routine','life-habits','life-phone','life-home','life-shopping'],
+ logic:['logic-robot','logic-maze','logic-pattern-3d','logic-memory','logic-puzzle','logic-blocks','logic-traffic','logic-building','logic-treasure','logic-problem']
 };
 
 function typeFor(stage){if(stage.mode)return stage.mode;return (MAP[stage.subject]||MAP.logic)[((stage.gameIndex||stage.level)-1)%10]}
@@ -48,5 +47,8 @@ const MAZES=[
  ['S.#..','..#..','..*..','.##..','....G']
 ];
 
+/* Catalogue: every registered game except the 2D fallbacks, which the 3D versions run when WebGL or Three.js is unavailable. */
+const FALLBACK_2D=['math-crossout','life-handwash','logic-pattern'];
+const TYPES=root.BalGameKit.modes().filter(m=>!FALLBACK_2D.includes(m));
 root.BalArcade={TYPES,MAP,typeFor,createGame,MAZES};
 })(window);

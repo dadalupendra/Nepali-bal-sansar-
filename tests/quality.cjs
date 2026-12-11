@@ -104,7 +104,7 @@ assert(catalog.filter(practice.STAGES,{grade:'4',q:'Math'}).length>=1,'Game sear
 const gameSource=read('games.js');
 const gamePage=read('games.html');
 /* Six subject modules, each with ten games, loaded through the shared kit. */
-const moduleFiles=['game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
+const moduleFiles=['game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','life-handwash-3d.js','logic-pattern-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
 for(const file of moduleFiles){
  const source=read(file);
  new vm.Script(source,{filename:file});
@@ -112,9 +112,11 @@ for(const file of moduleFiles){
 }
 const kit=lessonSandbox.window.BalGameKit;
 const subjectModules=kit.modules();
-assert.equal(subjectModules.length,9,'Six subject modules plus the bonus-game modules (Himalaya English, tracing, 3D maths) must be registered');
-for(const mod of subjectModules)assert.equal(mod.MODES.length,mod===kit.moduleFor('en-himal-sounds')?3:mod===kit.moduleFor('en-trace-3d')?2:mod===kit.moduleFor('math-crossout-3d')?1:mod===kit.moduleFor('math-count')?9:10,'Each subject module needs exactly ten games (Himalaya English module: three)');
-const allModes=kit.modes();
+assert.equal(subjectModules.length,11,'Six subject modules plus the bonus-game modules (Himalaya English, tracing, 3D maths, 3D hand washing, 3D pattern) must be registered');
+for(const mod of subjectModules)assert.equal(mod.MODES.length,mod===kit.moduleFor('en-himal-sounds')?3:mod===kit.moduleFor('en-trace-3d')?2:mod===kit.moduleFor('math-crossout-3d')?1:mod===kit.moduleFor('life-handwash-3d')?1:mod===kit.moduleFor('logic-pattern-3d')?1:mod===kit.moduleFor('math-count')?9:10,'Each subject module needs exactly ten games (Himalaya English module: three)');
+/* The 2D games stay registered as the fallbacks for the 3D versions; they are not separate games. */
+const FALLBACK_2D=['math-crossout','life-handwash','logic-pattern'];
+const allModes=kit.modes().filter(m=>!FALLBACK_2D.includes(m));
 assert.equal(new Set(allModes).size,65,'Exactly 65 unique game ids required (60 + 5 bonus)');
 const arcadeSource=read('arcade-modes.js');
 new vm.Script(arcadeSource,{filename:'arcade-modes.js'});

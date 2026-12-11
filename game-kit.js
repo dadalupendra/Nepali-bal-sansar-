@@ -77,7 +77,7 @@ function keypad(c,onSubmit){
 }
 
 /* Registry of the six subject modules. Each module exposes MODES (game ids), META (labels, colour, thumbnail) and run(mode, ctx). */
-const MODULE_NAMES=['BalMathGames','BalEnglishGames','BalEnglishHimalayaGames','BalNepaliLearnGames','BalLetterTracing3D','BalCrossOut3D','BalScienceGames','BalLifeGames','BalLogicGames'];
+const MODULE_NAMES=['BalMathGames','BalEnglishGames','BalEnglishHimalayaGames','BalNepaliLearnGames','BalLetterTracing3D','BalCrossOut3D','BalScienceGames','BalLifeGames','BalLogicGames','BalHandWash3D','BalPattern3D'];
 const modules=()=>MODULE_NAMES.map(k=>root[k]).filter(Boolean);
 const modes=()=>modules().flatMap(m=>m.MODES);
 const meta=mode=>{for(const m of modules()){if(m.META&&m.META[mode])return m.META[mode]}return null};
