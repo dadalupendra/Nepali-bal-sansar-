@@ -127,14 +127,17 @@
     $('game-sort').value='level';$('search-games').value='';
     syncURL();updateHeader();selectFilters();renderCards();
   }
-  /* Progress bars: overall completed stages (out of 60) and one bar per subject (out of 10). */
+  /* Progress bars: overall completed chain stages (out of 60) and one bar per subject (out of 10); bonus games are separate. */
   function renderProgress(){
-    const s=scores(),summary=P.subjectSummary(s,B.STAGES,Object.keys(labels));
-    const done=P.completedCount(s,B.STAGES),total=B.STAGES.length;
+    // Bonus games (standalone) are shown separately and never counted in the 10-level subject chain.
+    const s=scores(),chain=B.STAGES.filter(x=>!x.standalone),summary=P.subjectSummary(s,chain,Object.keys(labels));
+    const done=P.completedCount(s,chain),total=chain.length;
+    const bonus=B.STAGES.filter(x=>x.standalone),bonusDone=P.completedCount(s,bonus);
     const bar=$('progress-total-fill');
     bar.style.width=Math.round(done/total*100)+'%';
     $('progress-total-track').setAttribute('aria-valuenow',String(done));
-    $('progress-total-label').textContent=tr('कुल: ','Total: ')+done+' / '+total+' '+tr('खेल जितियो','games won');
+    $('progress-total-label').textContent=tr('कुल: ','Total: ')+done+' / '+total+' '+tr('खेल जितियो','games won')+
+      (bonus.length?' · '+tr('बोनस: ','Bonus: ')+bonusDone+' / '+bonus.length:'');
     const host=$('progress-subjects');host.replaceChildren();
     for(const item of summary){
       const row=document.createElement('div');row.className='arc-progress-row';
@@ -317,7 +320,7 @@
       if(!open){const shade=document.createElement('div');shade.className='arc-lock-screen';shade.textContent='🎮';shade.setAttribute('aria-hidden','true');image.append(shade)}
       const info=document.createElement('div');info.className='arc-card-info';
       const level=document.createElement('div');level.className='arc-card-meta';
-      level.textContent=labels[stage.subject][2]+' '+tr(labels[stage.subject][0],labels[stage.subject][1])+
+      level.textContent=stage.standalone?'🎁 '+tr('बोनस खेल','Bonus game'):labels[stage.subject][2]+' '+tr(labels[stage.subject][0],labels[stage.subject][1])+
         ' · Level '+stage.level;
       const title=document.createElement('h3');title.textContent=tr(stage.nameNe,stage.nameEn);
       const method=document.createElement('p');method.textContent=tr(gameNames[mode][0],gameNames[mode][1])+
