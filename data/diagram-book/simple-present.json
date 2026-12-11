@@ -1,0 +1,111 @@
+{
+  "id": "simple-present",
+  "parent": "tenses-all",
+  "title": { "en": "Simple present", "ne": "सामान्य वर्तमान" },
+  "intro": {
+    "en": "Use it for habits, routines, facts and timetables.",
+    "ne": "बानी, दिनचर्या, तथ्य र समय तालिका जनाउन यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": { "en": "V1", "ne": "V1 (मूल क्रिया)" },
+    "ending": { "en": "s / es", "ne": "s / es" }
+  },
+  "meaning": [
+    { "en": "Habits and routines: I drink milk every morning.", "ne": "बानी र दिनचर्या: म हरेक बिहान दूध पिउँछु।" },
+    { "en": "Facts and general truths: Water boils at 100 °C.", "ne": "तथ्य र सामान्य सत्य: पानी १०० डिग्रीमा उम्लिन्छ।" },
+    { "en": "Timetables: The bus leaves at seven.", "ne": "समय तालिका: बस सात बजे छुट्छ।" }
+  ],
+  "formula": {
+    "title": { "en": "Formula", "ne": "सूत्र" },
+    "lines": [
+      {
+        "label": { "en": "I, you, we, they", "ne": "I, you, we, they" },
+        "parts": [{ "t": "I / You / We / They + " }, { "t": "play", "role": "verb" }]
+      },
+      {
+        "label": { "en": "He, she, it", "ne": "He, she, it" },
+        "parts": [{ "t": "He / She / It + " }, { "t": "play", "role": "verb" }, { "t": "s / es", "role": "ending" }]
+      }
+    ],
+    "note": {
+      "en": "V1 is the base verb. Add s or es for he, she, it.",
+      "ne": "V1 भनेको मूल क्रिया हो। he, she, it का लागि s वा es थप्नुहोस्।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": { "en": "How the sentence is built", "ne": "वाक्य कसरी बन्छ" },
+    "steps": [
+      {
+        "label": { "en": "1 · Subject (who or what)", "ne": "१ · कर्ता (को वा के)" },
+        "sentence": { "en": "I play. We play.", "ne": "म खेल्छु। हामी खेल्छौं।" }
+      },
+      {
+        "label": { "en": "2 · Verb in V1 form", "ne": "२ · V1 रूपमा क्रिया" },
+        "sentence": { "en": "They play football.", "ne": "उनीहरू फुटबल खेल्छन्।" }
+      },
+      {
+        "label": { "en": "3 · Add s / es for he, she, it", "ne": "३ · he, she, it का लागि s / es थप्नुहोस्" },
+        "sentence": { "en": "She plays. He watches. It rains.", "ne": "उनी खेल्छिन्। ऊ हेर्छ। पानी पर्छ।" }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [{ "t": "I " }, { "t": "play", "role": "verb" }, { "t": " cricket." }],
+        "ne": "म क्रिकेट खेल्छु।",
+        "use": { "en": "Hobby", "ne": "शौक" }
+      },
+      {
+        "parts": [{ "t": "She " }, { "t": "play", "role": "verb" }, { "t": "s", "role": "ending" }, { "t": " the piano." }],
+        "ne": "उनी पियानो बजाउँछिन्।",
+        "use": { "en": "Habit", "ne": "बानी" }
+      },
+      {
+        "parts": [{ "t": "The sun " }, { "t": "rise", "role": "verb" }, { "t": "s", "role": "ending" }, { "t": " in the east." }],
+        "ne": "सूर्य पूर्वमा उदाउँछ।",
+        "use": { "en": "Fact", "ne": "तथ्य" }
+      },
+      {
+        "parts": [{ "t": "He " }, { "t": "watch", "role": "verb" }, { "t": "es", "role": "ending" }, { "t": " TV after school." }],
+        "ne": "ऊ विद्यालयपछि टिभी हेर्छ।",
+        "use": { "en": "Routine", "ne": "दिनचर्या" }
+      },
+      {
+        "parts": [{ "t": "They " }, { "t": "go", "role": "verb" }, { "t": " to school by bus." }],
+        "ne": "उनीहरू बसमा विद्यालय जान्छन्।",
+        "use": { "en": "Routine (no ending with they)", "ne": "दिनचर्या (they सँग अन्त्य छैन)" }
+      },
+      {
+        "parts": [{ "t": "It " }, { "t": "rain", "role": "verb" }, { "t": "s", "role": "ending" }, { "t": " a lot in July." }],
+        "ne": "जुलाईमा धेरै पानी पर्छ।",
+        "use": { "en": "Fact", "ne": "तथ्य" }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not add s or es after I, you, we or they. Say “I play”, not “I plays”.",
+    "ne": "I, you, we वा they पछि s वा es लगाइँदैन। “I play” भन्नुहोस्, “I plays” होइन।"
+  },
+  "quiz": [
+    {
+      "q": { "en": "She ___ to school every day. (go)", "ne": "उनी हरेक दिन विद्यालय ___। (go)" },
+      "options": ["go", "goes", "going"],
+      "answer": 1,
+      "explain": { "en": "She is he/she/it, so the verb takes es: goes.", "ne": "She he/she/it मा पर्छ, त्यसैले क्रियामा es लाग्छ: goes।" }
+    },
+    {
+      "q": { "en": "Which sentence is correct?", "ne": "कुन वाक्य सही छ?" },
+      "options": ["I plays football.", "I play football.", "I playing football."],
+      "answer": 1,
+      "explain": { "en": "With I, use the base verb: play.", "ne": "I सँग मूल क्रिया प्रयोग गर्नुहोस्: play।" }
+    },
+    {
+      "q": { "en": "The earth ___ around the sun. (move)", "ne": "पृथ्वी सूर्यको वरिपरि ___। (move)" },
+      "options": ["move", "moves", "moving"],
+      "answer": 1,
+      "explain": { "en": "The earth is it, so add s: moves.", "ne": "The earth it हो, त्यसैले s थपिन्छ: moves।" }
+    }
+  ]
+}

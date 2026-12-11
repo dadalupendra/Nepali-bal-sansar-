@@ -1,0 +1,99 @@
+{
+  "id": "grade2-verb",
+  "parent": "tenses-all",
+  "title": { "en": "Grade 2 · Verb", "ne": "कक्षा २ · क्रिया शब्द" },
+  "intro": {
+    "en": "A verb shows an action or a state.",
+    "ne": "क्रिया शब्दले काम वा अवस्था जनाउँछ।"
+  },
+  "roleTags": {
+    "verb": { "en": "verb", "ne": "क्रिया" }
+  },
+  "meaning": [
+    { "en": "Action verbs: run, eat, sleep.", "ne": "काम जनाउने क्रिया: run, eat, sleep।" },
+    { "en": "Every sentence needs a verb: The baby sleeps.", "ne": "हरेक वाक्यमा क्रिया हुन्छ: The baby sleeps. (बच्चा सुत्छ।)" }
+  ],
+  "formula": {
+    "title": { "en": "Formula", "ne": "सूत्र" },
+    "lines": [
+      {
+        "label": { "en": "Action", "ne": "काम" },
+        "parts": [{ "t": "Subject + " }, { "t": "verb", "role": "verb" }]
+      },
+      {
+        "label": { "en": "State", "ne": "अवस्था" },
+        "parts": [{ "t": "Subject + " }, { "t": "is / am / are", "role": "verb" }]
+      }
+    ],
+    "note": {
+      "en": "Action verbs show what someone does. “is, am, are” show a state.",
+      "ne": "काम जनाउने क्रियाले कसले के गर्छ भन्छ। “is, am, are” ले अवस्था जनाउँछ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": { "en": "Verbs in sentences", "ne": "वाक्यमा क्रिया" },
+    "steps": [
+      {
+        "label": { "en": "1 · Action", "ne": "१ · काम" },
+        "sentence": { "en": "She runs. He eats.", "ne": "उनी दौडिन्छिन्। ऊ खान्छ।" }
+      },
+      {
+        "label": { "en": "2 · Doing word with I or you", "ne": "२ · I वा you सँग क्रिया" },
+        "sentence": { "en": "I run. You eat.", "ne": "म दौडन्छु। तिमी खाउँछौ।" }
+      },
+      {
+        "label": { "en": "3 · State: is, am, are", "ne": "३ · अवस्था: is, am, are" },
+        "sentence": { "en": "I am happy. She is kind.", "ne": "म खुसी छु। उनी दयालु छिन्।" }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [{ "t": "Children " }, { "t": "play", "role": "verb" }, { "t": " in the park." }],
+        "ne": "बालबालिका पार्कमा खेल्छन्।",
+        "use": { "en": "Action", "ne": "काम" }
+      },
+      {
+        "parts": [{ "t": "I " }, { "t": "eat", "role": "verb" }, { "t": " rice." }],
+        "ne": "म भात खान्छु।",
+        "use": { "en": "Action", "ne": "काम" }
+      },
+      {
+        "parts": [{ "t": "The baby " }, { "t": "sleeps", "role": "verb" }, { "t": "." }],
+        "ne": "बच्चा सुत्छ।",
+        "use": { "en": "Action", "ne": "काम" }
+      },
+      {
+        "parts": [{ "t": "She " }, { "t": "is", "role": "verb" }, { "t": " a good student." }],
+        "ne": "उनी राम्री विद्यार्थी हुन्।",
+        "use": { "en": "State", "ne": "अवस्था" }
+      }
+    ]
+  },
+  "note": {
+    "en": "Special verbs: am, is, are, was, were, have, has. Learn them by heart.",
+    "ne": "विशेष क्रिया: am, is, are, was, were, have, has। यिनलाई कण्ठ गर्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": { "en": "Which word is a verb?", "ne": "कुन शब्द क्रिया हो?" },
+      "options": ["run", "tree", "green"],
+      "answer": 0,
+      "explain": { "en": "“Run” is an action.", "ne": "“Run” काम हो।" }
+    },
+    {
+      "q": { "en": "The bird ___ in the sky.", "ne": "चरो आकाशमा ___।" },
+      "options": ["bird", "blue", "fly"],
+      "answer": 2,
+      "explain": { "en": "“Fly” is the action word.", "ne": "“Fly” काम जनाउने शब्द हो।" }
+    },
+    {
+      "q": { "en": "Which word shows an action?", "ne": "कुन शब्दले काम जनाउँछ?" },
+      "options": ["chair", "jump", "red"],
+      "answer": 1,
+      "explain": { "en": "“Jump” is an action.", "ne": "“Jump” काम हो।" }
+    }
+  ]
+}

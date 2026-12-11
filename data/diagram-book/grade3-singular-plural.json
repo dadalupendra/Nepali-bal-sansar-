@@ -1,0 +1,104 @@
+{
+  "id": "grade3-singular-plural",
+  "parent": "tenses-all",
+  "title": { "en": "Grade 3 · Singular and plural", "ne": "कक्षा ३ · एकवचन र बहुवचन" },
+  "intro": {
+    "en": "Singular means one. Plural means more than one.",
+    "ne": "एकवचन भनेको एउटा हो। बहुवचन भनेको धेरै हो।"
+  },
+  "roleTags": {
+    "ending": { "en": "plural ending", "ne": "बहुवचन अन्त्य" },
+    "noun": { "en": "noun", "ne": "नाम शब्द" }
+  },
+  "meaning": [
+    { "en": "Most nouns add s: cat → cats.", "ne": "धेरैजसो नामपछि s लाग्छ: cat → cats।" },
+    { "en": "Words ending in s, sh, ch or x add es: box → boxes.", "ne": "s, sh, ch वा x मा अन्त्य हुने शब्दमा es लाग्छ: box → boxes।" }
+  ],
+  "formula": {
+    "title": { "en": "Formula", "ne": "सूत्र" },
+    "lines": [
+      {
+        "label": { "en": "Most nouns: + s", "ne": "धेरैजसो: + s" },
+        "parts": [{ "t": "cat" }, { "t": "s", "role": "ending" }]
+      },
+      {
+        "label": { "en": "Ends in s, sh, ch, x: + es", "ne": "s, sh, ch, x मा अन्त्य: + es" },
+        "parts": [{ "t": "box" }, { "t": "es", "role": "ending" }]
+      },
+      {
+        "label": { "en": "Consonant + y: y → ies", "ne": "व्यञ्जन + y: y → ies" },
+        "parts": [{ "t": "bab" }, { "t": "ies", "role": "ending" }]
+      }
+    ],
+    "note": {
+      "en": "Some plurals change completely: man → men, child → children.",
+      "ne": "केही बहुवचन पूरै फरक हुन्छन्: man → men, child → children।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": { "en": "Making plurals", "ne": "बहुवचन बनाउने तरिका" },
+    "steps": [
+      {
+        "label": { "en": "1 · Add s", "ne": "१ · s थप्नुहोस्" },
+        "sentence": { "en": "One cat, two cats.", "ne": "एउटा बिरालो, दुईवटा बिरालाहरू।" }
+      },
+      {
+        "label": { "en": "2 · Add es after s, sh, ch, x", "ne": "२ · s, sh, ch, x पछि es" },
+        "sentence": { "en": "One box, two boxes.", "ne": "एउटा बाकस, दुईवटा बाकसहरू।" }
+      },
+      {
+        "label": { "en": "3 · Change y to ies", "ne": "३ · y लाई ies बनाउनुहोस्" },
+        "sentence": { "en": "One baby, two babies.", "ne": "एउटा बच्चा, दुई जना बच्चा।" }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [{ "t": "One " }, { "t": "bus", "role": "noun" }, { "t": ", two " }, { "t": "bus", "role": "noun" }, { "t": "es", "role": "ending" }, { "t": "." }],
+        "ne": "एउटा बस, दुईवटा बसहरू।",
+        "use": { "en": "es after s", "ne": "s पछि es" }
+      },
+      {
+        "parts": [{ "t": "Many " }, { "t": "flower", "role": "noun" }, { "t": "s", "role": "ending" }, { "t": " in the garden." }],
+        "ne": "बगैंचामा धेरै फूलहरू छन्।",
+        "use": { "en": "Add s", "ne": "s थप्नुहोस्" }
+      },
+      {
+        "parts": [{ "t": "Two " }, { "t": "bab", "role": "noun" }, { "t": "ies", "role": "ending" }, { "t": " are sleeping." }],
+        "ne": "दुई जना बच्चा सुतिरहेका छन्।",
+        "use": { "en": "y → ies", "ne": "y → ies" }
+      },
+      {
+        "parts": [{ "t": "Two " }, { "t": "men", "role": "noun" }, { "t": " work here." }],
+        "ne": "यहाँ दुई जना मानिस काम गर्छन्।",
+        "use": { "en": "Irregular", "ne": "अनियमित" }
+      }
+    ]
+  },
+  "note": {
+    "en": "Check the ending of the singular word first, then choose s, es or ies.",
+    "ne": "पहिले एकवचन शब्दको अन्त्य हेर्नुहोस्, त्यसपछि s, es वा ies छान्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": { "en": "Plural of bus?", "ne": "bus को बहुवचन के हो?" },
+      "options": ["buss", "buses", "bus"],
+      "answer": 1,
+      "explain": { "en": "After s, add es: buses.", "ne": "s पछि es थपिन्छ: buses।" }
+    },
+    {
+      "q": { "en": "Plural of baby?", "ne": "baby को बहुवचन के हो?" },
+      "options": ["babies", "babys", "babyes"],
+      "answer": 0,
+      "explain": { "en": "A consonant before y: y changes to ies.", "ne": "व्यञ्जनपछिको y, ies बन्छ: babies।" }
+    },
+    {
+      "q": { "en": "Plural of man?", "ne": "man को बहुवचन के हो?" },
+      "options": ["mans", "manes", "men"],
+      "answer": 2,
+      "explain": { "en": "Man is irregular: men.", "ne": "Man अनियमित हो: men।" }
+    }
+  ]
+}
