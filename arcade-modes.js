@@ -15,7 +15,7 @@ const MAP={
  logic:['logic-robot','logic-maze','logic-pattern','logic-memory','logic-puzzle','logic-blocks','logic-traffic','logic-building','logic-treasure','logic-problem']
 };
 
-function typeFor(stage){return (MAP[stage.subject]||MAP.logic)[((stage.gameIndex||stage.level)-1)%10]}
+function typeFor(stage){if(stage.mode)return stage.mode;return (MAP[stage.subject]||MAP.logic)[((stage.gameIndex||stage.level)-1)%10]}
 function seed32(s){let n=2166136261;for(const c of s){n^=c.charCodeAt(0);n=Math.imul(n,16777619)}return n>>>0}
 function rnd(seed){let x=seed>>>0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
 function mixed(array,random){const a=[...array];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

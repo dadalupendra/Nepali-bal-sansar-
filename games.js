@@ -272,7 +272,7 @@
     renderActiveFilters();
     // The "Play" button follows the active filters: it only offers games that match them.
     const branch=subject==='all'?'english':subject;
-    const journey=results.filter(s=>s.subject===branch).sort((a,b)=>a.level-b.level);
+    const journey=results.filter(s=>s.subject===branch&&!s.standalone).sort((a,b)=>a.level-b.level);
     const next=journey.find(s=>!won(s)&&unlocked(s))||journey[journey.length-1];
     const playButton=$('start-first-level');
     if(next){

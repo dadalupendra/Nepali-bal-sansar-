@@ -25,7 +25,7 @@ const TYPE_OF_MODE={
  "en-word-catch": "quiz"
 };
 
-const levels=B.STAGES.filter(s=>s.subject==='english').sort((a,b)=>a.level-b.level);
+const levels=B.STAGES.filter(s=>s.subject==='english'&&!s.standalone).sort((a,b)=>a.level-b.level);
 assert.equal(levels.length,10,'English must have 10 levels');
 for(const s of levels){
   assert(ALLOWED.includes(s.gameType),'English level '+s.level+' needs an allowed gameType, got '+s.gameType);

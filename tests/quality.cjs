@@ -58,8 +58,8 @@ const practiceSource=read('practice-bank.js');
 new vm.Script(practiceSource,{filename:'practice-bank.js'});
 vm.runInContext(practiceSource,lessonSandbox,{filename:'practice-bank.js'});
 const practice=lessonSandbox.window.BalPractice;
-assert(practice.STAGES.length===60,'Expected exactly 60 playable game stages');
-assert(new Set(practice.STAGES.map(s=>s.id)).size===60,'Duplicate game stage IDs');
+assert(practice.STAGES.length===63,'Expected exactly 63 playable game stages (60 subject levels + 3 Himalaya games)');
+assert(new Set(practice.STAGES.map(s=>s.id)).size===63,'Duplicate game stage IDs');
 const poolCounts=Object.fromEntries(practice.SUBJECTS.map(s=>[s,practice.bank(s,12).length]));
 assert(poolCounts.english>=1000,'English original question variations must exceed 1000');
 assert(poolCounts.nepali>=1000,'Nepali original question variations must exceed 1000');
@@ -104,7 +104,7 @@ assert(catalog.filter(practice.STAGES,{grade:'4',q:'Math'}).length>=1,'Game sear
 const gameSource=read('games.js');
 const gamePage=read('games.html');
 /* Six subject modules, each with ten games, loaded through the shared kit. */
-const moduleFiles=['game-kit.js','math-games.js','english-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
+const moduleFiles=['game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
 for(const file of moduleFiles){
  const source=read(file);
  new vm.Script(source,{filename:file});
@@ -112,10 +112,10 @@ for(const file of moduleFiles){
 }
 const kit=lessonSandbox.window.BalGameKit;
 const subjectModules=kit.modules();
-assert.equal(subjectModules.length,6,'Six subject modules must be registered');
-for(const mod of subjectModules)assert.equal(mod.MODES.length,10,'Each subject module needs exactly ten games');
+assert.equal(subjectModules.length,7,'Six subject modules plus the Himalaya English module must be registered');
+for(const mod of subjectModules)assert.equal(mod.MODES.length,mod===kit.moduleFor('en-himal-sounds')?3:10,'Each subject module needs exactly ten games (Himalaya English module: three)');
 const allModes=kit.modes();
-assert.equal(new Set(allModes).size,60,'Exactly 60 unique game ids required');
+assert.equal(new Set(allModes).size,63,'Exactly 63 unique game ids required (60 + 3 Himalaya)');
 const arcadeSource=read('arcade-modes.js');
 new vm.Script(arcadeSource,{filename:'arcade-modes.js'});
 vm.runInContext(arcadeSource,lessonSandbox,{filename:'arcade-modes.js'});
@@ -125,13 +125,13 @@ for(const type of arcade.TYPES){
  assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
  assert(kit.meta(type)&&kit.meta(type).nameEn,'Catalogue metadata missing for '+type);
 }
-assert.equal(new Set(arcade.TYPES).size,60,'Catalogue must expose 60 unique games');
+assert.equal(new Set(arcade.TYPES).size,63,'Catalogue must expose 63 unique games');
 assert(typeof arcade.createGame==='function','Arcade engine missing');
 for(const subject of practice.SUBJECTS){
  assert(arcade.MAP[subject]?.length===10,'Each subject needs ten themed educational levels: '+subject);
 }
-assert.equal(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size,60,
-  'All 60 games should appear once across the sixty stages');
+assert.equal(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size,63,
+  'All 63 games should appear once across the 63 stages');
 for(const stage of practice.STAGES){
  assert(arcade.TYPES.includes(arcade.typeFor(stage)),'Missing mini-game type: '+stage.id);
 }

@@ -281,6 +281,12 @@
       gameType:GAME_TYPE[subject]?GAME_TYPE[subject][i]:null
     }))
   );
+  /* Standalone English games for Himalaya, ages 4–6: always open (level 1), outside the 10-level chain. */
+  const HIMAL_STAGES=[
+    {id:'english-himal-sounds',subject:'english',level:1,standalone:true,category:0,icon:'🏔️',nameEn:'Yeti Sound Safari',nameNe:'हिमाली ध्वनि यात्रा',minAge:4,theme:'himal',gameType:'matching',mode:'en-himal-sounds'},
+    {id:'english-himal-rhyme',subject:'english',level:1,standalone:true,category:0,icon:'🏔️',nameEn:'Rhyming Balloons',nameNe:'तुक मिल्ने बेलुन',minAge:4,theme:'himal',gameType:'matching',mode:'en-himal-rhyme'},
+    {id:'english-himal-sight',subject:'english',level:1,standalone:true,category:0,icon:'🏔️',nameEn:'Sight Word Pop',nameNe:'शब्द पप',minAge:4,theme:'himal',gameType:'matching',mode:'en-himal-sight'}
+  ];
   function stageQuestions(stage,age,day=''){
     const pool=bank(stage.subject,age);
     if(!pool.length)return [];
@@ -295,5 +301,5 @@
     }
     return picked;
   }
-  root.BalPractice={WORDS,LIFE,SUBJECTS,STAGES,bank,classify,dayHomework,stageQuestions,hash};
+  root.BalPractice={WORDS,LIFE,SUBJECTS,STAGES:STAGES.concat(HIMAL_STAGES),bank,classify,dayHomework,stageQuestions,hash};
 })(window);
