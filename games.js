@@ -270,12 +270,21 @@
       tr(gradeInfo.ne+' का खेलहरू',gradeInfo.en+' Grade Educational Games');
     $('result-count').textContent=data.count+' '+tr('खेल · पृष्ठ '+data.page+' / '+data.total,'games · page '+data.page+' of '+data.total);
     renderActiveFilters();
+    // The "Play" button follows the active filters: it only offers games that match them.
     const branch=subject==='all'?'english':subject;
-    const journey=B.STAGES.filter(s=>s.subject===branch).sort((a,b)=>a.level-b.level);
+    const journey=results.filter(s=>s.subject===branch).sort((a,b)=>a.level-b.level);
     const next=journey.find(s=>!won(s)&&unlocked(s))||journey[journey.length-1];
-    $('start-first-level').textContent=tr('▶ '+labels[branch][0]+' लेभल '+next.level+' खेल्नुहोस्',
-      '▶ Play '+labels[branch][1]+' Level '+next.level);
-    $('start-first-level').onclick=()=>start(next);
+    const playButton=$('start-first-level');
+    if(next){
+      playButton.disabled=false;
+      playButton.textContent=tr('▶ '+labels[branch][0]+' लेभल '+next.level+' खेल्नुहोस्',
+        '▶ Play '+labels[branch][1]+' Level '+next.level);
+      playButton.onclick=()=>start(next);
+    }else{
+      playButton.disabled=true;
+      playButton.textContent=tr('यो Filter मा खेल छैन','No games match these filters');
+      playButton.onclick=null;
+    }
     if(data.count===0){
       const note=document.createElement('div');note.className='arc-no-results';
       note.textContent=tr('यो Filter मा खेल भेटिएन। अर्को विषय वा कक्षा छान्नुहोस्।','No matching games. Try a different subject or grade.');

@@ -1,4 +1,4 @@
-const VERSION='nepali-bal-sansar-v47';
+const VERSION='nepali-bal-sansar-v48';
 const APP_FILES=['./','./index.html','./english.html','./3d-world.html','./life.html','./life-data.js','./life.js','./life.css','./life-demo.css','./life-demo-data.js','./life-demo.js','./life-demo-3d.js','./parent.html','./parent.css','./parent-core.js','./parent.js','./parent-guard.js','./practice-bank.js','./games.html','./resources.html','./resources.js','./resources.css','./games.js','./homework.html','./homework.js','./practice.css','./game-kit.js','./game-progress.js','./game-kit.css','./english-games.js','./nepali-games.js','./science-games.js','./life-games.js','./logic-games.js','./arcade-modes.js','./math-games.js','./arcade-art.js','./game-catalog.js','./arcade.css','./install-ui.js','./install-ui.css','./world3d.css','./world3d.js','./experience.css','./experience.js','./i18n.js','./app-ops.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(APP_FILES)).then(()=>self.skipWaiting()));
