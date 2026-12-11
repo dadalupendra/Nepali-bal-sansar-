@@ -2,12 +2,12 @@
 /* Progression rules for the ten internal levels of each game:
    - saved progress from the earlier catalogue (stage ids such as "math-1") still counts as level 1;
    - level N+1 opens only after level N is won; levels never change which game is played;
-   - all 63 games × 10 levels map to unique progress keys. */
+   - all 65 games × 10 levels map to unique progress keys. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
 const sandbox={window:{},console};
 vm.createContext(sandbox);
-for(const file of ['life-data.js','practice-bank.js','game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js'])
+for(const file of ['life-data.js','practice-bank.js','game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const kit=sandbox.window.BalGameKit,A=sandbox.window.BalArcade,B=sandbox.window.BalPractice;
 
@@ -26,7 +26,7 @@ assert.equal(kit.levelOpen(isWon,'math-1',3),true,'winning level 2 unlocks level
 
 // 3. For every catalogue game: same game at all levels, unique keys, levels 1–10 only.
 const stages=B.STAGES;
-assert.equal(stages.length,63);
+assert.equal(stages.length,65);
 const keys=new Set();
 for(const stage of stages){
  const base=A.typeFor(stage);
@@ -38,6 +38,6 @@ for(const stage of stages){
   keys.add(play.id);
  }
 }
-assert.equal(keys.size,630,'630 unique internal-level keys expected (63 games × 10 levels)');
+assert.equal(keys.size,650,'650 unique internal-level keys expected (65 games × 10 levels)');
 
 console.log('PASS: 600 internal level keys unique; saved progress kept as level 1; unlock order enforced; game identity stable across levels.');

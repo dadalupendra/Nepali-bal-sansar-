@@ -25,7 +25,7 @@ const TYPE_OF_MODE={
  "life-shopping": "matching"
 };
 
-const levels=B.STAGES.filter(s=>s.subject==='life').sort((a,b)=>a.level-b.level);
+const levels=B.STAGES.filter(s=>s.subject==='life'&&!s.standalone).sort((a,b)=>a.level-b.level);
 assert.equal(levels.length,10,'Daily-Life must have 10 levels');
 for(const s of levels){
   assert(ALLOWED.includes(s.gameType),'Daily-Life level '+s.level+' needs an allowed gameType, got '+s.gameType);

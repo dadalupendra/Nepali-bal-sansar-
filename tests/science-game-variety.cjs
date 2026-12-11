@@ -25,7 +25,7 @@ const TYPE_OF_MODE={
  "sci-experiment": "adjust"
 };
 
-const levels=B.STAGES.filter(s=>s.subject==='science').sort((a,b)=>a.level-b.level);
+const levels=B.STAGES.filter(s=>s.subject==='science'&&!s.standalone).sort((a,b)=>a.level-b.level);
 assert.equal(levels.length,10,'Science must have 10 levels');
 for(const s of levels){
   assert(ALLOWED.includes(s.gameType),'Science level '+s.level+' needs an allowed gameType, got '+s.gameType);

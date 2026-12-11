@@ -285,6 +285,8 @@
   const HIMAL_STAGES=[
     {id:'english-himal-sounds',subject:'english',level:1,standalone:true,category:0,icon:'🏔️',nameEn:'Yeti Sound Safari',nameNe:'हिमाली ध्वनि यात्रा',minAge:4,theme:'himal',gameType:'matching',mode:'en-himal-sounds'},
     {id:'english-himal-rhyme',subject:'english',level:1,standalone:true,category:0,icon:'🏔️',nameEn:'Rhyming Balloons',nameNe:'तुक मिल्ने बेलुन',minAge:4,theme:'himal',gameType:'matching',mode:'en-himal-rhyme'},
+    {id:'english-trace-3d',subject:'english',level:1,standalone:true,category:0,icon:'✏️',nameEn:'3D Letter Tracing (English)',nameNe:'3D अक्षर लेखाइ (English)',minAge:4,theme:'space',gameType:'matching',mode:'en-trace-3d'},
+    {id:'nepali-trace-3d',subject:'nepali',level:1,standalone:true,category:1,icon:'✏️',nameEn:'3D Letter Tracing (Nepali)',nameNe:'3D अक्षर लेखाइ (नेपाली)',minAge:4,theme:'himal',gameType:'matching',mode:'ne-trace-3d'},
     {id:'english-himal-sight',subject:'english',level:1,standalone:true,category:0,icon:'🏔️',nameEn:'Sight Word Pop',nameNe:'शब्द पप',minAge:4,theme:'himal',gameType:'matching',mode:'en-himal-sight'}
   ];
   function stageQuestions(stage,age,day=''){

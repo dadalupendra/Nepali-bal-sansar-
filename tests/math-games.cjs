@@ -235,12 +235,12 @@ function promptMax(host){
  return m;
 }
 check('difficulty','prompt numbers grow from level 1 to level 10 in every math game',()=>{
- for(const stage of B.STAGES.filter(s=>s.subject==='math')){
+ for(const stage of B.STAGES.filter(s=>s.subject==='math'&&!s.standalone)){
   const avg=L=>{let t=0;for(let i=0;i<12;i++){const g=mountLevel(stage.id,L);t+=promptMax(g.host);g.cleanup()}return t/12};
   const low=avg(1),high=avg(10);
   assert(high>low,A.typeFor(stage)+' numbers must grow: level 1 avg '+low+', level 10 avg '+high);
  }
 });
-assert.equal(B.STAGES.filter(s=>s.subject==='math').length,10,'math must have 10 levels');
+assert.equal(B.STAGES.filter(s=>s.subject==='math'&&!s.standalone).length,10,'math must have 10 levels');
 assert.equal(A.typeFor(B.STAGES.find(s=>s.id==='math-1')),'math-count');
 console.log('PASS: 10 Mathematics games played through their controls:\n  '+report.join('\n  '));

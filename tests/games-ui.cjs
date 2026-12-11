@@ -87,4 +87,4 @@ for(const id of ['progress-title','progress-total-track','progress-total-fill','
 assert(src.includes('function renderProgress()')&&src.includes('P.subjectSummary')&&src.includes('P.levelsWon'),
   'Progress bars and stage level counts must come from game-progress.js helpers');
 assert($('progress-subjects').children.length>=6,'One progress row per subject expected');
-console.log('PASS: one Games page, 63 clickable cards, guest access, direct playable stage, demo, scored win, next-level unlock, progress bars.');
+console.log('PASS: one Games page, 65 clickable cards, guest access, direct playable stage, demo, scored win, next-level unlock, progress bars.');

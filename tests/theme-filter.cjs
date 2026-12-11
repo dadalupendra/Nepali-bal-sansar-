@@ -1,5 +1,5 @@
 'use strict';
-/* Theme filter: every one of the 63 stages has one of six themes; "all" is the default;
+/* Theme filter: every one of the 65 stages has one of six themes; "all" is the default;
    the theme combines with the age filter; the choice is saved under bal-sansar-theme-filter. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
@@ -11,12 +11,12 @@ const B=sandbox.window.BalPractice,C=sandbox.window.BalCatalog;
 const themes=C.THEME_LIST.map(t=>t.id).filter(id=>id!=='all');
 assert.equal(themes.length,6,'six themes: dinosaurs, treasure, cooking, space, jungle, Himalaya');
 for(const s of B.STAGES)assert(themes.includes(s.theme),'stage '+s.id+' needs a theme tag');
-assert.equal(themes.reduce((n,t)=>n+C.filter(B.STAGES,{theme:t}).length,0),63,'each stage belongs to exactly one theme');
+assert.equal(themes.reduce((n,t)=>n+C.filter(B.STAGES,{theme:t}).length,0),65,'each stage belongs to exactly one theme');
 for(const t of themes)assert(C.filter(B.STAGES,{theme:t}).length>0,'theme '+t+' must have games');
 
-assert.equal(C.filter(B.STAGES,{}).length,63,'default: all themes shown');
-assert.equal(C.filter(B.STAGES,{theme:'all'}).length,63);
-assert.equal(C.filter(B.STAGES,{theme:'nonsense'}).length,63,'an unknown theme must not hide games');
+assert.equal(C.filter(B.STAGES,{}).length,65,'default: all themes shown');
+assert.equal(C.filter(B.STAGES,{theme:'all'}).length,65);
+assert.equal(C.filter(B.STAGES,{theme:'nonsense'}).length,65,'an unknown theme must not hide games');
 const dino=C.filter(B.STAGES,{theme:'dino'});
 assert(dino.every(s=>s.theme==='dino'),'dino filter must only return dino stages');
 
@@ -34,4 +34,4 @@ assert(src.includes("aria-pressed',String(theme===item.id)"),'theme buttons must
 assert(src.includes("const THEME_KEY='bal-sansar-theme-filter'")&&src.includes("validThemes.has(v)?v:'all'"),
   'theme choice must be saved under bal-sansar-theme-filter and validated on load');
 assert(src.includes("theme=loadTheme(),"),'page must start from the saved theme');
-console.log('PASS: 63 stages tagged with six themes; theme filter default all, combines with age and subject, saved locally, group with aria-pressed.');
+console.log('PASS: 65 stages tagged with six themes; theme filter default all, combines with age and subject, saved locally, group with aria-pressed.');

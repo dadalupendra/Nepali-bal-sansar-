@@ -25,7 +25,7 @@ const TYPE_OF_MODE={
  "ne-listening": "quiz"
 };
 
-const levels=B.STAGES.filter(s=>s.subject==='nepali').sort((a,b)=>a.level-b.level);
+const levels=B.STAGES.filter(s=>s.subject==='nepali'&&!s.standalone).sort((a,b)=>a.level-b.level);
 assert.equal(levels.length,10,'Nepali must have 10 levels');
 for(const s of levels){
   assert(ALLOWED.includes(s.gameType),'Nepali level '+s.level+' needs an allowed gameType, got '+s.gameType);

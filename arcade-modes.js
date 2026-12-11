@@ -25,10 +25,10 @@ function createGame(stage,host,done,lang='ne'){
  clear(host);const rand=rnd(seed32(stage.id+'|'+Math.random().toString()));
  const mode=typeFor(stage),higher=stage.level>=6;
  let finished=false;const cleanups=[];
- const finish=(win,score,max)=>{
+ const finish=(win,score,max,extra={})=>{
   if(finished)return;finished=true;
   while(cleanups.length){try{cleanups.pop()()}catch{}}
-  done({win:Boolean(win),score:Number(score),max:Number(max),type:mode});
+  done({win:Boolean(win),score:Number(score),max:Number(max),type:mode,...extra});
  };
  const later=(fn,ms)=>{const id=setTimeout(fn,ms);cleanups.push(()=>clearTimeout(id));return id};
  const every=(fn,ms)=>{const id=setInterval(fn,ms);cleanups.push(()=>clearInterval(id));return id};

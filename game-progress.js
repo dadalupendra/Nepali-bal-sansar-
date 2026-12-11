@@ -57,7 +57,10 @@ function mergeResult(old,result,date){
   won:Boolean(o.won||result.win),
   plays:(o.plays||o.played||0)+1,
   lastPlayed:date,
-  mode:result.type
+  mode:result.type,
+  // Optional 3D-game fields: best star rating and fastest completion.
+  stars:Math.max(Number(o.stars)||0,Number(result.stars)||0),
+  bestTimeMs:result.win&&result.timeMs?Math.min(Number(o.bestTimeMs)||Infinity,Number(result.timeMs)):o.bestTimeMs
  };
 }
 root.BalGameProgress={LEVELS,PASS_PCT,levelWon,levelPassed,stageComplete,stagePassed,stageUnlocked,levelPlayable,completedCount,levelsWon,subjectSummary,mergeResult};

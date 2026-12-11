@@ -25,7 +25,7 @@ const TYPE_OF_MODE={
  "logic-problem": "typing"
 };
 
-const levels=B.STAGES.filter(s=>s.subject==='logic').sort((a,b)=>a.level-b.level);
+const levels=B.STAGES.filter(s=>s.subject==='logic'&&!s.standalone).sort((a,b)=>a.level-b.level);
 assert.equal(levels.length,10,'Logic must have 10 levels');
 for(const s of levels){
   assert(ALLOWED.includes(s.gameType),'Logic level '+s.level+' needs an allowed gameType, got '+s.gameType);
