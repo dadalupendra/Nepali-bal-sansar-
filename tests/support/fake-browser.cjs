@@ -59,7 +59,7 @@ const THREE={
  Raycaster:class{constructor(){this.ray={intersectPlane:(plane,hit)=>{const wide=plane.constant===0;const kx=wide?2.04:0.8,ky=wide?1.53:0.8;hit.set(this.ndc.x*kx,this.ndc.y*ky,plane.constant?-plane.constant:0);return true}}}setFromCamera(ndc){this.ndc=ndc}},
  Scene:Obj,Group:Obj,Mesh:Obj,Points:Obj,LineSegments:Obj,PerspectiveCamera:class extends Obj{updateProjectionMatrix(){}lookAt(){}},
  WebGLRenderer:class extends Obj{constructor(){super();this.domElement=new Elem('canvas')}setPixelRatio(){}setClearColor(){}setSize(){}render(){stats.renders++}},
- BufferGeometry:Obj,BufferAttribute:Obj,BoxGeometry:Obj,DodecahedronGeometry:Obj,ConeGeometry:Obj,SphereGeometry:Obj,CylinderGeometry:Obj,TubeGeometry:Obj,ExtrudeGeometry:Obj,EdgesGeometry:Obj,
+ BufferGeometry:Obj,BufferAttribute:Obj,BoxGeometry:Obj,DodecahedronGeometry:Obj,ConeGeometry:Obj,SphereGeometry:Obj,CylinderGeometry:Obj,TubeGeometry:Obj,ExtrudeGeometry:Obj,EdgesGeometry:Obj,OctahedronGeometry:Obj,TorusGeometry:Obj,
  Shape:class extends Obj{moveTo(){}lineTo(){}quadraticCurveTo(){}},CatmullRomCurve3:class extends Obj{constructor(p){super();this.points=p}},
  MeshStandardMaterial:Obj,MeshBasicMaterial:Obj,PointsMaterial:Obj,LineBasicMaterial:Obj,HemisphereLight:Obj,DirectionalLight:Obj,Color:Obj
 };
