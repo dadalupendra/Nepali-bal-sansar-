@@ -12,7 +12,7 @@ const files=fs.readdirSync(path.join(root,DIR)).filter(f=>f.endsWith('.json')).s
 const ids=files.map(f=>f.replace(/\.json$/,''));
 const pages={};
 for(const f of files)pages[f.replace(/\.json$/,'')]=JSON.parse(read(path.join(DIR,f)));
-const ROLES=new Set(['verb','ending','noun']);
+const ROLES=new Set(['verb','ending','noun','helper']);
 
 /* Every object that has an `en` key must also have a non-empty `ne` key (text is always bilingual). */
 function checkBilingual(node,where){
@@ -90,7 +90,39 @@ const linked=new Set(hub.diagram.groups.flatMap(g=>g.nodes.map(n=>n.page)).filte
 for(const id of ids)if(id!=='tenses-all')assert.ok(linked.has(id),id+' is not linked from the hub');
 assert.ok(linked.has('simple-present'),'the hub must link to simple-present');
 assert.ok(linked.has('grade1-noun')&&linked.has('grade2-verb')&&linked.has('grade3-singular-plural'),'hub must link to grades 1–3');
-console.log('PASS: diagram-book navigation: hub links to simple present and grades 1–3; the other tenses show “Not written yet”.');
+console.log('PASS: diagram-book navigation: hub links to simple present and grades 1–3; every tense is linked from the hub.');
+
+
+/* Tense pages: each has a theme (present blue, past orange, future green) shown with a label, a formula,
+   a 3-step diagram, at least 4 examples, a note, and 2–3 quiz questions. */
+const TENSES=['simple-present','present-continuous','present-perfect','present-perfect-continuous','simple-past','past-continuous','past-perfect','past-perfect-continuous','simple-future','future-continuous','future-perfect','future-perfect-continuous'];
+const THEME_OF={'simple-present':'present','present-continuous':'present','present-perfect':'present','present-perfect-continuous':'present','simple-past':'past','past-continuous':'past','past-perfect':'past','past-perfect-continuous':'past','simple-future':'future','future-continuous':'future','future-perfect':'future','future-perfect-continuous':'future'};
+for(const id of TENSES){
+  const p=pages[id];
+  assert.ok(p,'missing tense page '+id);
+  assert.equal(p.theme,THEME_OF[id],id+': theme must be '+THEME_OF[id]);
+  assert.ok(p.themeLabel&&p.themeLabel.en&&p.themeLabel.ne,id+': theme needs a visible text label');
+  assert.ok(p.formula&&p.formula.lines.length>=1,id+': formula missing');
+  assert.ok(p.diagram&&p.diagram.steps.length===3,id+': needs exactly 3 diagram steps');
+  assert.ok(p.examples.rows.length>=4,id+': needs at least 4 examples');
+  assert.ok(p.note&&p.note.en&&p.note.ne,id+': note missing');
+  assert.ok(p.quiz.length>=2&&p.quiz.length<=3,id+': quiz needs 2–3 questions');
+  assert.ok(p.parent==='tenses-all',id+': parent must be the all-tenses hub');
+}
+const hubTense=pages['tenses-all'].diagram.groups.slice(0,3).flatMap(g=>g.nodes);
+assert.equal(hubTense.length,12,'the hub must list all 12 tenses');
+for(const n of hubTense)assert.ok(n.page&&TENSES.includes(n.page),'hub tense node has no page: '+n.label.en);
+console.log('PASS: diagram-book tenses: all 12 pages have a labelled theme, formula, 3 steps, 4 examples, a note and a quiz; the hub links all 12.');
+
+/* Entry points: Home and Games each have a card to the Diagram Book, 64px+ tall, labelled in EN and NE. */
+for(const f of ['index.html','games.html']){
+  const html=read(f);
+  const m=html.match(/<a[^>]*href="\.\/diagram-book\.html"[^>]*>[\s\S]*?<\/a>/);
+  assert.ok(m,f+' has no link to the Diagram Book');
+  assert.ok(/min-height:\s*64px/.test(m[0]),f+': the Diagram Book card must be at least 64px tall');
+  assert.ok(/Diagram Book/.test(m[0])&&/डायग्राम बुक/.test(m[0]),f+': card needs both the English and Nepali label');
+}
+console.log('PASS: diagram-book entry points: Home and Games each have a 64px+ card with EN and NE labels.');
 
 /* Engine and page: no HTML injection, no remote resources, same-origin data only. */
 const engineFiles=['diagram-book.js','diagram-book.html','diagram-book.css'];
