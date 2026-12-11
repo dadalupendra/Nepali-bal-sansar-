@@ -101,24 +101,35 @@ const thumb={
    return s;
  }
 };
-/* Subject games: the thumbnail scene comes from the module's META.scene = [label, emojiScene, [top, bottom]]. */
-function sceneGraphic(mode){
+/* Keep text inside a fixed width: approximate bold Arial at ~0.56em per character, and squeeze the glyphs only when needed. */
+const fitText=(text,maxWidth,size)=>{
+ const approx=String(text).length*size*0.56;
+ return approx>maxWidth?' textLength="'+maxWidth+'" lengthAdjust="spacingAndGlyphs"':'';
+};
+/* Subject games: the thumbnail scene comes from the module's META.scene = [label, emojiScene, [top, bottom]].
+   The label printed on the picture is the stage's own name (same data source as the card title), so they always match. */
+function sceneGraphic(mode,stage){
  if(thumb[mode])return thumb[mode]();
  const m=window.BalGameKit&&window.BalGameKit.meta(mode);
  if(!m||!m.scene)return thumb.coding();
- const [label,scene,[a,b]]=m.scene;
- return bg(a,b)+hills()+R(0,225,480,55,'#8dc889')+T(240,51,label,22,'#2f4560')+T(240,170,scene,scene.length>12?46:80);
+ const [moduleLabel,scene,[a,b]]=m.scene;
+ const label=stage&&stage.nameEn?stage.nameEn:moduleLabel;
+ return bg(a,b)+hills()+R(0,225,480,55,'#8dc889')+
+  '<text x="240" y="51" font-family="Arial,sans-serif" font-weight="800" font-size="22" fill="#2f4560" text-anchor="middle"'+fitText(label,440,22)+'>'+escapeXML(label)+'</text>'+
+  T(240,170,scene,scene.length>12?46:80);
 }
 const escapeXML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
 function art(mode,stage){
- const graphic=sceneGraphic(mode);
+ const graphic=sceneGraphic(mode,stage);
  if(!stage)return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280">'+graphic+'</svg>';
  const level=Math.max(1,Math.min(10,Number(stage.level)||1));
  const palette=['#5146b5','#235f89','#8b4267','#26644b','#996326','#6b529b'];
  const tint=palette[(level-1)%palette.length];
- const title=escapeXML((stage.nameEn||'Learning Game').slice(0,32));
+ const rawTitle=(stage.nameEn||'Learning Game').slice(0,40);
+ const title=escapeXML(rawTitle);
+ // The title banner stops before the LEVEL badge (x 371) so long names are never hidden behind it.
  const banner=R(0,239,480,41,'#fefefe')+R(0,239,9,41,tint)+
-  '<text x="23" y="266" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#263249">'+title+'</text>'+
+  '<text x="23" y="266" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#263249"'+fitText(rawTitle,330,20)+'>'+title+'</text>'+
   R(371,14,96,34,tint,9)+
   '<text x="419" y="37" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#ffffff">LEVEL '+level+'</text>';
  return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" role="img" aria-label="'+title+'">'+graphic+banner+'</svg>';

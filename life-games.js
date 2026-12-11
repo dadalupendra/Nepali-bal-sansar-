@@ -399,5 +399,5 @@ function shopping(c){
 }
 
 const FNS={'life-teeth':teeth,'life-eating':eating,'life-handwash':handwash,'life-road':road,'life-school':school,'life-routine':routine,'life-habits':habits,'life-phone':phone,'life-home':home,'life-shopping':shopping};
-root.BalLifeGames={MODES,META,run:(mode,ctx)=>{const fn=FNS[mode];if(!fn)throw Error('Unknown daily-life game: '+mode);fn(ctx)}};
+root.BalLifeGames={MODES,META,STEPS,run:(mode,ctx)=>{const fn=FNS[mode];if(!fn)throw Error('Unknown daily-life game: '+mode);fn(ctx)}};
 })(window);

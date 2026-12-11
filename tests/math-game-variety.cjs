@@ -15,7 +15,7 @@ const ALLOWED=['matching','quiz','drag-drop','typing'];
 const TYPE_OF_MODE={
  'math-count':'quiz',        // tap the pictures that match the number
  'math-bridge':'typing',     // type the sum
- 'math-crossout':'typing',   // cross out, then type the remainder
+ 'math-crossout-3d':'typing',   // cross out, then type the remainder
  'math-race':'typing',       // type each product
  'math-deal':'drag-drop',    // place stars into baskets, one at a time
  'math-pizza':'quiz',        // tap slices to shade the fraction shown
@@ -25,7 +25,7 @@ const TYPE_OF_MODE={
  'math-treasure':'quiz'      // use the hints to choose the treasure spot
 };
 
-const math=B.STAGES.filter(s=>s.subject==='math').sort((a,b)=>a.level-b.level);
+const math=B.STAGES.filter(s=>s.subject==='math'&&!s.standalone).sort((a,b)=>a.level-b.level);
 assert.equal(math.length,10,'Math must have 10 levels');
 for(const s of math){
   assert(ALLOWED.includes(s.gameType),'Math level '+s.level+' needs an allowed gameType, got '+s.gameType);

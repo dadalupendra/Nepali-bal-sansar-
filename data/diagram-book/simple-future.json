@@ -1,0 +1,298 @@
+{
+  "id": "simple-future",
+  "parent": "tenses-all",
+  "theme": "future",
+  "themeLabel": {
+    "en": "Future",
+    "ne": "भविष्य"
+  },
+  "title": {
+    "en": "Simple future",
+    "ne": "सामान्य भविष्य"
+  },
+  "intro": {
+    "en": "Use it for promises, predictions, decisions made now, and plans.",
+    "ne": "वाचा, अनुमान, अहिले गरिएको निर्णय र योजना जनाउन यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V1",
+      "ne": "V1 (मूल क्रिया)"
+    },
+    "helper": {
+      "en": "will / be going to",
+      "ne": "will / be going to"
+    }
+  },
+  "meaning": [
+    {
+      "en": "A promise or a decision now: I will help you.",
+      "ne": "अहिले गरिएको वाचा वा निर्णय: म तपाईंलाई मद्दत गर्नेछु।"
+    },
+    {
+      "en": "A prediction: It will rain tonight.",
+      "ne": "अनुमान: आज राति पानी पर्नेछ।"
+    },
+    {
+      "en": "A plan: We are going to visit Chitwan next month.",
+      "ne": "योजना: हामी अर्को महिना चितवन जाने योजनामा छौं।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "All persons",
+          "ne": "सबै पुरुष/पक्ष"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "will",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "help",
+            "role": "verb"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Plan with be going to",
+          "ne": "be going to सँग योजना"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "am / is / are going to",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "visit",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Will + V1 is the same for every subject. Be going to shows a plan already made.",
+      "ne": "Will + V1 सबै subject का लागि एउटै हुन्छ। be going to ले पहिल्यै बनाइएको योजना जनाउँछ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + will",
+          "ne": "१ · कर्ता + will"
+        },
+        "sentence": {
+          "en": "I will call you tomorrow.",
+          "ne": "म भोलि तपाईंलाई फोन गर्नेछु।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb in V1 form",
+          "ne": "२ · V1 रूपमा क्रिया"
+        },
+        "sentence": {
+          "en": "She will travel next week.",
+          "ne": "उनी अर्को हप्ता यात्रा गर्नेछिन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Be going to for plans",
+          "ne": "३ · योजनाका लागि be going to"
+        },
+        "sentence": {
+          "en": "We are going to learn swimming.",
+          "ne": "हामी पौडन सिक्ने योजनामा छौं।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "will",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "call",
+            "role": "verb"
+          },
+          {
+            "t": " you tomorrow."
+          }
+        ],
+        "ne": "म भोलि तपाईंलाई फोन गर्नेछु।",
+        "use": {
+          "en": "Promise",
+          "ne": "वाचा"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "It "
+          },
+          {
+            "t": "will",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "rain",
+            "role": "verb"
+          },
+          {
+            "t": " tonight."
+          }
+        ],
+        "ne": "आज राति पानी पर्नेछ।",
+        "use": {
+          "en": "Prediction",
+          "ne": "अनुमान"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "will",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "help",
+            "role": "verb"
+          },
+          {
+            "t": " us."
+          }
+        ],
+        "ne": "उनीहरूले हामीलाई मद्दत गर्नेछन्।",
+        "use": {
+          "en": "Offer or future action",
+          "ne": "प्रस्ताव वा भविष्यको काम"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "We "
+          },
+          {
+            "t": "are going to",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "visit",
+            "role": "verb"
+          },
+          {
+            "t": " Chitwan next month."
+          }
+        ],
+        "ne": "हामी अर्को महिना चितवन जाने योजनामा छौं।",
+        "use": {
+          "en": "Plan",
+          "ne": "योजना"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not add s to the verb after will: say “She will go”, not “She will goes”.",
+    "ne": "will पछि क्रियामा s वा es लाग्दैन: “She will go” भन्नुहोस्, “She will goes” होइन।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "I ___ you at the station tomorrow. (meet)",
+        "ne": "म भोलि स्टेसनमा तपाईंलाई ___। (meet)"
+      },
+      "options": [
+        "will meet",
+        "will meets",
+        "met"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Will + V1: will meet.",
+        "ne": "Will + V1: will meet।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "She will goes home.",
+        "She will go home.",
+        "She going to home."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "After will, use the base verb.",
+        "ne": "Will पछि मूल क्रिया प्रयोग गर्नुहोस्।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which phrase shows a plan made before now?",
+        "ne": "अहिलेभन्दा पहिले बनेको योजना जनाउने वाक्यांश कुन हो?"
+      },
+      "options": [
+        "will",
+        "is going to",
+        "maybe"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Be going to shows a plan already made.",
+        "ne": "Be going to ले पहिल्यै बनेको योजना जनाउँछ।"
+      }
+    }
+  ]
+}

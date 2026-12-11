@@ -1,0 +1,276 @@
+{
+  "id": "past-perfect",
+  "parent": "tenses-all",
+  "theme": "past",
+  "themeLabel": {
+    "en": "Past",
+    "ne": "विगत"
+  },
+  "title": {
+    "en": "Past perfect",
+    "ne": "विगत पूर्ण"
+  },
+  "intro": {
+    "en": "Use it for an action that happened before another action in the past.",
+    "ne": "विगतमा अर्को काम हुनुभन्दा पहिले भएको कामका लागि यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V3",
+      "ne": "V3 (भूतकालिक कृदन्त)"
+    },
+    "helper": {
+      "en": "had",
+      "ne": "had"
+    }
+  },
+  "meaning": [
+    {
+      "en": "The earlier of two past actions: I had eaten before she came.",
+      "ne": "दुई विगत काममध्ये पहिले भएको: उनी आउनुभन्दा पहिले मैले खाइसकेको थिएँ।"
+    },
+    {
+      "en": "A past result: She had left when we arrived.",
+      "ne": "विगतको असर: हामी पुग्दा उनी गइसकेकी थिइन्।"
+    },
+    {
+      "en": "Often used with by, before, after and when.",
+      "ne": "प्रायः by, before, after र when सँग प्रयोग हुन्छ।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "All persons",
+          "ne": "सबै पुरुष/पक्ष"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "had",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "finished",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Had + V3 is the same for every subject.",
+      "ne": "had + V3 सबै subject का लागि एउटै हुन्छ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + had",
+          "ne": "१ · कर्ता + had"
+        },
+        "sentence": {
+          "en": "I had eaten. She had left.",
+          "ne": "मैले खाइसकेको थिएँ। उनी गइसकेकी थिइन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb in V3 form",
+          "ne": "२ · V3 रूपमा क्रिया"
+        },
+        "sentence": {
+          "en": "They had finished the work.",
+          "ne": "उनीहरूले काम सकिसकेका थिए।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Earlier action first",
+          "ne": "३ · पहिले भएको काम"
+        },
+        "sentence": {
+          "en": "By noon, we had finished lunch.",
+          "ne": "दिउँसो बाह्र बजेसम्ममा हामीले खाना खाइसकेका थियौं।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "had",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "eaten",
+            "role": "verb"
+          },
+          {
+            "t": " before she came."
+          }
+        ],
+        "ne": "उनी आउनुभन्दा पहिले मैले खाइसकेको थिएँ।",
+        "use": {
+          "en": "Earlier action",
+          "ne": "पहिले भएको काम"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "had",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "left",
+            "role": "verb"
+          },
+          {
+            "t": " when we arrived."
+          }
+        ],
+        "ne": "हामी पुग्दा उनी गइसकेकी थिइन्।",
+        "use": {
+          "en": "With when",
+          "ne": "when सँग"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "had",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "finished",
+            "role": "verb"
+          },
+          {
+            "t": " the work by noon."
+          }
+        ],
+        "ne": "दिउँसो बाह्र बजेसम्ममा उनीहरूले काम सकिसकेका थिए।",
+        "use": {
+          "en": "With by",
+          "ne": "by सँग"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "He "
+          },
+          {
+            "t": "had",
+            "role": "helper"
+          },
+          {
+            "t": " never "
+          },
+          {
+            "t": "seen",
+            "role": "verb"
+          },
+          {
+            "t": " snow before."
+          }
+        ],
+        "ne": "उसले पहिले कहिल्यै हिउँ देखेको थिएन।",
+        "use": {
+          "en": "Never before",
+          "ne": "पहिले कहिल्यै"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Use past perfect only when the order of two past actions needs to be clear.",
+    "ne": "दुई विगत कामको क्रम स्पष्ट गर्नुपर्दा मात्र past perfect प्रयोग गर्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "When I arrived, the bus ___ already. (leave)",
+        "ne": "म पुग्दा बस पहिल्यै ___। (leave)"
+      },
+      "options": [
+        "left",
+        "had left",
+        "has left"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "The bus left before I arrived: had left.",
+        "ne": "म पुग्नुभन्दा पहिले बस गइसकेको थियो: had left।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which word is often used with past perfect?",
+        "ne": "past perfect सँग प्रायः कुन शब्द आउँछ?"
+      },
+      "options": [
+        "tomorrow",
+        "by",
+        "now"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "By, before, after and when often appear with past perfect.",
+        "ne": "By, before, after र when प्रायः past perfect सँग आउँछन्।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "She had went home.",
+        "She had gone home.",
+        "She had go home."
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "After had, use V3: gone.",
+        "ne": "Had पछि V3 प्रयोग गर्नुहोस्: gone।"
+      }
+    }
+  ]
+}

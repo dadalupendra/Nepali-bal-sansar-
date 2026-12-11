@@ -68,3 +68,11 @@
 .e-chip{min-height:44px;padding:4px 10px}
 .e-undo,.e-check,.e-listen{min-width:44px}
 @media (prefers-reduced-motion:reduce){.e-falling{transition:none}}
+
+/* Letter Tracing 3D: canvas board, sticker reward, and mascot feedback. */
+.g-play-board:has(.t3-sticker){position:relative}
+.t3-wrap{width:100%;max-width:640px;margin:0 auto;border-radius:18px;overflow:hidden;background:#eaf6ff}
+.t3-canvas{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;border-radius:18px;background:#eaf6ff}
+.t3-sticker{position:absolute;top:8px;right:8px;font-size:34px;background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 4px 14px #0002;z-index:2}
+@media (prefers-reduced-motion:no-preference){.t3-sticker{animation:t3-pop .5s ease-out}}
+@keyframes t3-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}

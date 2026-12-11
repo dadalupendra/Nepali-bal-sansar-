@@ -58,8 +58,8 @@ const practiceSource=read('practice-bank.js');
 new vm.Script(practiceSource,{filename:'practice-bank.js'});
 vm.runInContext(practiceSource,lessonSandbox,{filename:'practice-bank.js'});
 const practice=lessonSandbox.window.BalPractice;
-assert(practice.STAGES.length===60,'Expected exactly 60 playable game stages');
-assert(new Set(practice.STAGES.map(s=>s.id)).size===60,'Duplicate game stage IDs');
+assert(practice.STAGES.length===65,'Expected exactly 65 playable game stages (60 subject levels + 5 bonus games)');
+assert(new Set(practice.STAGES.map(s=>s.id)).size===65,'Duplicate game stage IDs');
 const poolCounts=Object.fromEntries(practice.SUBJECTS.map(s=>[s,practice.bank(s,12).length]));
 assert(poolCounts.english>=1000,'English original question variations must exceed 1000');
 assert(poolCounts.nepali>=1000,'Nepali original question variations must exceed 1000');
@@ -104,7 +104,7 @@ assert(catalog.filter(practice.STAGES,{grade:'4',q:'Math'}).length>=1,'Game sear
 const gameSource=read('games.js');
 const gamePage=read('games.html');
 /* Six subject modules, each with ten games, loaded through the shared kit. */
-const moduleFiles=['game-kit.js','math-games.js','english-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
+const moduleFiles=['game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','life-handwash-3d.js','logic-pattern-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js'];
 for(const file of moduleFiles){
  const source=read(file);
  new vm.Script(source,{filename:file});
@@ -112,10 +112,12 @@ for(const file of moduleFiles){
 }
 const kit=lessonSandbox.window.BalGameKit;
 const subjectModules=kit.modules();
-assert.equal(subjectModules.length,6,'Six subject modules must be registered');
-for(const mod of subjectModules)assert.equal(mod.MODES.length,10,'Each subject module needs exactly ten games');
-const allModes=kit.modes();
-assert.equal(new Set(allModes).size,60,'Exactly 60 unique game ids required');
+assert.equal(subjectModules.length,11,'Six subject modules plus the bonus-game modules (Himalaya English, tracing, 3D maths, 3D hand washing, 3D pattern) must be registered');
+for(const mod of subjectModules)assert.equal(mod.MODES.length,mod===kit.moduleFor('en-himal-sounds')?3:mod===kit.moduleFor('en-trace-3d')?2:mod===kit.moduleFor('math-crossout-3d')?1:mod===kit.moduleFor('life-handwash-3d')?1:mod===kit.moduleFor('logic-pattern-3d')?1:mod===kit.moduleFor('math-count')?9:10,'Each subject module needs exactly ten games (Himalaya English module: three)');
+/* The 2D games stay registered as the fallbacks for the 3D versions; they are not separate games. */
+const FALLBACK_2D=['math-crossout','life-handwash','logic-pattern'];
+const allModes=kit.modes().filter(m=>!FALLBACK_2D.includes(m));
+assert.equal(new Set(allModes).size,65,'Exactly 65 unique game ids required (60 + 5 bonus)');
 const arcadeSource=read('arcade-modes.js');
 new vm.Script(arcadeSource,{filename:'arcade-modes.js'});
 vm.runInContext(arcadeSource,lessonSandbox,{filename:'arcade-modes.js'});
@@ -125,13 +127,13 @@ for(const type of arcade.TYPES){
  assert(svg.includes('<svg')&&svg.includes('LEVEL 4'),'Illustrated labeled thumbnail missing for '+type);
  assert(kit.meta(type)&&kit.meta(type).nameEn,'Catalogue metadata missing for '+type);
 }
-assert.equal(new Set(arcade.TYPES).size,60,'Catalogue must expose 60 unique games');
+assert.equal(new Set(arcade.TYPES).size,65,'Catalogue must expose 65 unique games');
 assert(typeof arcade.createGame==='function','Arcade engine missing');
 for(const subject of practice.SUBJECTS){
  assert(arcade.MAP[subject]?.length===10,'Each subject needs ten themed educational levels: '+subject);
 }
-assert.equal(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size,60,
-  'All 60 games should appear once across the sixty stages');
+assert.equal(new Set(practice.STAGES.map(stage=>arcade.typeFor(stage))).size,65,
+  'All 65 games should appear once across the 65 stages');
 for(const stage of practice.STAGES){
  assert(arcade.TYPES.includes(arcade.typeFor(stage)),'Missing mini-game type: '+stage.id);
 }
@@ -183,12 +185,12 @@ console.log('Question pools:',poolCounts,'60 working stages, per-child homework.
 const groups=lessonSandbox.window.LIFE_CONTENT;
 const models=lessonSandbox.window.LIFE_MODEL_TYPES;
 assert(groups.length >= 15,'Daily life must include at least 15 essential learning topics');
-assert(models.length === 35,'Expected 35 original daily life Blender models');
+assert(models.length === 35,'Expected 35 original daily life picture objects');
 const lessons=groups.flatMap(group=>group.items);
 assert(lessons.length >= 75,'Daily life lesson coverage is incomplete');
 for(const [icon,en,ne,enNote,neNote,model,minAge] of lessons){
   assert(icon && en && ne && enNote && neNote,'Every lesson needs a picture and bilingual explanation');
-  assert(models.includes(model),'Missing Blender model category for '+en);
+  assert(models.includes(model),'Missing 3D picture object for '+en);
   assert([4,7,10].includes(minAge),'Invalid age group '+en);
 }
 for(const file of ['life.html','life.js','life-data.js','life.css']){
@@ -197,8 +199,7 @@ for(const file of ['life.html','life.js','life-data.js','life.css']){
 assert(dailyLife.includes('src="./life-data.js"') && dailyLife.includes('src="./life.js"'),'Daily-life scripts not linked');
 assert(dailyLife.includes('id="daily-list"') && dailyLife.includes('id="game-feedback"'),'Daily habits or quiz missing');
 assert(!dailyLife.includes('id="sources-heading"') && !dailyLife.includes('class="source-links"'), 'Removed caregiver section still present');
-assert(read('scripts/blender_life.py').includes('bpy.ops.export_scene.gltf'),'Life model generator missing');
-assert(read('scripts/check_life_models.py').includes('len(expected) == 35'),'Life model build validator missing');
+assert(read('procedural-objects.js').includes('window.BalProcedural'),'Procedural 3D object builder missing');
 
 assert(html.includes('href="./english.html"'), 'English lessons link missing');
 assert(english.includes('data-age="4"') && english.includes('data-age="7"') && english.includes('data-age="10"'), 'Age groups missing');
@@ -216,10 +217,9 @@ assert(english.includes('href="./3d-world.html"'), 'English app missing 3D world
 assert(english.includes("model.href='./3d-world.html?letter='"), 'Alphabet cards missing individual 3D links');
 assert(world.includes('id="model-viewport"') && world.includes('id="game-options"'), '3D viewer or game missing');
 assert(world.includes('type="importmap"') && world.includes('src="./world3d.js"'), '3D loader setup missing');
-assert(worldJS.includes("dynamicURL = i => './models/'"), 'GLB URL not configured');
-assert(worldJS.includes("import('three/addons/loaders/GLTFLoader.js')"), 'GLTF loader missing');
+assert(worldJS.includes('BalProcedural.build('), 'World objects must be built by procedural-objects.js');
+assert(!worldJS.includes('.glb') && !worldJS.includes('GLTFLoader'), 'World must not request GLB files');
 assert(worldJS.includes("mode==='count'") && worldJS.includes("mode==='letter'"), '3D games missing');
-assert(read('scripts/blender_generate.py').includes('bpy.ops.export_scene.gltf'), 'Blender export generator missing');
 const sw = read('sw.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const core = html.match(/<script>([\s\S]*?)<\/script>/);

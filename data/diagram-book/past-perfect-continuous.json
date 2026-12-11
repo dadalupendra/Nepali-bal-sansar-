@@ -1,0 +1,272 @@
+{
+  "id": "past-perfect-continuous",
+  "parent": "tenses-all",
+  "theme": "past",
+  "themeLabel": {
+    "en": "Past",
+    "ne": "विगत"
+  },
+  "title": {
+    "en": "Past perfect continuous",
+    "ne": "विगत पूर्ण निरन्तर"
+  },
+  "intro": {
+    "en": "Use it for an action that had been going on before another past action or time.",
+    "ne": "विगतको अर्को काम वा समयअघि सुरु भएर चलिरहेको कामका लागि यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V-ing",
+      "ne": "V-ing"
+    },
+    "helper": {
+      "en": "had been",
+      "ne": "had been"
+    }
+  },
+  "meaning": [
+    {
+      "en": "Duration before a past point: I had been waiting for an hour when the bus came.",
+      "ne": "विगतको बिन्दुअघिको अवधि: बस आउँदा म एक घण्टादेखि पर्खिरहेको थिएँ।"
+    },
+    {
+      "en": "A reason for a past result: The ground was wet because it had been raining.",
+      "ne": "विगतको असरको कारण: भुइँ भिजेको थियो, किनभने पानी परिरहेको थियो।"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "All persons",
+          "ne": "सबै पुरुष/पक्ष"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "had been",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "studying",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Had been + V-ing is the same for every subject.",
+      "ne": "had been + V-ing सबै subject का लागि एउटै हुन्छ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + had been",
+          "ne": "१ · कर्ता + had been"
+        },
+        "sentence": {
+          "en": "I had been waiting.",
+          "ne": "म पर्खिरहेको थिएँ।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb + ing",
+          "ne": "२ · क्रिया + ing"
+        },
+        "sentence": {
+          "en": "She had been studying all night.",
+          "ne": "उनी रातभरि पढिरहेकी थिइन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Earlier past point",
+          "ne": "३ · अघिल्लो विगत बिन्दु"
+        },
+        "sentence": {
+          "en": "They had been working since morning when I called.",
+          "ne": "म फोन गर्दा उनीहरू बिहानदेखि काम गरिरहेका थिए।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "had been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "waiting",
+            "role": "verb"
+          },
+          {
+            "t": " for an hour when the bus came."
+          }
+        ],
+        "ne": "बस आउँदा म एक घण्टादेखि पर्खिरहेको थिएँ।",
+        "use": {
+          "en": "Duration before a past point",
+          "ne": "विगतको बिन्दुअघिको अवधि"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "had been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "studying",
+            "role": "verb"
+          },
+          {
+            "t": " all night."
+          }
+        ],
+        "ne": "उनी रातभरि पढिरहेकी थिइन्।",
+        "use": {
+          "en": "All night",
+          "ne": "रातभरि"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "had been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "working",
+            "role": "verb"
+          },
+          {
+            "t": " since morning."
+          }
+        ],
+        "ne": "उनीहरू बिहानदेखि काम गरिरहेका थिए।",
+        "use": {
+          "en": "Since",
+          "ne": "since"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "The grass was wet because it "
+          },
+          {
+            "t": "had been",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "raining",
+            "role": "verb"
+          },
+          {
+            "t": "."
+          }
+        ],
+        "ne": "पानी परिरहेको थियो, त्यसैले घाँस भिजेको थियो।",
+        "use": {
+          "en": "Reason for a past result",
+          "ne": "विगतको असरको कारण"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "State verbs (know, like, want) are not used in the continuous forms.",
+    "ne": "Stative क्रिया (know, like, want) निरन्तर रूपमा प्रयोग गरिँदैन।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "We ___ for two hours when the teacher arrived. (wait)",
+        "ne": "शिक्षक आउँदा हामी दुई घण्टादेखि ___। (wait)"
+      },
+      "options": [
+        "had been waiting",
+        "have been waiting",
+        "were waiting"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Before a past point, with a duration: had been waiting.",
+        "ne": "विगतको बिन्दुअघिको अवधि: had been waiting।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which word shows a starting point?",
+        "ne": "सुरु बिन्दु जनाउने शब्द कुन हो?"
+      },
+      "options": [
+        "since",
+        "for",
+        "tomorrow"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Since shows a starting point; for shows a length of time.",
+        "ne": "since ले सुरु बिन्दु, for ले अवधि जनाउँछ।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "He had been sleeping.",
+        "He had been sleep.",
+        "He had sleeping."
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Use had been + V-ing: sleeping.",
+        "ne": "had been + V-ing: sleeping।"
+      }
+    }
+  ]
+}

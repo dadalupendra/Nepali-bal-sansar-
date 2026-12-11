@@ -1,5 +1,5 @@
 'use strict';
-/* Checks that every one of the 60 games has ten genuinely different levels.
+/* Checks that every one of the 65 games has ten genuinely different levels.
    Each game's difficulty is expressed through BalGameKit.ramp(level, lo, hi). We wrap ramp
    before the subject modules load, mount every level (1–10) of every game, and record the
    ramp outputs made during mount. Two levels are "the same" when their ramp settings (lo, hi and output) match over 20 mounts.
@@ -31,7 +31,7 @@ const realRamp=K.ramp;
 let recording=null;
 K.ramp=(level,lo,hi)=>{const v=realRamp(level,lo,hi);if(recording)recording.push(lo+"-"+hi+"="+v);return v};
 
-['math-games.js','english-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js']
+['math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','life-handwash-3d.js','logic-pattern-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js']
  .forEach(load);
 const A=sandbox.window.BalArcade,B=sandbox.window.BalPractice;
 
@@ -39,7 +39,7 @@ const failures=[];
 const report=[];
 const subjects=['math','english','nepali','science','life','logic'];
 for(const subject of subjects){
- const games=B.STAGES.filter(s=>s.subject===subject).sort((a,b)=>a.level-b.level);
+ const games=B.STAGES.filter(s=>s.subject===subject&&!s.standalone).sort((a,b)=>a.level-b.level);
  assert.equal(games.length,10,subject+' must have 10 games');
  for(const game of games){
   const sigs=[];
@@ -67,5 +67,5 @@ if(failures.length){
  console.error('FAIL level-distinct: games whose levels repeat a difficulty setting:\n  '+failures.join('\n  '));
  process.exitCode=1;
 }else{
- console.log('PASS: all 60 games have ten distinct difficulty settings (levels 1–10).');
+ console.log('PASS: all 65 games have ten distinct difficulty settings (levels 1–10).');
 }

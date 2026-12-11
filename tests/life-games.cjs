@@ -21,7 +21,7 @@ const sandbox={window:{addEventListener(){},removeEventListener(){}},document,
  setInterval:fn=>{intervals.push(fn);return intervals.length},clearInterval(){},
  Date,Math,Number,String,Set,Array,Object,Error};
 vm.createContext(sandbox);
-for(const file of ['life-data.js','practice-bank.js','game-kit.js','life-games.js','arcade-modes.js'])
+for(const file of ['life-data.js','practice-bank.js','game-kit.js','life-games.js','three-kit.js','life-handwash-3d.js','arcade-modes.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const K=sandbox.window.BalGameKit,B=sandbox.window.BalPractice,LG=sandbox.window.BalLifeGames;
 assert.equal(LG.MODES.length,10,'ten Daily Life games');

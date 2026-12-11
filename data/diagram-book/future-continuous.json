@@ -1,0 +1,272 @@
+{
+  "id": "future-continuous",
+  "parent": "tenses-all",
+  "theme": "future",
+  "themeLabel": {
+    "en": "Future",
+    "ne": "भविष्य"
+  },
+  "title": {
+    "en": "Future continuous",
+    "ne": "भविष्य निरन्तर"
+  },
+  "intro": {
+    "en": "Use it for an action that will be in progress at a time in the future.",
+    "ne": "भविष्यको कुनै समयमा चलिरहने कामका लागि यसलाई प्रयोग गर्नुहोस्।"
+  },
+  "roleTags": {
+    "verb": {
+      "en": "V-ing",
+      "ne": "V-ing"
+    },
+    "helper": {
+      "en": "will be",
+      "ne": "will be"
+    }
+  },
+  "meaning": [
+    {
+      "en": "In progress at a future time: I will be sleeping at ten tonight.",
+      "ne": "भविष्यको समयमा चलिरहेको: आज राति दस बजे म सुतिरहेको हुनेछु।"
+    },
+    {
+      "en": "A polite question about plans: Will you be using the car tomorrow?",
+      "ne": "योजनाबारे विनम्र प्रश्न: भोलि तपाईं गाडी प्रयोग गर्नुहुनेछ?"
+    }
+  ],
+  "formula": {
+    "title": {
+      "en": "Formula",
+      "ne": "सूत्र"
+    },
+    "lines": [
+      {
+        "label": {
+          "en": "All persons",
+          "ne": "सबै पुरुष/पक्ष"
+        },
+        "parts": [
+          {
+            "t": "Subject + "
+          },
+          {
+            "t": "will be",
+            "role": "helper"
+          },
+          {
+            "t": " + "
+          },
+          {
+            "t": "working",
+            "role": "verb"
+          }
+        ]
+      }
+    ],
+    "note": {
+      "en": "Will be + V-ing is the same for every subject.",
+      "ne": "Will be + V-ing सबै subject का लागि एउटै हुन्छ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": {
+      "en": "How the sentence is built",
+      "ne": "वाक्य कसरी बन्छ"
+    },
+    "steps": [
+      {
+        "label": {
+          "en": "1 · Subject + will be",
+          "ne": "१ · कर्ता + will be"
+        },
+        "sentence": {
+          "en": "I will be working.",
+          "ne": "म काम गरिरहेको हुनेछु।"
+        }
+      },
+      {
+        "label": {
+          "en": "2 · Verb + ing",
+          "ne": "२ · क्रिया + ing"
+        },
+        "sentence": {
+          "en": "She will be travelling next week.",
+          "ne": "उनी अर्को हप्ता यात्रा गरिरहेकी हुनेछिन्।"
+        }
+      },
+      {
+        "label": {
+          "en": "3 · Add a future time",
+          "ne": "३ · भविष्यको समय थप्नुहोस्"
+        },
+        "sentence": {
+          "en": "At this time tomorrow, we will be flying.",
+          "ne": "भोलि यही समयमा हामी उडिरहेका हुनेछौं।"
+        }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [
+          {
+            "t": "I "
+          },
+          {
+            "t": "will be",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "sleeping",
+            "role": "verb"
+          },
+          {
+            "t": " at ten tonight."
+          }
+        ],
+        "ne": "आज राति दस बजे म सुतिरहेको हुनेछु।",
+        "use": {
+          "en": "Time in the future",
+          "ne": "भविष्यको समय"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "She "
+          },
+          {
+            "t": "will be",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "working",
+            "role": "verb"
+          },
+          {
+            "t": " at this time tomorrow."
+          }
+        ],
+        "ne": "भोलि यही समयमा उनी काम गरिरहेकी हुनेछिन्।",
+        "use": {
+          "en": "Time in the future",
+          "ne": "भविष्यको समय"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "They "
+          },
+          {
+            "t": "will be",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "travelling",
+            "role": "verb"
+          },
+          {
+            "t": " next week."
+          }
+        ],
+        "ne": "उनीहरू अर्को हप्ता यात्रा गरिरहेका हुनेछन्।",
+        "use": {
+          "en": "Plan in progress",
+          "ne": "चलिरहने योजना"
+        }
+      },
+      {
+        "parts": [
+          {
+            "t": "Will you "
+          },
+          {
+            "t": "be",
+            "role": "helper"
+          },
+          {
+            "t": " "
+          },
+          {
+            "t": "using",
+            "role": "verb"
+          },
+          {
+            "t": " the car tomorrow?"
+          }
+        ],
+        "ne": "भोलि तपाईं गाडी प्रयोग गर्नुहुनेछ?",
+        "use": {
+          "en": "Polite question",
+          "ne": "विनम्र प्रश्न"
+        }
+      }
+    ]
+  },
+  "note": {
+    "en": "Do not use the continuous with state verbs: say “I will know the result tomorrow”.",
+    "ne": "Stative क्रियालाई निरन्तरमा प्रयोग गरिँदैन: “I will know the result tomorrow” भन्नुहोस्।"
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "At 8 pm tomorrow, I ___ dinner. (cook)",
+        "ne": "भोलि साँझ ८ बजे म खाना ___। (cook)"
+      },
+      "options": [
+        "will be cooking",
+        "will cook",
+        "cook"
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "A time in the future, in progress: will be cooking.",
+        "ne": "भविष्यको समयमा चलिरहेको काम: will be cooking।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which sentence is correct?",
+        "ne": "कुन वाक्य सही छ?"
+      },
+      "options": [
+        "She will be sleeping at 10.",
+        "She will sleeping at 10.",
+        "She be will sleeping at 10."
+      ],
+      "answer": 0,
+      "explain": {
+        "en": "Use will be + V-ing.",
+        "ne": "Will be + V-ing प्रयोग गर्नुहोस्।"
+      }
+    },
+    {
+      "q": {
+        "en": "Which word shows a future time?",
+        "ne": "भविष्यको समय जनाउने शब्द कुन हो?"
+      },
+      "options": [
+        "yesterday",
+        "tomorrow",
+        "last year"
+      ],
+      "answer": 1,
+      "explain": {
+        "en": "Tomorrow points to the future.",
+        "ne": "Tomorrow ले भविष्य जनाउँछ।"
+      }
+    }
+  ]
+}

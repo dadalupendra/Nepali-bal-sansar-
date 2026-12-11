@@ -27,7 +27,7 @@ const sandbox={window:{addEventListener(){},removeEventListener(){}},document,
  setInterval:()=>1,clearInterval(){},
  Date,Math,Number,String,Set,Array,Map};
 vm.createContext(sandbox);
-for(const file of ['game-kit.js','logic-games.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
+for(const file of ['game-kit.js','logic-games.js','three-kit.js','logic-pattern-3d.js'])vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const G=sandbox.window.BalLogicGames;
 assert.equal(G.MODES.length,10,'ten logic games required');
 assert.equal(JSON.stringify(G.MODES),JSON.stringify(['logic-robot','logic-maze','logic-pattern','logic-memory','logic-puzzle','logic-blocks','logic-traffic','logic-building','logic-treasure','logic-problem']));

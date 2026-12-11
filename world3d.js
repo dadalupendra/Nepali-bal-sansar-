@@ -1,6 +1,5 @@
-/* Interactive Blender-built GLB viewer and 3D games.
-   Python/Blender is used at build time, not in the children's browser.
-   No tracking, accounts, uploads or remote progress storage. */
+/* Interactive 3D object viewer and 3D games. The objects are low-poly shapes built in code (procedural-objects.js):
+   no model files, no network. No tracking, accounts, uploads or remote progress storage. */
 const ITEMS = [
   ['A','Apple','स्याउ','🍎'],['B','Ball','बल','⚽'],['C','Cat','बिरालो','🐈'],
   ['D','Dog','कुकुर','🐕'],['E','Elephant','हात्ती','🐘'],['F','Fish','माछा','🐟'],
@@ -14,11 +13,11 @@ const ITEMS = [
 ];
 const MSG = {
   en: {
-    eyebrow:'✨ Learn with Blender 3D',title:'3D Learning World',
+    eyebrow:'✨ Learn with 3D shapes',title:'3D Learning World',
     subtitle:'Explore original 3D ABCD objects, rotate them, hear the English words and learn their Nepali meanings.',
     ages:'Ages', ageTitle:'Choose age group', letters:'Explore A–Z models', meaning:'Nepali meaning',
     gameTitle:'🎮 3D Games', modes:['Find word','Find letter','Count'],
-    next:'Next challenge →', listen:'🔊 Listen', note:'3D models are generated with Blender Python at deployment. 3D viewing requires WebGL and first-time internet access for Three.js; an emoji fallback appears if unavailable. No accounts or personal data are collected.',
+    next:'Next challenge →', listen:'🔊 Listen', note:'3D objects are built in code (low-poly shapes), so no model files are needed. 3D viewing requires WebGL and the Three.js files that come with this app; an emoji fallback appears if unavailable. No accounts or personal data are collected.',
     loading:'Loading 3D object…', offline:'3D unavailable. Picture fallback is shown.',
     drag:'Drag to rotate the 3D model.', stars:'stars',
     objectQuestion:'Which English word matches this 3D object?',
@@ -27,11 +26,11 @@ const MSG = {
     right:'🌟 Correct! +5 stars', wrong:'Try again. Correct answer: '
   },
   ne: {
-    eyebrow:'✨ Blender बाट बनेको 3D सिकाइ',title:'3D सिकाइ संसार',
+    eyebrow:'✨ 3D आकारबाट सिकाइ',title:'3D सिकाइ संसार',
     subtitle:'3D ABCD वस्तु हेर्नुहोस्, घुमाउनुहोस्, अंग्रेजी उच्चारण सुन्नुहोस् र नेपाली अर्थ सिक्नुहोस्।',
     ages:'उमेर', ageTitle:'उमेर समूह', letters:'A–Z 3D वस्तुहरू', meaning:'नेपाली अर्थ',
     gameTitle:'🎮 3D खेलहरू', modes:['शब्द चिनौँ','अक्षर चिनौँ','गन्न सिकौँ'],
-    next:'अर्को खेल →', listen:'🔊 सुनौँ', note:'3D वस्तु Blender Python बाट प्रकाशन गर्दा तयार हुन्छन्। पहिलो पटक 3D खोल्न Internet र WebGL चाहिन्छ। नचल्दा चित्र देखिन्छ। कुनै Account वा व्यक्तिगत जानकारी सङ्कलन गरिँदैन।',
+    next:'अर्को खेल →', listen:'🔊 सुनौँ', note:'3D वस्तुहरू कोडबाटै बनाइन्छन् (सादा आकार), त्यसैले मोडेल फाइल चाहिँदैन। 3D खोल्न WebGL चाहिन्छ। नचल्दा चित्र देखिन्छ। कुनै Account वा व्यक्तिगत जानकारी सङ्कलन गरिँदैन।',
     loading:'3D वस्तु खोलिँदै…', offline:'3D खोल्न सकिएन। चित्र देखाइएको छ।',
     drag:'औँलाले घुमाएर हेर्नुहोस्।',stars:'तारा',
     objectQuestion:'यो 3D वस्तुको अंग्रेजी नाम के हो?',
@@ -46,10 +45,9 @@ const write=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
 let lang=read('bal-sansar-language','en')==='ne'?'ne':'en';
 let age=4,active=0,mode='object',question=null,answered=false;
 let stars=Math.max(0,Number(read('bal-sansar-3d-stars','0'))||0);
-let engine=null,scene=null,viewer=null,camera=null,root=null,controls=null,loader=null;
-let currentObject=null,loadNumber=0,count3d=1;
+let engine=null,scene=null,viewer=null,camera=null,root=null,controls=null;
+let currentObject=null,count3d=1;
 let animation=0,dragStart=null,userSpin=0;
-const dynamicURL = i => './models/'+ITEMS[i][0]+'.glb';
 const t=key=>MSG[lang][key];
 const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function say(word){
@@ -177,9 +175,8 @@ function selectAnswer(choice){
 async function initializeViewer(){
   const status=el('model-status');
   try {
-    const [THREE,{GLTFLoader},{OrbitControls}]=await Promise.all([
-      import('three'),import('three/addons/loaders/GLTFLoader.js'),
-      import('three/addons/controls/OrbitControls.js')
+    const [THREE,{OrbitControls}]=await Promise.all([
+      import('three'),import('three/addons/controls/OrbitControls.js')
     ]);
     const mount=el('model-viewport');
     viewer=THREE;
@@ -197,7 +194,6 @@ async function initializeViewer(){
     controls.enablePan=false;controls.enableDamping=true;
     controls.minDistance=3.2;controls.maxDistance=13;
     controls.target.set(0,.1,0);
-    loader=new GLTFLoader();
     const resize=()=>{if(!engine)return;const w=mount.clientWidth||400,h=mount.clientHeight||360;camera.aspect=w/h;camera.updateProjectionMatrix();engine.setSize(w,h)};
     new ResizeObserver(resize).observe(mount);resize();
     const frame=()=>{
@@ -223,14 +219,13 @@ function disposeRoot(){
   sourceObject=null;
 }
 function loadModel(){
-  if(!loader||!viewer||!root)return;
-  const index=active,token=++loadNumber;
+  if(!viewer||!root)return;
+  const index=active;
   el('model-status').dataset.unavailable='false';
   el('model-status').textContent=t('loading');
-  loader.load(dynamicURL(index), gltf=>{
-    if(token!==loadNumber)return;
+  try{
     disposeRoot();
-    sourceObject=gltf.scene;
+    sourceObject=BalProcedural.build(viewer,ITEMS[index][0]);
     const bbox=new viewer.Box3().setFromObject(sourceObject);
     const size=bbox.getSize(new viewer.Vector3());
     const center=bbox.getCenter(new viewer.Vector3());
@@ -250,13 +245,13 @@ function loadModel(){
     }
     el('model-fallback').hidden=true;
     el('model-status').textContent=t('drag');
-  },undefined,()=>{
-    if(token!==loadNumber)return;
+  }catch(error){
     disposeRoot();
     el('model-fallback').hidden=false;
     el('model-status').dataset.unavailable='true';
     el('model-status').textContent=t('offline');
-  });
+    console.warn('3D object could not be built; illustration fallback active.',error?.message);
+  }
 }
 renderLetters();
 const queryLetter=new URL(location.href).searchParams.get('letter')?.toUpperCase();

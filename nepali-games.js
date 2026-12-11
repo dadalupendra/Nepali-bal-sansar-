@@ -460,5 +460,5 @@ const GAMES={
  'ne-reading':gameReading,'ne-listening':gameListening
 };
 const CONTENT={LETTERS,WORDS,ITEMS,BINS,SENTENCES,STORIES,VOCAB,SYLLABLES,TRACE_SETS:TRACE_LEVELS,TRACE_STROKES};
-root.BalNepaliLearnGames={MODES,META,CONTENT,run:(mode,ctx)=>{const fn=GAMES[mode];if(!fn)throw Error('Unknown Nepali learning game: '+mode);fn(ctx)}};
+root.BalNepaliLearnGames={MODES,META,CONTENT,TRACE_STROKES,run:(mode,ctx)=>{const fn=GAMES[mode];if(!fn)throw Error('Unknown Nepali learning game: '+mode);fn(ctx)}};
 })(window);

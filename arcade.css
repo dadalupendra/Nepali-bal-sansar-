@@ -219,3 +219,8 @@ footer{text-align:center;font-size:13px;color:#666379;line-height:1.7;margin-top
  .arc-theme-icon{font-size:30px;right:7px;top:7px}
  .arc-theme-chip{font-size:11px;padding:3px 8px}
 }
+
+/* Step 1 (Unity plan): long game names wrap inside the card instead of being cut off. */
+.arc-card-info h3{overflow-wrap:anywhere;min-width:0}
+.arc-card-meta,.arc-card-info p{overflow-wrap:anywhere}
+.arc-art{overflow:hidden}

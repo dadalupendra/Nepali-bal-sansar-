@@ -1,0 +1,94 @@
+{
+  "id": "grade1-noun",
+  "parent": "tenses-all",
+  "title": { "en": "Grade 1 · Noun", "ne": "कक्षा १ · नाम शब्द" },
+  "intro": {
+    "en": "A noun is the name of a person, place, thing or animal.",
+    "ne": "नाम शब्द भनेको व्यक्ति, ठाउँ, वस्तु वा जनावरको नाम हो।"
+  },
+  "roleTags": {
+    "noun": { "en": "noun", "ne": "नाम शब्द" }
+  },
+  "meaning": [
+    { "en": "A noun names a person, a place, a thing or an animal.", "ne": "नाम शब्दले व्यक्ति, ठाउँ, वस्तु वा जनावरको नाम जनाउँछ।" },
+    { "en": "A noun can be the subject of a sentence: The cat sleeps.", "ne": "नाम शब्द वाक्यको कर्ता हुन सक्छ: बिरालो सुत्छ।" }
+  ],
+  "formula": {
+    "title": { "en": "Formula", "ne": "सूत्र" },
+    "lines": [
+      {
+        "label": { "en": "Before a noun", "ne": "नाम शब्दअघि" },
+        "parts": [{ "t": "a / an / the + " }, { "t": "noun", "role": "noun" }]
+      }
+    ],
+    "note": {
+      "en": "Use “a” before a consonant sound (a book) and “an” before a vowel sound (an apple).",
+      "ne": "व्यञ्जनअघि “a” (a book) र स्वरअघि “an” (an apple) प्रयोग हुन्छ।"
+    }
+  },
+  "diagram": {
+    "kind": "steps",
+    "title": { "en": "Four kinds of nouns", "ne": "नाम शब्दका चार प्रकार" },
+    "steps": [
+      {
+        "label": { "en": "1 · Person", "ne": "१ · व्यक्ति" },
+        "sentence": { "en": "A girl. A teacher.", "ne": "एउटी केटी। एक शिक्षक।" }
+      },
+      {
+        "label": { "en": "2 · Place", "ne": "२ · ठाउँ" },
+        "sentence": { "en": "The school. The park.", "ne": "विद्यालय। पार्क।" }
+      },
+      {
+        "label": { "en": "3 · Thing", "ne": "३ · वस्तु" },
+        "sentence": { "en": "A book. A ball.", "ne": "एउटा किताब। एउटा बल।" }
+      },
+      {
+        "label": { "en": "4 · Animal", "ne": "४ · जनावर" },
+        "sentence": { "en": "A cat. A dog.", "ne": "एउटा बिरालो। एउटा कुकुर।" }
+      }
+    ]
+  },
+  "examples": {
+    "rows": [
+      {
+        "parts": [{ "t": "The " }, { "t": "girl", "role": "noun" }, { "t": " reads a " }, { "t": "book", "role": "noun" }, { "t": "." }],
+        "ne": "केटीले किताब पढ्छे।",
+        "use": { "en": "Person and thing", "ne": "व्यक्ति र वस्तु" }
+      },
+      {
+        "parts": [{ "t": "We go to " }, { "t": "school", "role": "noun" }, { "t": "." }],
+        "ne": "हामी विद्यालय जान्छौं।",
+        "use": { "en": "Place", "ne": "ठाउँ" }
+      },
+      {
+        "parts": [{ "t": "My " }, { "t": "cat", "role": "noun" }, { "t": " is white." }],
+        "ne": "मेरो बिरालो सेतो छ।",
+        "use": { "en": "Animal", "ne": "जनावर" }
+      }
+    ]
+  },
+  "note": {
+    "en": "Names of particular people and places (Ram, Nepal) are proper nouns and start with a capital letter.",
+    "ne": "मानिस र ठाउँको विशेष नाम (राम, नेपाल) ठूलो अक्षरले सुरु हुन्छ।"
+  },
+  "quiz": [
+    {
+      "q": { "en": "Which word is a noun?", "ne": "कुन शब्द नाम शब्द हो?" },
+      "options": ["run", "book", "red"],
+      "answer": 1,
+      "explain": { "en": "“Book” names a thing, so it is a noun.", "ne": "“Book” वस्तुको नाम हो, त्यसैले नाम शब्द हो।" }
+    },
+    {
+      "q": { "en": "Which word is the name of a place?", "ne": "कुन शब्द ठाउँको नाम हो?" },
+      "options": ["school", "happy", "Ram"],
+      "answer": 0,
+      "explain": { "en": "“School” is a place. “Ram” is a person’s name.", "ne": "“School” ठाउँ हो। “Ram” मानिसको नाम हो।" }
+    },
+    {
+      "q": { "en": "Which noun is an animal?", "ne": "कुन नाम शब्द जनावर हो?" },
+      "options": ["table", "cat", "blue"],
+      "answer": 1,
+      "explain": { "en": "A cat is an animal.", "ne": "बिरालो जनावर हो।" }
+    }
+  ]
+}

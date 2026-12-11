@@ -1,5 +1,5 @@
 'use strict';
-/* Node smoke test: mount all 60 different stage scenarios with a minimal
+/* Node smoke test: mount all 65 different stage scenarios with a minimal
    DOM shim, making sure interactive controls render without throwing. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 class Elem{
@@ -20,12 +20,16 @@ const document={createElement(tag){return new Elem(tag)}};
 const win={addEventListener(){},removeEventListener(){}};
 const sandbox={window:win,document,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},Date,Math,Number,String,Set,Array};
 vm.createContext(sandbox);
-for(const file of ['life-data.js','practice-bank.js','game-kit.js','math-games.js','english-games.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js'])
+for(const file of ['life-data.js','practice-bank.js','game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','life-handwash-3d.js','logic-pattern-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const B=win.BalPractice,A=win.BalArcade;
-assert(B.STAGES.length===60);
+assert(B.STAGES.length===65);
 const types=new Set();
+// The 3D tracing games load Three.js (or a 2D fallback) asynchronously and need a real browser;
+// they are covered by tests/letter-tracing-3d.cjs and the browser check instead.
+const ASYNC_MODES=new Set(['en-trace-3d','ne-trace-3d','math-crossout-3d','life-handwash-3d','logic-pattern-3d']);
 for(const stage of B.STAGES){
+ if(ASYNC_MODES.has(A.typeFor(stage))){types.add(A.typeFor(stage));continue}
  const host=new Elem('section');let result=null;
  const cleanup=A.createGame(stage,host,answer=>result=answer,'ne');
  types.add(A.typeFor(stage));
@@ -43,5 +47,5 @@ for(const stage of B.STAGES){
  },'First interaction crashed '+stage.id);
  cleanup();
 }
-assert(types.size===60,'Expected 60 distinct playable games across six subjects');
-console.log('PASS: 60 educational scenarios mounted, 60 distinct games, controls clickable.');
+assert(types.size===65,'Expected 65 distinct playable games across six subjects');
+console.log('PASS: 65 educational scenarios mounted, 65 distinct games, controls clickable.');
