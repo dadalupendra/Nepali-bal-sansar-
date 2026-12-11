@@ -25,4 +25,31 @@ const kit=fs.readFileSync('three-kit.js','utf8');
 assert(kit.includes("const THREE_URL='./vendor/three/three.module.min.js'"),'three-kit must load the vendored module path');
 const game=fs.readFileSync('letter-tracing-3d.js','utf8');
 assert(game.includes('BalThreeKit.load()'),'the game must load Three.js through the shared kit');
+// No remote code: import maps and dynamic imports must point at files in this repo, so offline pages work.
+const rootHtml=fs.readdirSync('.').filter(f=>f.endsWith('.html'));
+const rootJs=fs.readdirSync('.').filter(f=>f.endsWith('.js'));
+for(const f of rootHtml){
+ const html=fs.readFileSync(f,'utf8');
+ for(const m of html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)){
+  const map=JSON.parse(m[1]);
+  for(const [name,target] of Object.entries(map.imports||{}))assert(target.startsWith('./'),f+': import map "'+name+'" points off-site: '+target);
+ }
+ assert(!/<script[^>]+src="https?:/.test(html),f+' loads a script from another site');
+ assert(!/<link[^>]+href="https?:\/\/[^"]*\.(css|js)"/.test(html),f+' loads a stylesheet from another site');
+}
+for(const f of rootJs){
+ const src=fs.readFileSync(f,'utf8');
+ assert(!/(import\(|from\s+)['"]https?:\/\//.test(src),f+' imports from another site');
+}
+// Every page is precached, and every local script a page loads is precached too.
+for(const f of rootHtml)assert(files.includes('./'+f),'page not precached: '+f);
+for(const f of rootHtml){
+ const html=fs.readFileSync(f,'utf8');
+ for(const m of html.matchAll(/src="\.\/([^"]+\.js)"/g))assert(files.includes('./'+m[1]),f+' loads '+m[1]+' which is not precached');
+}
+for(const f of rootJs){
+ const src=fs.readFileSync(f,'utf8');
+ for(const m of src.matchAll(/import\(\s*'\.\/([^']+)'\s*\)/g))assert(files.includes('./'+m[1]),f+' imports '+m[1]+' which is not precached');
+}
+for(const f of ['./vendor/three/addons/loaders/GLTFLoader.js','./vendor/three/addons/controls/OrbitControls.js','./vendor/three/addons/utils/BufferGeometryUtils.js'])assert(files.includes(f)&&fs.existsSync('.'+f.slice(1)),'missing vendored addon '+f);
 console.log('PASS: offline cache: '+version+' lists the 3D game, Three.js (module + core + license) and all '+files.length+' precache entries exist.');
