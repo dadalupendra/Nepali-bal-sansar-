@@ -363,7 +363,9 @@ view.draw({strokes:tracker?tracker.strokes:[],
 
   if(hasGL){
    try{
-    const THREE=await import(THREE_URL);
+    /* Tests can supply a stand-in for the module through loadThree; the browser uses the real vendored file. */
+    const load=(root.BalLetterTracing3D&&root.BalLetterTracing3D.loadThree)||(()=>import(THREE_URL));
+    const THREE=await load();
     if(cancelled)return;
     return webgl3D(THREE,host,onPointer);
    }catch(err){/* fall through to 2D */}
