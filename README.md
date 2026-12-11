@@ -76,20 +76,20 @@
 - **पुस्तक/भविष्य**: पढ्ने अभ्यासले सिकाइमा सहयोग गर्न सक्छ, तर कुनै निश्चित भविष्य वा जागिरको ग्यारेन्टी गर्दैन।
 - सुत्ने बानी, खेल, सरसफाइ, सडक/घर सुरक्षा, भावना, मित्रता, विद्यालय, अनलाइन गोपनीयता, दैनिक सीप र वातावरण।
 - उमेर समूह **4–6 / 7–9 / 10–12**, Search, विषय छनोट, Quiz, दैनिक बानीको Checklist र परिवारअनुकूल Schedule।
-- **Blender Python ले 35 वटा मूल low-poly विषयगत 3D Models** `models/life/` मा GitHub Actions Deploy को समयमा बनाउँछ। सबै कार्डमा सम्बन्धित चित्र (emoji) छ र सम्बन्धित वर्गको 3D वस्तु घुमाएर हेर्न सकिन्छ।
+- **35 वटा विषयगत 3D वस्तु** (low-poly) `procedural-objects.js` ले browser मै कोडबाट बनाउँछ; मोडेल फाइल चाहिँदैन र अफलाइन चल्छ। सबै कार्डमा सम्बन्धित चित्र (emoji) छ र सम्बन्धित वर्गको 3D वस्तु घुमाएर हेर्न सकिन्छ।
 - 3D fallback: Browser/WebGL/Internet unavailable हुँदा चित्र/विवरण र अन्य शैक्षिक सामग्री उपलब्ध रहन्छ। 3D चित्र वैज्ञानिक/चिकित्सकीय simulation होइन।
 - Health/Screen/Sleep: CDC, American Academy of Pediatrics, American Academy of Ophthalmology का Public Guidance लिंक `life.html` मा समावेश।
 - व्यक्तिगत जानकारी वा login सङ्कलन गर्दैन; Quiz र Checklist progress स्थानीय ब्राउजरमा रहन्छ।
 
-## 🧸 Blender 3D objects + games (4–12 years)
+## 🧸 3D objects + games
 
-- [3D Learning World](https://dadalupendra.github.io/Nepali-bal-sansar-/3d-world.html) — 26 A–Z object models with English words, Nepali meanings, English pronunciation and drag-to-rotate.
+- [3D Learning World](https://dadalupendra.github.io/Nepali-bal-sansar-/3d-world.html) — 26 A–Z 3D objects (low-poly, built in code) with English words, Nepali meanings, English pronunciation and drag-to-rotate.
 - Interactive 3D games: **Find Word**, **Find Letter**, and **Count 3D**. Choices scale from 2 for ages 4–6 to 3/4 for older age groups; stars are saved on this device.
-- Each ABCD word card links to its 3D model; all main app sections can access the 3D World from the top navigation.
-- **Python + Blender are used during the GitHub Actions build**, not in the browser. The Blender generator `scripts/blender_generate.py` creates 26 original low-poly GLB files at `models/A.glb` … `models/Z.glb` inside the deployed website.
-- GitHub Pages cannot run Python/backend services. Games run in browser JavaScript with Three.js; the Blender-produced 3D models load with GLTFLoader.
-- If you have Blender installed locally: `blender --background --python scripts/blender_generate.py -- --output models`, then `python scripts/check_models.py models` and `npm run dev`.
-- Requires Internet on the first visit for Three.js CDN (and 3D models); unsupported/offline environments show an illustrated fallback. Do not imply full offline 3D support or photorealism.
+- Each ABCD word card links to its 3D object; all main app sections can access the 3D World from the top navigation.
+- No Python or Blender is needed. `procedural-objects.js` builds every object in the browser, and Three.js is vendored under `vendor/three/`, so 3D works offline after the first visit. The `scripts/blender_*.py` files are no longer used.
+- GitHub Pages serves static files only. Games run in browser JavaScript with Three.js (vendored locally).
+- Tests: `npm test` (runs the node checks, including `tests/procedural-objects.cjs`).
+- 3D needs WebGL; when it is unavailable, an illustrated fallback is shown. Do not imply photorealism.
 
 ## नयाँ 3D Learning Experience
 

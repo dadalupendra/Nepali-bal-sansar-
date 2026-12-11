@@ -73,8 +73,8 @@ Status key: **Main** = in main; **Unity** = only on unity; **Smart** = only on s
 | Home page: handwriting tracing, letter missions, 3D rewards | `index.html`, `experience.js`, `experience.css` | main, unity | Main | Yes: home | Yes | `smoke.cjs`, `quality.cjs` |
 | English learning page (ABCD, word meanings, quiz, tips) | `english.html` (inline script) | main, unity | Main | Yes: "ABCD" nav link | Yes | `smoke.cjs` |
 | Daily Life 3D story cinema | `life.html`, `life.js`, `life-demo.js`, `life-demo-3d.js`, `life-demo-data.js` | main, unity | Main; Three.js from CDN (importmap) | Yes: "Daily Life" nav link | **No** for the 3D part (CDN, not cached) | `life-demo.cjs` |
-| Daily Life GLB models (`./models/life/*.glb`) | `life.js`, `scripts/blender_life.py` | none | **Missing**: models not in repo; not built in deploy | Broken (no models) | n/a | `scripts/check_life_models.py` (manual) |
-| 3D World: GLB viewer for A–Z objects | `3d-world.html`, `world3d.js`, `world3d.css` | main, unity | Main; models (`./models/*.glb`) missing; Three.js from CDN | Yes: link from home | **No** (CDN; models missing) | `links.cjs` only |
+| Daily Life 3D objects | `life.js`, `procedural-objects.js` | unity | Built in code for the 35 picture objects; no model files, no network | Yes, offline | n/a | `tests/procedural-objects.cjs` |
+| 3D World: A–Z objects | `3d-world.html`, `world3d.js`, `procedural-objects.js` | main (GLB, broken), unity | Built in code for the 26 letters; Three.js vendored locally | Yes | Yes (offline) | `tests/procedural-objects.cjs`, `links.cjs` |
 | Math Adventure 3D (single-file game) | `math-adventure-3d.html` | main, unity | Main; **not in precache**; Three.js from unpkg | Yes: link from home | **No** | none |
 | **Install and offline** | | | | | | |
 | Install as app (PWA) | `install-ui.js`, `install-ui.css`, `manifest.webmanifest`, `icon.svg` | main, unity | Main | Yes: "Install App" button | Yes | `quality.cjs` |
@@ -103,8 +103,8 @@ These exist in code but a child or parent cannot reach them from the menus (or c
 | Smart Scan (all of §2) | `smart-scan` branch and main folder WIP | Not merged; no menu link on main. Local-only branch, unpushed. |
 | Class 2 exam practice | `class2` branch | Engine and tests only; no page, no nav entry. |
 | 3D games: Letter Tracing, Subtraction Mountain 3D, Hand Washing 3D, Pattern 3D, Himalaya bonus games | `unity` branch | Only on unity. Visible after merging to main. |
-| Daily Life 3D models | `life.js` loads `./models/life/*.glb` | Models are not in the repo and the deploy workflow has no Blender step, so the viewer has no objects. |
-| 3D World models | `world3d.js` loads `./models/*.glb` | Same: models missing. The page shows its menu but no model files. |
+| Daily Life 3D objects | `life.js` builds `procedural-objects.js` shapes | Replaced the missing GLB models (unity). The picture fallback still shows if WebGL is unavailable. |
+| 3D World objects | `world3d.js` builds `procedural-objects.js` shapes | Replaced the missing GLB models (unity). The viewer and games run offline. |
 | Math Adventure 3D | `math-adventure-3d.html` | Linked from home, but not in the precache and loads Three.js from unpkg, so it fails offline. |
 | Daily Life 3D and 3D World, offline | `life.html`, `3d-world.html` | Load Three.js from jsDelivr through an importmap. The service worker only caches same-origin requests, so these fail offline. |
 | Backup / restore / feedback / error log | `app-ops.js` | Only inside the home page's parent box, not in the Parent Center. |
