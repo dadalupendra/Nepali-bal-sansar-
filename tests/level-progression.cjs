@@ -7,7 +7,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 
 const sandbox={window:{},console};
 vm.createContext(sandbox);
-for(const file of ['life-data.js','practice-bank.js','game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js'])
+for(const file of ['life-data.js','practice-bank.js','game-kit.js','math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js'])
  vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
 const kit=sandbox.window.BalGameKit,A=sandbox.window.BalArcade,B=sandbox.window.BalPractice;
 

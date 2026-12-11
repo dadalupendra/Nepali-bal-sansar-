@@ -31,7 +31,7 @@ const realRamp=K.ramp;
 let recording=null;
 K.ramp=(level,lo,hi)=>{const v=realRamp(level,lo,hi);if(recording)recording.push(lo+"-"+hi+"="+v);return v};
 
-['math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js']
+['math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','three-kit.js','cross-out-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js','arcade-modes.js']
  .forEach(load);
 const A=sandbox.window.BalArcade,B=sandbox.window.BalPractice;
 

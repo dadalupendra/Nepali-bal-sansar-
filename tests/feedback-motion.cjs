@@ -13,7 +13,7 @@ assert(games.includes("addEventListener('bal:answer'")&&games.includes('function
 // arcade-modes.js only dispatches to the subject modules; the games that really run announce answers via sfx().
 const arcade=fs.readFileSync('arcade-modes.js','utf8');
 assert(!arcade.includes('cue(')&&arcade.includes('owner.run(mode,ctx)'),'arcade-modes.js must only dispatch to the subject modules');
-for(const f of ['math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js']){
+for(const f of ['math-games.js','english-games.js','english-himalaya-games.js','letter-tracing-3d.js','cross-out-3d.js','nepali-games.js','science-games.js','life-games.js','logic-games.js']){
   assert((fs.readFileSync(f,'utf8').match(/sfx\(/g)||[]).length>0,f+' must announce answers through sfx()');
 }
 assert(games.includes('celebrate(Boolean(result.win))')&&games.includes('function celebrate(win)'),

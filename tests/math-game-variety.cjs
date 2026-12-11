@@ -15,7 +15,7 @@ const ALLOWED=['matching','quiz','drag-drop','typing'];
 const TYPE_OF_MODE={
  'math-count':'quiz',        // tap the pictures that match the number
  'math-bridge':'typing',     // type the sum
- 'math-crossout':'typing',   // cross out, then type the remainder
+ 'math-crossout-3d':'typing',   // cross out, then type the remainder
  'math-race':'typing',       // type each product
  'math-deal':'drag-drop',    // place stars into baskets, one at a time
  'math-pizza':'quiz',        // tap slices to shade the fraction shown

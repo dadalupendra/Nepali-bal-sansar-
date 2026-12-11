@@ -6,56 +6,14 @@
    (c) WebGL unavailable               -> 2D fallback, the module is never loaded.
    The real rendering needs a browser (see the browser check). This test catches JavaScript errors
    in the 3D code path that would otherwise only show up on a device. */
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
-let webglAvailable=true;
-const ctx2d=new Proxy({},{get:(t,k)=>k in t?t[k]:(()=>{})});
-class Elem{
- constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.attributes={};this.events={};this.className='';this.textContent='';this.disabled=false;this.parentNode=null;this.style={};this.width=640;this.height=480;this.clientWidth=640}
- append(...n){this.children.push(...n);n.forEach(x=>{x.parentNode=this})}
- replaceChildren(...n){this.children=[];this.append(...n)}
- remove(){}
- setAttribute(k,v){this.attributes[k]=String(v)}
- addEventListener(t,fn){(this.events[t]??=[]).push(fn)}
- descendants(){return this.children.flatMap(x=>[x,...x.descendants()])}
- click(){(this.events.click||[]).forEach(fn=>fn({target:this}))}
- fire(t,e){(this.events[t]||[]).forEach(fn=>fn({preventDefault(){},pointerId:1,...e}))}
- getBoundingClientRect(){return{left:0,top:0,width:640,height:480}}
- getContext(type){if(String(type).startsWith('webgl'))return webglAvailable?ctx2d:null;return ctx2d}
-}
-let timeouts=[],frames=[];
-const document={createElement:tag=>new Elem(tag)};
-const win={addEventListener(){},removeEventListener(){},devicePixelRatio:1};
-const sandbox={window:win,document,setTimeout:fn=>{timeouts.push(fn);return timeouts.length},clearTimeout(){},
- setInterval:fn=>{timeouts.push(fn);return timeouts.length},clearInterval(){},
- requestAnimationFrame:fn=>{frames.push(fn);return frames.length},cancelAnimationFrame(){},
- performance:{now:()=>Date.now()},Date,Math,Number,String,Set,Array,Object,Map,Promise,console};
-vm.createContext(sandbox);
-for(const file of ['game-kit.js','nepali-games.js','nepali-strokes.js','three-kit.js','arcade-modes.js','letter-tracing-3d.js'])
- vm.runInContext(fs.readFileSync(file,'utf8'),sandbox,{filename:file});
+
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {env,win,Elem,THREE,stats,flush,loadFiles,setWebGL}=require('./support/fake-browser.cjs');
+
+/* Browser scripts the game needs, loaded in order. */
+loadFiles(['game-kit.js','nepali-games.js','nepali-strokes.js','three-kit.js','arcade-modes.js','letter-tracing-3d.js']);
 const K=win.BalGameKit,T=win.BalLetterTracing3D;
-
-/* ---- Stand-in THREE: implements the calls the game makes, records renders, and never draws. ---- */
-const stats={renders:0,constructed:0,errors:[]};
-class V3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}copy(o){return this.set(o.x,o.y,o.z)}setScalar(k){return this.set(k,k,k)}clone(){return new V3(this.x,this.y,this.z)}}
-class Obj{
- constructor(){stats.constructed++;this.position=new V3();this.scale=new V3(1,1,1);this.rotation={x:0,y:0,z:0};this.children=[];this.userData={};this.material={opacity:1,emissive:{},dispose(){}};this.geometry={attributes:{position:{needsUpdate:false}},dispose(){}};this.attributes={position:{needsUpdate:false}}}
- add(...o){this.children.push(...o);return this}
- clear(){this.children=[];return this}
- traverse(fn){fn(this);this.children.forEach(c=>c.traverse&&c.traverse(fn))}
- setAttribute(){}
- dispose(){}
-}
-const THREE={
- Vector3:V3,Vector2:class{constructor(x=0,y=0){this.x=x;this.y=y}},
- Plane:class{constructor(n,c){this.normal=n;this.constant=c}},
- Raycaster:class{constructor(){this.ray={intersectPlane:(plane,hit)=>{/* map the pointer (NDC) onto the board plane: the letter box is 1.6 wide */hit.set(this.ndc.x*0.8,this.ndc.y*0.8,plane.constant?-plane.constant:0);return true}}}setFromCamera(ndc){this.ndc=ndc}},
- Scene:Obj,Group:Obj,Mesh:Obj,Points:Obj,LineSegments:Obj,PerspectiveCamera:class extends Obj{updateProjectionMatrix(){}lookAt(){}},
- WebGLRenderer:class extends Obj{constructor(){super();this.domElement=new Elem('canvas')}setPixelRatio(){}setClearColor(){}setSize(){}render(){stats.renders++}},
- BufferGeometry:Obj,BufferAttribute:Obj,BoxGeometry:Obj,ConeGeometry:Obj,SphereGeometry:Obj,CylinderGeometry:Obj,TubeGeometry:Obj,ExtrudeGeometry:Obj,EdgesGeometry:Obj,
- Shape:class extends Obj{moveTo(){}lineTo(){}quadraticCurveTo(){}},CatmullRomCurve3:class extends Obj{constructor(p){super();this.points=p}},
- MeshStandardMaterial:Obj,MeshBasicMaterial:Obj,PointsMaterial:Obj,LineBasicMaterial:Obj,HemisphereLight:Obj,DirectionalLight:Obj,Color:Obj
-};
 
 /* Play one letter through the game's real pointer handlers, then flush timers and frames until the level ends. */
 async function playLetter(host,ch,is3d,strokes){
@@ -71,14 +29,13 @@ async function playLetter(host,ch,is3d,strokes){
  }
  canvas.fire('pointerup',{clientX:0,clientY:0});
 }
-const flush=async()=>{for(let i=0;i<6;i++){await new Promise(r=>setImmediate(r));const run=timeouts;timeouts=[];run.forEach(fn=>fn());const fr=frames;frames=[];fr.forEach(fn=>fn(0))}};
 
 async function runGame(label,is3d=false,mode='en-trace-3d'){
  const host=new Elem('section');let result=null;
  const isNe=mode==='ne-trace-3d';
  const stage=K.levelStage({id:isNe?'nepali-trace-3d':'english-trace-3d',mode,subject:isNe?'nepali':'english',level:1,standalone:true},1);
  const cleanups=[];
- const ctx={stage,host,rand:()=>0.37,mixed:a=>[...a],finish:(win,score,max,extra)=>{result={win,score,max,...extra}},later:fn=>{timeouts.push(fn);return timeouts.length},cleanups,tr:(ne,en)=>en};
+ const ctx={stage,host,rand:()=>0.37,mixed:a=>[...a],finish:(win,score,max,extra)=>{result={win,score,max,...extra}},later:fn=>{env.timeouts.push(fn);return env.timeouts.length},cleanups,tr:(ne,en)=>en};
  T.run(mode,ctx);
  const status=()=>host.descendants().find(n=>n.className==='g-status');
  // Wait for the backend to start (3D: loader promise; 2D: immediate).
@@ -121,10 +78,10 @@ async function runGame(label,is3d=false,mode='en-trace-3d'){
  for(const f of b.cleanups)f();
 
  /* (c) No WebGL at all -> 2D fallback, and the module is never loaded. */
- webglAvailable=false;
+ setWebGL(false);
  let c_calls=0;win.BalThreeKit.loadThree=async()=>{c_calls++;return THREE};
  const c=await runGame('no-webgl');
- webglAvailable=true;
+ setWebGL(true);
  assert(c.started&&c.result&&c.result.win,'no-WebGL device must still be playable: '+JSON.stringify(c.result));
  assert.equal(c_calls,0,'without WebGL the three.js module should not be loaded');
  report.push('No WebGL: 2D fallback, three.js not loaded, letter completed.');

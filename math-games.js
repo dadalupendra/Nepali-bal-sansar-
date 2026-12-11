@@ -5,7 +5,7 @@
 (function(root){
 'use strict';
 const K=root.BalGameKit,ramp=K.ramp;
-const MODES=['math-count','math-bridge','math-crossout','math-race','math-deal','math-pizza','math-coins','math-geometry','math-path','math-treasure'];
+const MODES=['math-count','math-bridge','math-race','math-deal','math-pizza','math-coins','math-geometry','math-path','math-treasure'];
 
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
 const btn=(label,fn,cls='g-button',aria)=>{const b=el('button',cls,label);b.type='button';if(aria)b.setAttribute('aria-label',aria);b.addEventListener('click',fn);return b};
